@@ -15,6 +15,8 @@ type MonthAmount = {
 type BillMonth = MonthAmount & {
     paid: boolean;
     changed: boolean;
+    dashSoles: boolean;
+    dashDollars: boolean;
 };
 
 type FixedExpenseBill = {
@@ -93,7 +95,11 @@ function amountClass(tone: 'bill' | 'grand' | 'total', changed = false, monthEnd
     );
 }
 
-function Amount({ amount, paid = false }: { amount: string | null; paid?: boolean }) {
+function Amount({ amount, paid = false, dash = false }: { amount: string | null; paid?: boolean; dash?: boolean }) {
+    if (dash) {
+        return <span>-</span>;
+    }
+
     return (
         <span className="inline-flex items-center justify-end gap-1.5">
             {paid && amount !== null && (
@@ -183,10 +189,10 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                                                     {bill.months.map((cell) => (
                                                         <Fragment key={cell.month}>
                                                             <td className={amountClass('bill', cell.changed && cell.soles !== null, false, striped)}>
-                                                                <Amount amount={cell.soles} paid={cell.paid && !cell.changed} />
+                                                                <Amount amount={cell.soles} paid={cell.paid && !cell.changed} dash={cell.dashSoles} />
                                                             </td>
                                                             <td className={amountClass('bill', cell.changed && cell.dollars !== null, cell.month !== 12, striped)}>
-                                                                <Amount amount={cell.dollars} paid={cell.paid && !cell.changed} />
+                                                                <Amount amount={cell.dollars} paid={cell.paid && !cell.changed} dash={cell.dashDollars} />
                                                             </td>
                                                         </Fragment>
                                                     ))}

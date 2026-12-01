@@ -19,7 +19,7 @@ GET /dashboard?year={year}
       resources/js/pages/dashboard.tsx
 ```
 
-The page opens on the current year. Year buttons sit beside the title, and the description uses the left half of the page. Chart.js draws a stacked bar chart for Soles and another for Dólares. Each month is one bar: fixed bills on the bottom, variable expenses on top. Hovering a month shows both amounts. Clicking a month opens `/dashboard/{year}/jan` through `dec`, with Soles and Dólares on the same screen.
+The page opens on the current year. Year buttons sit beside the title, and the description uses the left half of the page. Chart.js draws a stacked bar chart for Soles and another for Dólares. Each month is one bar: fixed bills on the bottom, variable expenses on top. A month after a bill's last month is left out of the fixed total, unless that month was already paid. Hovering a month shows both amounts. Clicking a month opens `/dashboard/{year}/jan` through `dec`, with Soles and Dólares on the same screen.
 
 ```text
 GET /dashboard/{year}/{month}

@@ -65,6 +65,41 @@ test('the bottom total adds fixed bills and variable expenses for each month', f
         );
 });
 
+test('a month after a bill ends is a dash unless it was already paid', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
+    $bill = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'name' => 'Renta',
+        'currency' => 'pen',
+        'amount' => '100.00',
+        'ended_year' => 2026,
+        'ended_month' => 6,
+    ]);
+    $bill->payments()->create([
+        'year' => 2026,
+        'month' => 8,
+        'amount' => '80.00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('general-report.index', ['year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('groups.0.bills.0.months.5.soles', '100.00')
+            ->where('groups.0.bills.0.months.5.dashSoles', false)
+            ->where('groups.0.bills.0.months.6.soles', null)
+            ->where('groups.0.bills.0.months.6.dashSoles', true)
+            ->where('groups.0.bills.0.months.6.dashDollars', false)
+            ->where('groups.0.bills.0.months.7.soles', '80.00')
+            ->where('groups.0.bills.0.months.7.dashSoles', false)
+            ->where('groups.0.bills.0.months.7.paid', true)
+            ->where('groups.0.totals.5.soles', '100.00')
+            ->where('groups.0.totals.6.soles', null)
+            ->where('totals.6.soles', null)
+            ->where('combinedTotals.6.soles', null)
+            ->where('combinedTotals.7.soles', '80.00'),
+        );
+});
+
 test('guests are redirected to the login page', function () {
     $this->get(route('general-report.index'))
         ->assertRedirect(route('login'));
