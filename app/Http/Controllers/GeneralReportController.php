@@ -7,6 +7,7 @@ use App\Enums\Month;
 use App\Models\Category;
 use App\Models\Expense;
 use App\Models\FixedExpense;
+use App\Models\FixedExpensePayment;
 use App\Models\Subcategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -72,6 +73,28 @@ class GeneralReportController extends Controller
     {
         $year = $this->year($request->integer('year'));
 
+        $recordedYears = $request->user()
+            ->expenses()
+            ->distinct()
+            ->orderBy('year')
+            ->pluck('year')
+            ->map(fn (mixed $recordedYear): int => (int) $recordedYear);
+
+        $paidYears = FixedExpensePayment::query()
+            ->whereIn('fixed_expense_id', $request->user()->fixedExpenses()->select('id'))
+            ->distinct()
+            ->pluck('year')
+            ->map(fn (mixed $paidYear): int => (int) $paidYear);
+
+        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
+            ->merge($recordedYears)
+            ->merge($paidYears)
+            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
         $groups = $request->user()
             ->fixedExpenses()
             ->with([
@@ -119,6 +142,7 @@ class GeneralReportController extends Controller
             'variableGroups' => $variableGroups,
             'variableTotals' => $this->sumMonths(array_column($variableGroups, 'totals')),
             'year' => $year,
+            'years' => $years,
             'months' => array_map(fn (Month $month): array => [
                 'value' => $month->value,
                 'label' => $month->name,

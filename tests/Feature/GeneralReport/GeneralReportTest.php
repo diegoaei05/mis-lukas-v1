@@ -51,6 +51,26 @@ test('the report opens on the current year', function () {
         );
 });
 
+test('the year buttons include the neighbors and every year with an expense', function () {
+    $this->travelTo('2026-03-15');
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
+
+    Expense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'year' => 2022,
+        'month' => 1,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('general-report.index', ['year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('years', [2022, 2025, 2026, 2027]),
+        );
+});
+
 test('a year outside the allowed range falls back to the current year', function () {
     $this->travelTo('2026-03-15');
     ['user' => $user] = reportBillContext();

@@ -114,7 +114,7 @@ A signed-in user records a purchase and sees it in a table with the same columns
 
 - A signed-in, verified user can open Expenses from the main navigation.
 - They can record an expense with a month, a year, one of their expense types, a concept, and an amount in soles or in dollars. Category and subcategory are optional. Tab moves from concept to amount, and Enter saves the row so the next concept can be typed immediately.
-- The new row appears in their table. The amount shows under Soles or under Dólares, and the other currency column is empty. An amount greater than 100 is a yellow pill, greater than 200 is an orange pill, and greater than 500 is a red pill. A missing category or subcategory shows a white `-`. A category with a stored color shows as a pill in that color.
+- The new row appears in their table. The amount shows under Soles or under Dólares, and the other currency column is empty. An amount greater than 100 is a yellow pill, greater than 200 is an orange pill, and greater than 500 is a red pill. A missing category or subcategory shows a white `-`. A category with a stored color shows a dot in that color beside its name.
 - Year buttons under the introduction choose which year's expenses are shown. A new expense is saved in the selected year. Mes shows the month. The pencil on a row changes that expense's month, type, concept, category, subcategory, currency, and amount in the row, and the type list shows the acronym. The trash icon deletes that expense after confirmation. The form above the table stays for the next new expense.
 - Adding an expense and reviewing expenses sit in separate cards. The table's own header has a search that matches the Concepto column only, month chips that limit the table to the months that are on (All shows every month), and Clear filters. The table shows 25 rows at a time, and Rows per page in its footer can change that to 10, 25, 50, or 100. Previous and Next move between pages.
 - A guest who opens Expenses is redirected to login.
@@ -159,11 +159,11 @@ The year view of fixed bills, with variable expenses underneath. Recording a bil
 
 - A signed-in, verified user can open General Report from the main navigation.
 - The table shows the chosen year. Each month has a Soles column and a Dólares column.
-- Bills sit under their category, with a total for that category and a total for all fixed bills.
-- Every month shows the usual amount. A paid month is green. A month marked paid for a different amount shows that amount and is highlighted.
+- Bills sit under their category, with a subtotal for that category and a total for all fixed bills.
+- Every month shows the usual amount. A paid month shows a white check in a green circle. A month marked paid for a different amount shows that amount and is highlighted.
 - A bill in soles leaves Dólares empty, and a bill in dólares leaves Soles empty.
 - Below the fixed bills, each category lists its subcategories. Purchases in a subcategory are added together for each month, under Soles or under Dólares. A subcategory with nothing in a month stays empty.
-- Each of those categories has a total, and the section has a total for all variable expenses.
+- Each of those categories has a subtotal, and the section has a total for all variable expenses.
 - An expense from another year is left out.
 - A guest who opens General Report is redirected to login.
 - Another user's bills and variable expenses are not included.

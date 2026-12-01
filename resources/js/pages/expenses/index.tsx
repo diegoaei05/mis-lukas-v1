@@ -263,13 +263,13 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
             <Head title="Expenses" />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="flex flex-col gap-0.5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
                         <h2 className="text-xl font-semibold tracking-tight">Expenses</h2>
                         <p className="text-sm text-muted-foreground">Record a purchase, then review and filter the year below.</p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="Year">
+                    <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Year">
                         {years.map((option) => (
                             <Button key={option} variant={option === year ? 'default' : 'outline'} size="sm" asChild>
                                 <Link href={index({ query: listQuery({ year: option }) })} preserveScroll aria-current={option === year ? 'page' : undefined}>

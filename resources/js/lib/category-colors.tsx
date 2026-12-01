@@ -34,5 +34,10 @@ export function CategoryPill({ label, color }: { label: string | null; color: st
         return <span className="break-words">{label}</span>;
     }
 
-    return <span className={cn('inline-block max-w-full rounded-full px-2.5 py-0.5 text-left font-medium break-words', fill, 'text-category-foreground')}>{label}</span>;
+    return (
+        <span className="inline-flex max-w-full items-center gap-2">
+            <span className={cn('size-3 shrink-0 rounded-full', fill)} aria-hidden />
+            <span className="min-w-0 break-words">{label}</span>
+        </span>
+    );
 }

@@ -14,11 +14,12 @@ GET /dashboard?year={year}
     a month with nothing in that currency is 0.00
     another user's bills and expenses are left out
     a year outside 2000–2100 falls back to the current year
-    Inertia::render('dashboard', { year, fixedMonths, variableMonths })
+    year buttons for the current year, the selected year and its neighbors, and every year that already has an expense or a payment
+    Inertia::render('dashboard', { year, years, fixedMonths, variableMonths })
       resources/js/pages/dashboard.tsx
 ```
 
-The page opens on the current year. Changing the year and leaving the field reloads that year. Chart.js draws a stacked bar chart for Soles and another for Dólares. Each month is one bar: fixed bills on the bottom, variable expenses on top. Hovering a month shows both amounts. Clicking a month opens `/dashboard/{year}/jan` through `dec`, with Soles and Dólares on the same screen.
+The page opens on the current year. Year buttons sit beside the title, and the description uses the left half of the page. Chart.js draws a stacked bar chart for Soles and another for Dólares. Each month is one bar: fixed bills on the bottom, variable expenses on top. Hovering a month shows both amounts. Clicking a month opens `/dashboard/{year}/jan` through `dec`, with Soles and Dólares on the same screen.
 
 ```text
 GET /dashboard/{year}/{month}

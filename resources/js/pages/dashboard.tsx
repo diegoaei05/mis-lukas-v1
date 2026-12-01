@@ -1,10 +1,8 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Tooltip } from 'chart.js';
-import { useEffect, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { show } from '@/actions/App/Http/Controllers/DashboardController';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 import { dashboard } from '@/routes';
 
@@ -117,64 +115,27 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
     );
 }
 
-function showYear(nextYear: string): void {
-    router.get(
-        dashboard.url({
-            query: {
-                year: nextYear,
-            },
-        }),
-        {},
-        {
-            preserveScroll: true,
-        },
-    );
-}
-
-export default function Dashboard({ year, fixedMonths, variableMonths }: { year: number; fixedMonths: MonthTotal[]; variableMonths: MonthTotal[] }) {
-    const [periodYear, setPeriodYear] = useState(String(year));
-
-    useEffect(() => {
-        setPeriodYear(String(year));
-    }, [year]);
-
+export default function Dashboard({ year, years, fixedMonths, variableMonths }: { year: number; years: number[]; fixedMonths: MonthTotal[]; variableMonths: MonthTotal[] }) {
     return (
         <>
             <Head title="Dashboard" />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
-                <div className="flex flex-col gap-0.5">
-                    <h2 className="text-xl font-semibold tracking-tight">Dashboard</h2>
-                    <p className="text-sm text-muted-foreground">Each month is one bar. Fixed bills sit on the bottom and variable expenses sit on top. Click a month to see its categories.</p>
-                </div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
+                        <h2 className="text-xl font-semibold tracking-tight">Dashboard</h2>
+                        <p className="text-sm text-muted-foreground">Each month is one bar. Fixed bills sit on the bottom and variable expenses sit on top. Click a month to see its categories.</p>
+                    </div>
 
-                <div className="grid max-w-xs gap-2">
-                    <Label htmlFor="dashboard-year">Year</Label>
-                    <Input
-                        id="dashboard-year"
-                        type="number"
-                        required
-                        min={2000}
-                        max={2100}
-                        value={periodYear}
-                        onChange={(event) => setPeriodYear(event.target.value)}
-                        onBlur={() => {
-                            const nextYear = Number(periodYear);
-
-                            if (Number.isInteger(nextYear) && nextYear >= 2000 && nextYear <= 2100 && nextYear !== year) {
-                                showYear(String(nextYear));
-
-                                return;
-                            }
-
-                            setPeriodYear(String(year));
-                        }}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter') {
-                                event.currentTarget.blur();
-                            }
-                        }}
-                    />
+                    <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Year">
+                        {years.map((option) => (
+                            <Button key={option} variant={option === year ? 'default' : 'outline'} size="sm" asChild>
+                                <Link href={dashboard({ query: { year: option } })} preserveScroll aria-current={option === year ? 'page' : undefined}>
+                                    {option}
+                                </Link>
+                            </Button>
+                        ))}
+                    </div>
                 </div>
 
                 <StackedCurrencyChart title="Soles" year={year} currency="soles" fixedMonths={fixedMonths} variableMonths={variableMonths} />

@@ -116,9 +116,9 @@
     --sidebar-accent-foreground: #171717;
     --sidebar-border: #e5e5e5;
     --sidebar-ring: #d4d4d4;
-    --total: #8f7628;
-    --total-foreground: #f6ecc8;
-    --grand-total: #6f5b1e;
+    --total: #f2efe5;
+    --total-foreground: #0a0a0a;
+    --grand-total: #ebe6d8;
     --amount-100: #e5d622;
     --amount-200: #e58a22;
     --amount-500: #e42a22;
@@ -172,6 +172,9 @@
     --sidebar-accent-foreground: #fafafa;
     --sidebar-border: #262626;
     --sidebar-ring: #525252;
+    --total: #1f1b0f;
+    --total-foreground: #fafafa;
+    --grand-total: #2a2411;
 }
 
 @layer base {

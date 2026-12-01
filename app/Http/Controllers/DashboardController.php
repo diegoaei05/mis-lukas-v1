@@ -7,6 +7,7 @@ use App\Enums\Month;
 use App\Models\Category;
 use App\Models\Expense;
 use App\Models\FixedExpense;
+use App\Models\FixedExpensePayment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -21,6 +22,28 @@ class DashboardController extends Controller
     {
         $year = $this->year($request->integer('year'));
 
+        $recordedYears = $request->user()
+            ->expenses()
+            ->distinct()
+            ->orderBy('year')
+            ->pluck('year')
+            ->map(fn (mixed $recordedYear): int => (int) $recordedYear);
+
+        $paidYears = FixedExpensePayment::query()
+            ->whereIn('fixed_expense_id', $request->user()->fixedExpenses()->select('id'))
+            ->distinct()
+            ->pluck('year')
+            ->map(fn (mixed $paidYear): int => (int) $paidYear);
+
+        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
+            ->merge($recordedYears)
+            ->merge($paidYears)
+            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
         $totals = $request->user()
             ->expenses()
             ->where('year', $year)
@@ -31,6 +54,7 @@ class DashboardController extends Controller
 
         return Inertia::render('dashboard', [
             'year' => $year,
+            'years' => $years,
             'fixedMonths' => $this->fixedMonths(
                 $request->user()
                     ->fixedExpenses()
