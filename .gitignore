@@ -25,13 +25,10 @@ yarn-error.log
 /.fleet
 /.idea
 /.nova
-/.vscode
 /.zed
-/.agents
 /.amp
 /.claude
 /.codex
-/.cursor
 /.factory
 /.grok
 /.junie

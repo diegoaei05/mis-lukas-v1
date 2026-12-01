@@ -1,0 +1,550 @@
+<?php
+
+use App\Enums\Currency;
+use App\Models\Category;
+use App\Models\ExpenseType;
+use App\Models\FixedExpense;
+use App\Models\FixedExpensePayment;
+use App\Models\Subcategory;
+use App\Models\User;
+use Database\Seeders\FixedExpenseSeeder;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/**
+ * @return array{user: User, category: Category, subcategory: Subcategory, expenseType: ExpenseType}
+ */
+function fixedBillContext(): array
+{
+    $user = User::factory()->create();
+    $category = Category::factory()->for($user)->create(['name' => 'Vivienda']);
+    $subcategory = Subcategory::factory()->for($category)->create(['name' => 'Netflix']);
+    $expenseType = ExpenseType::factory()->for($user)->create([
+        'acronym' => 'IO',
+        'description' => 'IO credit card',
+    ]);
+
+    return compact('user', 'category', 'subcategory', 'expenseType');
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function fixedBillPayload(Category $category, Subcategory $subcategory, ExpenseType $expenseType, array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'Netflix',
+        'expense_type_id' => $expenseType->id,
+        'category_id' => $category->id,
+        'subcategory_id' => $subcategory->id,
+        'currency' => 'pen',
+        'amount' => '45.00',
+        'view_month' => 1,
+        'view_year' => 2026,
+    ], $overrides);
+}
+
+test('guests are redirected to the login page', function () {
+    $this->get(route('fixed-expenses.index'))
+        ->assertRedirect(route('login'));
+});
+
+test('guests cannot create a fixed expense', function () {
+    $this->post(route('fixed-expenses.store'), [
+        'name' => 'Netflix',
+    ])->assertRedirect(route('login'));
+
+    expect(FixedExpense::query()->count())->toBe(0);
+});
+
+test('unverified users are redirected to the email verification prompt', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->get(route('fixed-expenses.index'))
+        ->assertRedirect(route('verification.notice'));
+});
+
+test('the fixed expense page opens on the current month and year', function () {
+    $this->travelTo('2026-03-15');
+    ['user' => $user] = fixedBillContext();
+
+    $this->actingAs($user)
+        ->get(route('fixed-expenses.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('fixed-expenses/index')
+            ->where('month', 3)
+            ->where('year', 2026),
+        );
+});
+
+test('the year buttons include the neighbors and every year with a payment', function () {
+    $this->travelTo('2026-03-15');
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $bill = FixedExpense::factory()->for($user)->create([
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+    $bill->payments()->create(['year' => 2022, 'month' => 5, 'amount' => '45.00']);
+
+    $otherBill = FixedExpense::factory()->create();
+    $otherBill->payments()->create(['year' => 2019, 'month' => 5, 'amount' => '45.00']);
+
+    $this->actingAs($user)
+        ->get(route('fixed-expenses.index', ['month' => 3, 'year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('years', [2022, 2025, 2026, 2027]),
+        );
+});
+
+test('a user sees their bill in every month', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.store'), fixedBillPayload($category, $subcategory, $expenseType, [
+            'name' => ' Netflix ',
+            'amount' => '45,00',
+        ]))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
+
+    $bill = $user->fixedExpenses()->first();
+
+    expect($bill)->not->toBeNull()
+        ->and($bill->name)->toBe('Netflix')
+        ->and($bill->amount)->toBe('45.00')
+        ->and($bill->currency)->toBe(Currency::Pen);
+
+    $someoneElse = User::factory()->create();
+    $hiddenCategory = Category::factory()->for($someoneElse)->create();
+    $hiddenSubcategory = Subcategory::factory()->for($hiddenCategory)->create();
+    $hiddenType = ExpenseType::factory()->for($someoneElse)->create(['acronym' => 'EF']);
+    FixedExpense::factory()->create([
+        'user_id' => $someoneElse->id,
+        'expense_type_id' => $hiddenType->id,
+        'subcategory_id' => $hiddenSubcategory->id,
+        'name' => 'Luz',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('fixedExpenses', 1)
+            ->where('fixedExpenses.0.name', 'Netflix')
+            ->where('fixedExpenses.0.type', 'IO')
+            ->where('fixedExpenses.0.category', 'Vivienda')
+            ->where('fixedExpenses.0.subcategory', 'Netflix')
+            ->where('fixedExpenses.0.soles', '45.00')
+            ->where('fixedExpenses.0.dollars', null)
+            ->where('fixedExpenses.0.paidAmount', null)
+            ->missing('fixedExpenses.1'),
+        );
+
+    $this->actingAs($user)
+        ->get(route('fixed-expenses.index', ['month' => 2, 'year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('fixedExpenses', 1)
+            ->where('fixedExpenses.0.name', 'Netflix'),
+        );
+});
+
+test('a user can mark a bill paid for one month and clear that mark only', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $this->actingAs($user)->post(route('fixed-expenses.store'), fixedBillPayload($category, $subcategory, $expenseType, [
+        'amount' => '45.00',
+    ]));
+
+    $bill = $user->fixedExpenses()->first();
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.payments.store', $bill), [
+            'month' => 1,
+            'year' => 2026,
+            'amount' => '49.90',
+        ])
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.payments.store', $bill), [
+            'month' => 2,
+            'year' => 2026,
+            'amount' => '45.00',
+        ]);
+
+    $january = $bill->payments()->where('month', 1)->where('year', 2026)->first();
+
+    expect($bill->fresh()->amount)->toBe('45.00')
+        ->and($january->amount)->toBe('49.90');
+
+    $this->actingAs($user)
+        ->delete(route('fixed-expenses.payments.destroy', $bill), [
+            'month' => 1,
+            'year' => 2026,
+        ])
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
+
+    expect($bill->payments()->where('month', 1)->where('year', 2026)->exists())->toBeFalse()
+        ->and($bill->payments()->where('month', 2)->where('year', 2026)->exists())->toBeTrue()
+        ->and($bill->fresh())->not->toBeNull();
+});
+
+test('a fixed expense is saved for the signed-in user when another user id is submitted', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $someoneElse = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.store'), fixedBillPayload($category, $subcategory, $expenseType, [
+            'user_id' => $someoneElse->id,
+        ]))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
+
+    expect($user->fixedExpenses()->count())->toBe(1)
+        ->and($someoneElse->fixedExpenses()->count())->toBe(0);
+});
+
+test('a fixed expense name is required', function (string $name) {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $this->actingAs($user)
+        ->from(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->post(route('fixed-expenses.store'), fixedBillPayload($category, $subcategory, $expenseType, [
+            'name' => $name,
+        ]))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->assertInvalid(['name' => 'The name field is required.'], 'createFixedExpense');
+
+    expect($user->fixedExpenses()->count())->toBe(0);
+})->with(['', '   ']);
+
+test('a user cannot create a fixed expense with a name they already use', function (string $name) {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $existing = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Netflix',
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->post(route('fixed-expenses.store'), fixedBillPayload($category, $subcategory, $expenseType, [
+            'name' => $name,
+        ]))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->assertInvalid(['name' => 'You already have a fixed expense with this name.'], 'createFixedExpense');
+
+    expect($user->fixedExpenses()->count())->toBe(1);
+})->with(['Netflix', 'netflix', ' Netflix ']);
+
+test('a usual amount is required', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $payload = fixedBillPayload($category, $subcategory, $expenseType);
+    unset($payload['amount']);
+
+    $this->actingAs($user)
+        ->from(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->post(route('fixed-expenses.store'), $payload)
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->assertInvalid(['amount' => 'The amount field is required.'], 'createFixedExpense');
+
+    expect($user->fixedExpenses()->count())->toBe(0);
+});
+
+test('a subcategory from another category is rejected', function () {
+    ['user' => $user, 'category' => $category, 'expenseType' => $expenseType] = fixedBillContext();
+    $otherCategory = Category::factory()->for($user)->create(['name' => 'Otros']);
+    $otherSubcategory = Subcategory::factory()->for($otherCategory)->create(['name' => 'Taxis']);
+
+    $this->actingAs($user)
+        ->from(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->post(route('fixed-expenses.store'), fixedBillPayload($category, $otherSubcategory, $expenseType))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->assertInvalid(['subcategory_id' => 'The subcategory does not belong to the selected category.'], 'createFixedExpense');
+
+    expect($user->fixedExpenses()->count())->toBe(0);
+});
+
+test('another user\'s expense type sends the user to the dashboard', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory] = fixedBillContext();
+    $someoneElse = User::factory()->create();
+    $hiddenType = ExpenseType::factory()->for($someoneElse)->create();
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.store'), fixedBillPayload($category, $subcategory, $hiddenType))
+        ->assertRedirect(route('dashboard'));
+
+    expect(FixedExpense::query()->count())->toBe(0);
+});
+
+test('another user\'s subcategory sends the user to the dashboard', function () {
+    ['user' => $user, 'category' => $category, 'expenseType' => $expenseType] = fixedBillContext();
+    $someoneElse = User::factory()->create();
+    $hiddenCategory = Category::factory()->for($someoneElse)->create();
+    $hiddenSubcategory = Subcategory::factory()->for($hiddenCategory)->create();
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.store'), fixedBillPayload($category, $hiddenSubcategory, $expenseType))
+        ->assertRedirect(route('dashboard'));
+
+    expect(FixedExpense::query()->count())->toBe(0);
+});
+
+test('the owner can pay their bill and another user cannot', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+    $someoneElse = User::factory()->create();
+
+    expect(Gate::forUser($user)->inspect('pay', $bill)->allowed())->toBeTrue()
+        ->and(Gate::forUser($someoneElse)->inspect('pay', $bill)->denied())->toBeTrue();
+
+    $this->actingAs($someoneElse)
+        ->post(route('fixed-expenses.payments.store', $bill), [
+            'month' => 1,
+            'year' => 2026,
+            'amount' => '45.00',
+        ])
+        ->assertRedirect(route('dashboard'));
+
+    expect(FixedExpensePayment::query()->count())->toBe(0);
+});
+
+test('a subcategory that has a fixed expense cannot be deleted', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('categories.subcategories.destroy', [$category, $subcategory]))
+        ->assertRedirect(route('categories.index', ['category' => $category->id]));
+
+    expect($subcategory->fresh())->not->toBeNull();
+});
+
+test('an expense type that has a fixed expense cannot be deleted', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+
+    expect(fn () => $expenseType->delete())->toThrow(QueryException::class);
+    expect($expenseType->fresh())->not->toBeNull();
+});
+
+test('deleting a user deletes their fixed expenses', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+    $bill->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '45.00']);
+
+    $user->delete();
+
+    expect(FixedExpense::query()->whereKey($bill->id)->exists())->toBeFalse()
+        ->and(FixedExpensePayment::query()->count())->toBe(0);
+});
+
+test('a user can edit their fixed expense and keep a paid month', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Netflix',
+        'currency' => Currency::Pen,
+        'amount' => '45.00',
+    ]);
+    $bill->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '49.90']);
+
+    $salud = Category::factory()->for($user)->create(['name' => 'Salud']);
+    $rimac = Subcategory::factory()->for($salud)->create(['name' => 'RIMAC']);
+    $efectivo = ExpenseType::factory()->for($user)->create([
+        'acronym' => 'EF',
+        'description' => 'Efectivo',
+    ]);
+
+    $this->actingAs($user)
+        ->put(route('fixed-expenses.update', $bill), [
+            'name' => ' Netflix Plus ',
+            'expense_type_id' => $efectivo->id,
+            'category_id' => $salud->id,
+            'subcategory_id' => $rimac->id,
+            'currency' => 'usd',
+            'amount' => '100,00',
+            'view_month' => 3,
+            'view_year' => 2026,
+        ])
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 3, 'year' => 2026]));
+
+    $bill->refresh();
+
+    expect($bill->name)->toBe('Netflix Plus')
+        ->and($bill->amount)->toBe('100.00')
+        ->and($bill->currency)->toBe(Currency::Usd)
+        ->and($bill->expense_type_id)->toBe($efectivo->id)
+        ->and($bill->subcategory_id)->toBe($rimac->id)
+        ->and($bill->payments()->first()->amount)->toBe('49.90');
+});
+
+test('a user can save a fixed expense without changing its name', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Netflix',
+    ]);
+
+    $this->actingAs($user)
+        ->put(route('fixed-expenses.update', $bill), fixedBillPayload($category, $subcategory, $expenseType, [
+            'name' => 'netflix',
+            'amount' => '50.00',
+        ]))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
+
+    expect($bill->fresh()->name)->toBe('netflix')
+        ->and($bill->fresh()->amount)->toBe('50.00');
+});
+
+test('a user cannot rename a fixed expense to a name they already use', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Netflix',
+    ]);
+    FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Luz',
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->put(route('fixed-expenses.update', $bill), fixedBillPayload($category, $subcategory, $expenseType, [
+            'name' => 'luz',
+        ]))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]))
+        ->assertInvalid(['name' => 'You already have a fixed expense with this name.'], 'updateFixedExpense-'.$bill->id);
+
+    expect($bill->fresh()->name)->toBe('Netflix');
+});
+
+test('a user can delete their fixed expense and its paid months', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Netflix',
+    ]);
+    $bill->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '45.00']);
+
+    $this->actingAs($user)
+        ->delete(route('fixed-expenses.destroy', $bill), [
+            'view_month' => 1,
+            'view_year' => 2026,
+        ])
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
+
+    expect(FixedExpense::query()->whereKey($bill->id)->exists())->toBeFalse()
+        ->and(FixedExpensePayment::query()->count())->toBe(0);
+});
+
+test('another user cannot delete a fixed expense', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Netflix',
+    ]);
+    $someoneElse = User::factory()->create();
+
+    $this->actingAs($someoneElse)
+        ->delete(route('fixed-expenses.destroy', $bill))
+        ->assertRedirect(route('dashboard'));
+
+    expect(Gate::forUser($user)->inspect('delete', $bill)->allowed())->toBeTrue()
+        ->and(Gate::forUser($someoneElse)->inspect('delete', $bill)->denied())->toBeTrue()
+        ->and($bill->fresh())->not->toBeNull();
+});
+
+test('another user cannot edit a fixed expense', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Netflix',
+        'amount' => '45.00',
+    ]);
+    $someoneElse = User::factory()->create();
+
+    $this->actingAs($someoneElse)
+        ->put(route('fixed-expenses.update', $bill), [
+            'name' => 'Stolen',
+            'expense_type_id' => $expenseType->id,
+            'category_id' => $subcategory->category_id,
+            'subcategory_id' => $subcategory->id,
+            'currency' => 'pen',
+            'amount' => '10.00',
+        ])
+        ->assertRedirect(route('dashboard'));
+
+    expect($bill->fresh()->name)->toBe('Netflix')
+        ->and($bill->fresh()->amount)->toBe('45.00');
+});
+
+test('the fixed expense seeder creates the sheet bills at 100 and does not overwrite them', function () {
+    $user = User::factory()->create();
+    ExpenseType::factory()->for($user)->create(['acronym' => 'IB', 'description' => 'Interbank']);
+
+    $this->seed(FixedExpenseSeeder::class);
+
+    $renta = $user->fixedExpenses()->where('name', 'Renta')->with('subcategory.category')->first();
+    $cursor = $user->fixedExpenses()->where('name', 'Cursor')->first();
+
+    expect($user->fixedExpenses()->count())->toBe(15)
+        ->and($renta)->not->toBeNull()
+        ->and($renta->amount)->toBe('100.00')
+        ->and($renta->currency)->toBe(Currency::Pen)
+        ->and($renta->subcategory->category->name)->toBe('Vivienda')
+        ->and($cursor->currency)->toBe(Currency::Usd)
+        ->and($user->categories()->where('name', 'Salud')->exists())->toBeTrue();
+
+    $renta->update(['amount' => '50.00']);
+
+    $this->seed(FixedExpenseSeeder::class);
+
+    expect($user->fixedExpenses()->count())->toBe(15)
+        ->and($renta->fresh()->amount)->toBe('50.00');
+});
+
+test('the fixed expense seeder skips a user who has no expense type', function () {
+    $user = User::factory()->create();
+
+    $this->seed(FixedExpenseSeeder::class);
+
+    expect($user->fixedExpenses()->count())->toBe(0);
+});

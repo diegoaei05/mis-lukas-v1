@@ -1,0 +1,29 @@
+# General Report
+
+How a signed-in user reads the year: fixed bills, then variable expenses underneath. This is the path behind `US-RPT-01`. Bills are created in [fixed expenses](fixed-expenses.md). Purchases are recorded in [expenses](expenses.md). A paid fixed bill is not written to the expenses table.
+
+The shared shape of a screen is in [blueprint.md](../blueprint.md).
+
+```text
+GET /general-report?year={year}
+  auth, verified
+  GeneralReportController::index
+    the user's bills for the whole year, grouped in sheet order: Vivienda, Salud, Financieros, Otros, then any other category by name
+    bills inside a category follow that same sheet order, then any other bill by name
+    each bill has twelve month cells; the usual amount fills every month, and a payment for that month replaces it
+    a month with a payment is marked paid, and a payment that differs from the usual amount is marked changed
+    each category has a Soles total and a Dólares total per month, and the page has the same totals for every bill
+    below that, every category the user has, in sheet order: PKYTP, Vivienda, Financieros, Comida, Otros, then any other category by name
+    each subcategory is a row under its category, in that same sheet order, then any other subcategory by name
+    purchases in a subcategory are added together for each month; a month with none stays empty
+    each of those categories has a total, and the page has a total for every variable expense
+    an expense from another year is left out
+    a year outside 2000–2100 falls back to the current year
+    year buttons for the current year, the selected year and its neighbors, and every year that already has an expense or a payment
+    Inertia::render('general-report/index', { groups, totals, variableGroups, variableTotals, year, years, months })
+      resources/js/pages/general-report/index.tsx
+```
+
+The page opens on the current year. Year buttons sit beside the title, as on Fixed expenses. The table starts with a Fijos band, then a category band, each bill, a Subtotal row, and a Subtotal for the fixed section. Under that, a Variables band, then each category with its subcategories, a Subtotal for the category, and a Subtotal for the variable section. Bills, subcategories, and each category subtotal alternate row colors inside each category, using a gray a step lighter than the header. A category with a stored color shows a size-3 dot in that color beside its name, the same as on Categories. A category with no color is plain text. Every month has a Soles column and a Dólares column, with a light line between months. The month header uses the same muted tint as the other tables. A bill in soles leaves Dólares empty, and the other way around. The Fijos and Variables headings use rgb(36, 47, 65). Each category band uses rgb(32, 37, 46) and keeps the color dot beside the name. Those headings are one continuous row with no lines through them. A category Subtotal is labeled "Subtotal · [category]". The label is bold and the amounts are normal weight, both in rgb(157, 189, 255), with no row highlight. The fixed and variable section rows are labeled "Subtotal · Fijos" and "Subtotal · Variables". The label is bold and the amounts are normal weight. Those rows keep a light tint. The last row is labeled Total. It adds the fixed and variable sections for each month, with Soles and Dólares kept separate. Its label is bold, its amounts are normal weight, and its background is a stronger yellow than the section subtotals. A paid fixed month shows a white check in a green circle beside the amount. A fixed month paid for a different amount than the usual amount is highlighted instead. The report grows with its rows, so the page scrolls through the whole table. The name column stays in view when the months scroll sideways. A subcategory shows the sum of that year's purchases in each month, and a month with none stays empty.
+
+This screen does not write to the database.
