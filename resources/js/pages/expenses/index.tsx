@@ -1,9 +1,9 @@
 import { Form, Head, Link, router, useForm } from '@inertiajs/react';
 import { Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import ExpenseController, { update } from '@/actions/App/Http/Controllers/ExpenseController';
 import InputError from '@/components/input-error';
+import { MonthChip } from '@/components/month-chip';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -737,22 +737,6 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                 </section>
             </div>
         </>
-    );
-}
-
-function MonthChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
-    return (
-        <button
-            type="button"
-            aria-pressed={active}
-            onClick={onClick}
-            className={cn(
-                'rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
-                active ? 'border-primary bg-primary font-medium text-primary-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-            )}
-        >
-            {children}
-        </button>
     );
 }
 

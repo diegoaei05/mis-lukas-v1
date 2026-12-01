@@ -11,11 +11,12 @@ GET /fixed-expenses?month={month}&year={year}
     the user's bills, ordered by name, because every bill applies to every month
     each row carries the type acronym, category name, subcategory name, usual amount under soles or dollars, and the paid amount for that month when it exists
     a month outside 1–12 or a year outside 2000–2100 falls back to the current month and year
-    Inertia::render('fixed-expenses/index', { fixedExpenses, expenseTypes, categories, month, year, months, currencies })
+    year buttons for the current year, the selected year and its neighbors, and every year that already has a payment
+    Inertia::render('fixed-expenses/index', { fixedExpenses, expenseTypes, categories, month, year, years, months, currencies })
       resources/js/pages/fixed-expenses/index.tsx
 ```
 
-The page opens on the current month. Choosing a month reloads that month immediately. Changing the year and leaving the field reloads that year. Every bill appears in every month, under a band for its category, in the same order as the general report. A category with a stored color shows as a pill in that color. A category with no color is plain text. The table lists Name, Tipo, Subcategoría, Soles, Dólares, and Paid. A form adds a bill. Edit, next to Mark paid or Clear, changes that bill. Delete asks for confirmation, then removes the bill and every month already marked paid.
+The page opens on the current month. Year buttons sit beside the title, as on Expenses, and keep the chosen month. The page has two cards, laid out like Expenses. The New fixed expense card puts Name, Usual amount, and Add bill on the first line, and Type, Currency, Category, and Subcategory on the second. The second card's header shows the month, the year, and how many bills there are, with month chips Ene through Dic. One month is on at a time, and choosing another reloads that month immediately. Every bill appears in every month, under a band for its category, in the same order as the general report. A category with a stored color shows as a pill in that color. A category with no color is plain text. The table lists Name, Tipo, Subcategoría, Soles, Dólares, and Paid. A form adds a bill. On each row, a green check marks the bill paid, a gray pencil edits it, and a red trash icon asks for confirmation before deleting the bill and every month already marked paid. Once a month is paid, the check becomes an undo icon that clears that month's payment. Hovering an icon shows its name: Mark paid, Edit, Delete, or Clear.
 
 ```text
 POST /fixed-expenses

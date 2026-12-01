@@ -81,6 +81,27 @@ test('the fixed expense page opens on the current month and year', function () {
         );
 });
 
+test('the year buttons include the neighbors and every year with a payment', function () {
+    $this->travelTo('2026-03-15');
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $bill = FixedExpense::factory()->for($user)->create([
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+    $bill->payments()->create(['year' => 2022, 'month' => 5, 'amount' => '45.00']);
+
+    $otherBill = FixedExpense::factory()->create();
+    $otherBill->payments()->create(['year' => 2019, 'month' => 5, 'amount' => '45.00']);
+
+    $this->actingAs($user)
+        ->get(route('fixed-expenses.index', ['month' => 3, 'year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('years', [2022, 2025, 2026, 2027]),
+        );
+});
+
 test('a user sees their bill in every month', function () {
     ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
 

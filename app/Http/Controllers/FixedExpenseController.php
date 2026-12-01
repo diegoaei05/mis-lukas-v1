@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateFixedExpenseRequest;
 use App\Models\Category;
 use App\Models\ExpenseType;
 use App\Models\FixedExpense;
+use App\Models\FixedExpensePayment;
 use App\Models\Subcategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,21 @@ class FixedExpenseController extends Controller
     public function index(Request $request): Response
     {
         [$month, $year] = $this->period($request->integer('month'), $request->integer('year'));
+
+        $paidYears = FixedExpensePayment::query()
+            ->whereIn('fixed_expense_id', $request->user()->fixedExpenses()->select('id'))
+            ->distinct()
+            ->orderBy('year')
+            ->pluck('year')
+            ->map(fn (mixed $paidYear): int => (int) $paidYear);
+
+        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
+            ->merge($paidYears)
+            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
 
         $fixedExpenses = $request->user()
             ->fixedExpenses()
@@ -94,9 +110,11 @@ class FixedExpenseController extends Controller
             'categories' => $categories,
             'month' => $month,
             'year' => $year,
+            'years' => $years,
             'months' => array_map(fn (Month $monthOption): array => [
                 'value' => $monthOption->value,
                 'label' => $monthOption->name,
+                'short' => $monthOption->short(),
             ], Month::cases()),
             'currencies' => array_map(fn (Currency $currency): array => [
                 'value' => $currency->value,
