@@ -81,12 +81,13 @@ const stickyName = 'sticky left-0 z-10 border-r border-border px-3 py-2 text-lef
 
 const headingName = 'sticky left-0 z-10 px-3 py-2 text-left font-semibold whitespace-nowrap';
 
-function amountClass(tone: 'bill' | 'grand', changed = false, monthEnd = false, striped = false): string {
+function amountClass(tone: 'bill' | 'grand' | 'total', changed = false, monthEnd = false, striped = false): string {
     return cn(
         rowRule,
         'px-2 py-2 text-right whitespace-nowrap tabular-nums',
         striped && stripeFill,
-        tone === 'grand' && 'bg-grand-total font-semibold text-foreground',
+        tone === 'grand' && 'bg-grand-total font-normal text-foreground',
+        tone === 'total' && 'bg-combined-total font-normal text-combined-total-foreground',
         tone === 'bill' && changed && 'bg-amber-400/40',
         monthEnd && monthEdge,
     );
@@ -105,7 +106,7 @@ function Amount({ amount, paid = false }: { amount: string | null; paid?: boolea
     );
 }
 
-export default function GeneralReportIndex({ groups, totals, variableGroups, variableTotals, year, years, months }: { groups: FixedExpenseGroup[]; totals: MonthAmount[]; variableGroups: VariableExpenseGroup[]; variableTotals: MonthAmount[]; year: number; years: number[]; months: MonthOption[] }) {
+export default function GeneralReportIndex({ groups, totals, variableGroups, variableTotals, combinedTotals, year, years, months }: { groups: FixedExpenseGroup[]; totals: MonthAmount[]; variableGroups: VariableExpenseGroup[]; variableTotals: MonthAmount[]; combinedTotals: MonthAmount[]; year: number; years: number[]; months: MonthOption[] }) {
     const columnCount = 1 + months.length * 2;
 
     return (
@@ -130,7 +131,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                     </div>
                 </div>
 
-                <div className="max-h-[70vh] overflow-auto rounded-xl border border-border bg-card">
+                <div className="overflow-x-auto rounded-xl border border-border bg-card">
                     <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
                         <caption className="sr-only">Fixed and variable expenses for {year}</caption>
                         <thead className="sticky top-0 z-20">
@@ -210,7 +211,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                             )}
                             {groups.length > 0 && (
                                 <tr>
-                                    <th className={cn(stickyName, rowRule, 'bg-grand-total font-semibold text-foreground')}>Total fijos</th>
+                                    <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Fijos</th>
                                     {totals.map((cell) => (
                                         <Fragment key={cell.month}>
                                             <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
@@ -275,7 +276,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                             )}
                             {variableGroups.length > 0 && (
                                 <tr>
-                                    <th className={cn(stickyName, rowRule, 'bg-grand-total font-semibold text-foreground')}>Total variables</th>
+                                    <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Variables</th>
                                     {variableTotals.map((cell) => (
                                         <Fragment key={cell.month}>
                                             <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
@@ -284,6 +285,15 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                                     ))}
                                 </tr>
                             )}
+                            <tr>
+                                <th className={cn(stickyName, rowRule, 'bg-combined-total font-bold text-combined-total-foreground')}>Total</th>
+                                {combinedTotals.map((cell) => (
+                                    <Fragment key={cell.month}>
+                                        <td className={amountClass('total')}>{formatAmount(cell.soles)}</td>
+                                        <td className={amountClass('total', false, cell.month !== 12)}>{formatAmount(cell.dollars)}</td>
+                                    </Fragment>
+                                ))}
+                            </tr>
                         </tbody>
                     </table>
                 </div>

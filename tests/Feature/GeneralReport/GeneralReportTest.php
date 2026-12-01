@@ -24,6 +24,47 @@ function reportBillContext(): array
     return compact('user', 'category', 'subcategory', 'expenseType');
 }
 
+test('the bottom total adds fixed bills and variable expenses for each month', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
+
+    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'name' => 'Renta',
+        'currency' => 'pen',
+        'amount' => '100.00',
+    ]);
+    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'name' => 'Cursor',
+        'currency' => 'usd',
+        'amount' => '20.00',
+    ]);
+    Expense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'month' => 1,
+        'year' => 2026,
+        'concept' => 'Mercado',
+        'currency' => 'pen',
+        'amount' => '15.50',
+    ]);
+    Expense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'month' => 2,
+        'year' => 2026,
+        'concept' => 'Taxi',
+        'currency' => 'usd',
+        'amount' => '4.00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('general-report.index', ['year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('combinedTotals.0.soles', '115.50')
+            ->where('combinedTotals.0.dollars', '20.00')
+            ->where('combinedTotals.1.soles', '100.00')
+            ->where('combinedTotals.1.dollars', '24.00')
+            ->where('combinedTotals.2.soles', '100.00')
+            ->where('combinedTotals.2.dollars', '20.00'),
+        );
+});
+
 test('guests are redirected to the login page', function () {
     $this->get(route('general-report.index'))
         ->assertRedirect(route('login'));

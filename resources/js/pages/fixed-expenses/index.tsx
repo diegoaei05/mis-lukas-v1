@@ -1,6 +1,6 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
 import { Check, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import FixedExpenseController from '@/actions/App/Http/Controllers/FixedExpenseController';
 import InputError from '@/components/input-error';
 import { MonthChip } from '@/components/month-chip';
@@ -115,6 +115,66 @@ type CurrencyOption = {
     value: string;
     label: string;
 };
+
+function PaymentCells({ bill, month, year, children }: { bill: FixedExpenseRow; month: number; year: number; children: ReactNode }) {
+    const [processing, setProcessing] = useState(false);
+    const formId = `pay-fixed-expense-${bill.id}`;
+
+    return (
+        <>
+            <td className="px-4 py-3 text-center tabular-nums">
+                {bill.paidAmount ? (
+                    bill.paidAmount
+                ) : (
+                        <Form {...FixedExpenseController.storePayment.form(bill.id)} id={formId} errorBag={`payment-${bill.id}`} disableWhileProcessing onStart={() => setProcessing(true)} onFinish={() => setProcessing(false)} className="mx-auto grid w-full max-w-28 gap-2 text-left">
+                        {({ errors }) => (
+                            <>
+                                <input type="hidden" name="month" value={month} />
+                                <input type="hidden" name="year" value={year} />
+                                <Input name="amount" type="text" inputMode="decimal" required defaultValue={bill.amount} aria-label={`Paid amount for ${bill.name}`} className="w-full text-center" data-test={`pay-fixed-expense-amount-${bill.id}`} />
+                                <InputError message={errors.amount ?? errors.month} />
+                            </>
+                        )}
+                    </Form>
+                )}
+            </td>
+            <td className="px-4 py-3 whitespace-nowrap">
+                <div className="flex items-center justify-end gap-2">
+                    {bill.paidAmount ? (
+                        <Form {...FixedExpenseController.destroyPayment.form(bill.id)} errorBag={`payment-${bill.id}`} disableWhileProcessing className="flex items-center justify-end">
+                            {({ processing: clearing }) => (
+                                <>
+                                    <input type="hidden" name="month" value={month} />
+                                    <input type="hidden" name="year" value={year} />
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button type="submit" variant="outline" size="icon" className="shrink-0" disabled={clearing} aria-label={`Clear payment for ${bill.name}`} data-test={`clear-fixed-expense-${bill.id}`}>
+                                                <Undo2 />
+                                                <span className="sr-only">Clear</span>
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Clear</TooltipContent>
+                                    </Tooltip>
+                                </>
+                            )}
+                        </Form>
+                    ) : (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button type="submit" form={formId} variant="outline" size="icon" className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30" disabled={processing} aria-label={`Mark ${bill.name} paid`} data-test={`pay-fixed-expense-${bill.id}`}>
+                                    <Check />
+                                    <span className="sr-only">Mark paid</span>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>Mark paid</TooltipContent>
+                        </Tooltip>
+                    )}
+                    {children}
+                </div>
+            </td>
+        </>
+    );
+}
 
 function showPeriod(nextMonth: string, nextYear: string): void {
     router.get(
@@ -355,18 +415,27 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[52rem] text-sm">
+                        <table className="w-full min-w-[64rem] table-fixed text-sm">
                             <caption className="sr-only">
                                 Fixed expenses for {periodLabel} {year}
                             </caption>
+                            <colgroup>
+                                <col className="w-[18%]" />
+                                <col className="w-[7%]" />
+                                <col className="w-[24%]" />
+                                <col className="w-[10%]" />
+                                <col className="w-[10%]" />
+                                <col className="w-[16%]" />
+                                <col className="w-[15%]" />
+                            </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>
                                     <th className="px-4 py-3 font-medium">Name</th>
                                     <th className="px-4 py-3 font-medium">Tipo</th>
                                     <th className="px-4 py-3 font-medium">Subcategoría</th>
-                                    <th className="px-4 py-3 text-right font-medium">Soles</th>
-                                    <th className="px-4 py-3 text-right font-medium">Dólares</th>
-                                    <th className="px-4 py-3 text-right font-medium">Paid</th>
+                                    <th className="px-4 py-3 text-center font-medium">Soles</th>
+                                    <th className="px-4 py-3 text-center font-medium">Dólares</th>
+                                    <th className="px-4 py-3 text-center font-medium">Paid</th>
                                     <th className="px-4 py-3 font-medium">
                                         <span className="sr-only">Payment</span>
                                     </th>
@@ -392,52 +461,9 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     <td className="px-4 py-3 font-medium">{bill.name}</td>
                                                     <td className="px-4 py-3">{bill.type}</td>
                                                     <td className="px-4 py-3">{bill.subcategory}</td>
-                                                    <td className="px-4 py-3 text-right tabular-nums">{bill.soles}</td>
-                                                    <td className="px-4 py-3 text-right tabular-nums">{bill.dollars}</td>
-                                                    <td className="px-4 py-3 text-right tabular-nums">{bill.paidAmount}</td>
-                                                    <td className="px-4 py-3">
-                                                        <div className="flex items-center justify-end gap-2">
-                                                            {bill.paidAmount ? (
-                                                                <Form {...FixedExpenseController.destroyPayment.form(bill.id)} errorBag={`payment-${bill.id}`} disableWhileProcessing className="flex items-center justify-end">
-                                                                    {({ processing }) => (
-                                                                        <>
-                                                                            <input type="hidden" name="month" value={month} />
-                                                                            <input type="hidden" name="year" value={year} />
-                                                                            <Tooltip>
-                                                                                <TooltipTrigger asChild>
-                                                                                    <Button type="submit" variant="outline" size="icon" className="shrink-0" disabled={processing} aria-label={`Clear payment for ${bill.name}`} data-test={`clear-fixed-expense-${bill.id}`}>
-                                                                                        <Undo2 />
-                                                                                        <span className="sr-only">Clear</span>
-                                                                                    </Button>
-                                                                                </TooltipTrigger>
-                                                                                <TooltipContent>Clear</TooltipContent>
-                                                                            </Tooltip>
-                                                                        </>
-                                                                    )}
-                                                                </Form>
-                                                            ) : (
-                                                                <Form {...FixedExpenseController.storePayment.form(bill.id)} errorBag={`payment-${bill.id}`} disableWhileProcessing className="flex items-center justify-end gap-2">
-                                                                    {({ errors, processing }) => (
-                                                                        <>
-                                                                            <input type="hidden" name="month" value={month} />
-                                                                            <input type="hidden" name="year" value={year} />
-                                                                            <div className="grid gap-2">
-                                                                                <Input name="amount" type="text" inputMode="decimal" required defaultValue={bill.amount} aria-label={`Paid amount for ${bill.name}`} className="w-28" data-test={`pay-fixed-expense-amount-${bill.id}`} />
-                                                                                <InputError message={errors.amount ?? errors.month} />
-                                                                            </div>
-                                                                            <Tooltip>
-                                                                                <TooltipTrigger asChild>
-                                                                                    <Button type="submit" variant="outline" size="icon" className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30" disabled={processing} aria-label={`Mark ${bill.name} paid`} data-test={`pay-fixed-expense-${bill.id}`}>
-                                                                                        <Check />
-                                                                                        <span className="sr-only">Mark paid</span>
-                                                                                    </Button>
-                                                                                </TooltipTrigger>
-                                                                                <TooltipContent>Mark paid</TooltipContent>
-                                                                            </Tooltip>
-                                                                        </>
-                                                                    )}
-                                                                </Form>
-                                                            )}
+                                                    <td className="px-4 py-3 text-center tabular-nums">{bill.soles}</td>
+                                                    <td className="px-4 py-3 text-center tabular-nums">{bill.dollars}</td>
+                                                    <PaymentCells bill={bill} month={month} year={year}>
                                                             <Tooltip>
                                                                 <TooltipTrigger asChild>
                                                                     <Button type="button" variant="outline" size="icon" className="shrink-0 border-transparent bg-secondary text-secondary-foreground hover:bg-neutral-600 focus-visible:ring-ring" onClick={() => openEditor(bill)} aria-label={`Edit ${bill.name}`} data-test={`edit-fixed-expense-${bill.id}`}>
@@ -482,8 +508,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                                     </Form>
                                                                 </DialogContent>
                                                             </Dialog>
-                                                        </div>
-                                                    </td>
+                                                    </PaymentCells>
                                                 </tr>
                                             ))}
                                         </Fragment>

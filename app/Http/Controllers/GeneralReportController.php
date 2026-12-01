@@ -136,11 +136,15 @@ class GeneralReportController extends Controller
             $request->user()->expenses()->where('year', $year)->get(),
         );
 
+        $totals = $this->sumMonths(array_column($groups, 'totals'));
+        $variableTotals = $this->sumMonths(array_column($variableGroups, 'totals'));
+
         return Inertia::render('general-report/index', [
             'groups' => $groups,
-            'totals' => $this->sumMonths(array_column($groups, 'totals')),
+            'totals' => $totals,
             'variableGroups' => $variableGroups,
-            'variableTotals' => $this->sumMonths(array_column($variableGroups, 'totals')),
+            'variableTotals' => $variableTotals,
+            'combinedTotals' => $this->sumMonths([$totals, $variableTotals]),
             'year' => $year,
             'years' => $years,
             'months' => array_map(fn (Month $month): array => [

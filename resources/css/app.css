@@ -60,6 +60,8 @@
     --color-total: var(--total);
     --color-total-foreground: var(--total-foreground);
     --color-grand-total: var(--grand-total);
+    --color-combined-total: var(--combined-total);
+    --color-combined-total-foreground: var(--combined-total-foreground);
 
     --color-amount-100: var(--amount-100);
     --color-amount-200: var(--amount-200);
@@ -119,6 +121,8 @@
     --total: #f2efe5;
     --total-foreground: #0a0a0a;
     --grand-total: #ebe6d8;
+    --combined-total: #f6d34d;
+    --combined-total-foreground: #1f1f1f;
     --amount-100: #e5d622;
     --amount-200: #e58a22;
     --amount-500: #e42a22;
@@ -175,6 +179,8 @@
     --total: #1f1b0f;
     --total-foreground: #fafafa;
     --grand-total: #2a2411;
+    --combined-total: #e2b227;
+    --combined-total-foreground: #1f1f1f;
 }
 
 @layer base {
