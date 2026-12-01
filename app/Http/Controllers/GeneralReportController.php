@@ -167,10 +167,18 @@ class GeneralReportController extends Controller
             ->filter(fn (Expense $expense): bool => $expense->subcategory_id !== null)
             ->groupBy('subcategory_id');
 
-        return $categories
-            ->filter(fn (Category $category): bool => $category->subcategories->isNotEmpty())
+        $expensesByCategoryOnly = $expenses
+            ->filter(fn (Expense $expense): bool => $expense->subcategory_id === null && $expense->category_id !== null)
+            ->groupBy('category_id');
+
+        $unassigned = $expenses->filter(
+            fn (Expense $expense): bool => $expense->category_id === null && $expense->subcategory_id === null,
+        );
+
+        $groups = $categories
+            ->filter(fn (Category $category): bool => $category->subcategories->isNotEmpty() || $expensesByCategoryOnly->has($category->id))
             ->sortBy(fn (Category $category): array => $this->listSortKey($category->name, self::VARIABLE_CATEGORY_ORDER))
-            ->map(function (Category $category) use ($expensesBySubcategory): array {
+            ->map(function (Category $category) use ($expensesBySubcategory, $expensesByCategoryOnly): array {
                 $order = self::SUBCATEGORY_ORDER[$category->name] ?? [];
                 $rows = $category->subcategories
                     ->sortBy(fn (Subcategory $subcategory): array => $this->listSortKey($subcategory->name, $order))
@@ -186,6 +194,16 @@ class GeneralReportController extends Controller
                     })
                     ->all();
 
+                $categoryOnly = $expensesByCategoryOnly->get($category->id, collect());
+
+                if ($categoryOnly->isNotEmpty()) {
+                    $rows[] = [
+                        'id' => 0,
+                        'name' => 'Sin subcategoría',
+                        'months' => $this->subcategoryMonths($categoryOnly),
+                    ];
+                }
+
                 return [
                     'category' => $category->name,
                     'color' => $category->color?->value,
@@ -193,8 +211,24 @@ class GeneralReportController extends Controller
                     'totals' => $this->sumMonths(array_column($rows, 'months')),
                 ];
             })
-            ->values()
-            ->all();
+            ->values();
+
+        if ($unassigned->isNotEmpty()) {
+            $months = $this->subcategoryMonths($unassigned);
+
+            $groups->push([
+                'category' => 'Sin categoría',
+                'color' => null,
+                'subcategories' => [[
+                    'id' => 0,
+                    'name' => 'Sin subcategoría',
+                    'months' => $months,
+                ]],
+                'totals' => $this->sumMonths([$months]),
+            ]);
+        }
+
+        return $groups->all();
     }
 
     /**
