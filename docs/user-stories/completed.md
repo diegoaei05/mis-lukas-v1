@@ -139,7 +139,8 @@ A recurring bill, described once, and marked paid for the month being viewed.
 - For a chosen month and year, the table shows their bills. The usual amount shows under Soles or under Dólares.
 - They can mark one of those bills paid for that month, with the usual amount or a different amount, and they can clear that paid mark.
 - They can edit a bill's name, expense type, category, subcategory, currency, and usual amount. A month already marked paid keeps that month's amount.
-- They can delete a bill after confirming. The months already marked paid are removed with it.
+- The table shows Active, or Ended · [month] [year] after they record the last month the bill applies. Later months show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A later month already marked paid keeps that payment. They can resume the bill.
+- They can delete a bill from the edit form after confirming. The months already marked paid are removed with it.
 - A guest who opens Fixed expenses is redirected to login.
 - An empty name, a name that user already has, a missing amount, a subcategory that does not belong to the chosen category, another user's subcategory, or another user's expense type is shown as an error and is not saved.
 
@@ -162,7 +163,7 @@ The year view of fixed bills, with variable expenses underneath. Recording a bil
 - Bills sit under their category, with a subtotal for that category and a total for all fixed bills.
 - Every month shows the usual amount. A paid month shows a white check in a green circle. A month marked paid for a different amount shows that amount and is highlighted.
 - A bill in soles leaves Dólares empty, and a bill in dólares leaves Soles empty.
-- Below the fixed bills, each category lists its subcategories. Purchases in a subcategory are added together for each month, under Soles or under Dólares. A subcategory with nothing in a month stays empty.
+- Below the fixed bills, each category lists its subcategories. Purchases in a subcategory are added together for each month, under Soles or under Dólares. A subcategory with nothing in a month stays empty. A purchase with a category and no subcategory is a Sin subcategoría row under that category. Purchases with no category are a Sin categoría band at the end of Variables.
 - Each of those categories has a subtotal, and the section has a total for all variable expenses.
 - The last row is Total. Each month adds the fixed section and the variable section, with Soles and Dólares kept separate.
 - An expense from another year is left out.

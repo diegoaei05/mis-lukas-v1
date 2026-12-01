@@ -85,6 +85,12 @@ class StoreFixedExpensePaymentRequest extends FormRequest
 
                 if ($alreadyPaid) {
                     $validator->errors()->add('amount', 'This bill is already marked paid for this month.');
+
+                    return;
+                }
+
+                if (! $fixedExpense->appliesDuring($this->integer('year'), $this->integer('month'))) {
+                    $validator->errors()->add('amount', 'This month is after the bill ended.');
                 }
             },
         ];

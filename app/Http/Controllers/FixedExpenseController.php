@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Currency;
 use App\Enums\Month;
 use App\Http\Requests\DestroyFixedExpensePaymentRequest;
+use App\Http\Requests\EndFixedExpenseRequest;
 use App\Http\Requests\StoreFixedExpensePaymentRequest;
 use App\Http\Requests\StoreFixedExpenseRequest;
 use App\Http\Requests\UpdateFixedExpenseRequest;
@@ -52,7 +53,7 @@ class FixedExpenseController extends Controller
             ])
             ->orderBy('name')
             ->get()
-            ->map(function (FixedExpense $fixedExpense) {
+            ->map(function (FixedExpense $fixedExpense) use ($month, $year) {
                 $payment = $fixedExpense->payments->first();
 
                 return [
@@ -70,6 +71,10 @@ class FixedExpenseController extends Controller
                     'soles' => $fixedExpense->currency === Currency::Pen ? $fixedExpense->amount : null,
                     'dollars' => $fixedExpense->currency === Currency::Usd ? $fixedExpense->amount : null,
                     'paidAmount' => $payment?->amount,
+                    'active' => $fixedExpense->appliesDuring($year, $month),
+                    'status' => $fixedExpense->statusLabel(),
+                    'endedYear' => $fixedExpense->ended_year,
+                    'endedMonth' => $fixedExpense->ended_month?->value,
                 ];
             })
             ->all();
@@ -151,6 +156,41 @@ class FixedExpenseController extends Controller
         $fixedExpense->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense updated.')]);
+
+        [$month, $year] = $this->period($request->integer('view_month'), $request->integer('view_year'));
+
+        return to_route('fixed-expenses.index', ['month' => $month, 'year' => $year]);
+    }
+
+    /**
+     * Record the last month a bill still applies.
+     */
+    public function end(EndFixedExpenseRequest $request, FixedExpense $fixedExpense): RedirectResponse
+    {
+        $fixedExpense->ended_year = $request->integer('year');
+        $fixedExpense->ended_month = Month::from($request->integer('month'));
+        $fixedExpense->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense ended.')]);
+
+        return to_route('fixed-expenses.index', [
+            'month' => $request->integer('month'),
+            'year' => $request->integer('year'),
+        ]);
+    }
+
+    /**
+     * Clear the end so later months use the usual amount again.
+     */
+    public function resume(Request $request, FixedExpense $fixedExpense): RedirectResponse
+    {
+        Gate::authorize('update', $fixedExpense);
+
+        $fixedExpense->ended_year = null;
+        $fixedExpense->ended_month = null;
+        $fixedExpense->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense resumed.')]);
 
         [$month, $year] = $this->period($request->integer('view_month'), $request->integer('view_year'));
 

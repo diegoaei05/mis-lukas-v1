@@ -65,6 +65,41 @@ test('the bottom total adds fixed bills and variable expenses for each month', f
         );
 });
 
+test('a month after a bill ends is a dash unless it was already paid', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
+    $bill = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'name' => 'Renta',
+        'currency' => 'pen',
+        'amount' => '100.00',
+        'ended_year' => 2026,
+        'ended_month' => 6,
+    ]);
+    $bill->payments()->create([
+        'year' => 2026,
+        'month' => 8,
+        'amount' => '80.00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('general-report.index', ['year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('groups.0.bills.0.months.5.soles', '100.00')
+            ->where('groups.0.bills.0.months.5.dashSoles', false)
+            ->where('groups.0.bills.0.months.6.soles', null)
+            ->where('groups.0.bills.0.months.6.dashSoles', true)
+            ->where('groups.0.bills.0.months.6.dashDollars', false)
+            ->where('groups.0.bills.0.months.7.soles', '80.00')
+            ->where('groups.0.bills.0.months.7.dashSoles', false)
+            ->where('groups.0.bills.0.months.7.paid', true)
+            ->where('groups.0.totals.5.soles', '100.00')
+            ->where('groups.0.totals.6.soles', null)
+            ->where('totals.6.soles', null)
+            ->where('combinedTotals.6.soles', null)
+            ->where('combinedTotals.7.soles', '80.00'),
+        );
+});
+
 test('guests are redirected to the login page', function () {
     $this->get(route('general-report.index'))
         ->assertRedirect(route('login'));
@@ -198,6 +233,90 @@ test('the report groups the user bills by category and totals each month', funct
             ->where('totals.1.soles', '1883.35')
             ->where('totals.1.dollars', '20.00')
             ->missing('groups.2'),
+        );
+});
+
+test('purchases without a subcategory stay in the variable totals', function () {
+    ['user' => $user, 'category' => $vivienda, 'expenseType' => $expenseType] = reportBillContext();
+    $luz = Subcategory::factory()->for($vivienda)->create(['name' => 'Luz']);
+
+    Expense::factory()->for($user)->for($expenseType)->for($luz)->create([
+        'month' => 1,
+        'year' => 2026,
+        'concept' => 'Recibo',
+        'currency' => 'pen',
+        'amount' => '10.00',
+    ]);
+    Expense::factory()->for($user)->for($expenseType)->create([
+        'category_id' => $vivienda->id,
+        'subcategory_id' => null,
+        'month' => 1,
+        'year' => 2026,
+        'concept' => 'Sin fila',
+        'currency' => 'pen',
+        'amount' => '7.00',
+    ]);
+    Expense::factory()->for($user)->for($expenseType)->create([
+        'category_id' => null,
+        'subcategory_id' => null,
+        'month' => 1,
+        'year' => 2026,
+        'concept' => 'Testing',
+        'currency' => 'pen',
+        'amount' => '48.00',
+    ]);
+    Expense::factory()->for($user)->for($expenseType)->create([
+        'category_id' => null,
+        'subcategory_id' => null,
+        'month' => 2,
+        'year' => 2026,
+        'concept' => 'Testing 12',
+        'currency' => 'pen',
+        'amount' => '49.00',
+    ]);
+    Expense::factory()->for($user)->for($expenseType)->create([
+        'category_id' => null,
+        'subcategory_id' => null,
+        'month' => 1,
+        'year' => 2025,
+        'concept' => 'Old',
+        'currency' => 'pen',
+        'amount' => '3.00',
+    ]);
+
+    $someoneElse = User::factory()->create();
+    $hiddenType = ExpenseType::factory()->for($someoneElse)->create();
+    Expense::factory()->for($someoneElse)->for($hiddenType)->create([
+        'category_id' => null,
+        'subcategory_id' => null,
+        'month' => 1,
+        'year' => 2026,
+        'concept' => 'Secreto',
+        'currency' => 'pen',
+        'amount' => '99.00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('general-report.index', ['year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('variableGroups.0.category', 'Vivienda')
+            ->where('variableGroups.0.subcategories.0.name', 'Luz')
+            ->where('variableGroups.0.subcategories.0.months.0.soles', '10.00')
+            ->where('variableGroups.0.subcategories.1.name', 'Renta')
+            ->where('variableGroups.0.subcategories.2.name', 'Sin subcategoría')
+            ->where('variableGroups.0.subcategories.2.months.0.soles', '7.00')
+            ->where('variableGroups.0.totals.0.soles', '17.00')
+            ->where('variableGroups.1.category', 'Sin categoría')
+            ->where('variableGroups.1.color', null)
+            ->where('variableGroups.1.subcategories.0.name', 'Sin subcategoría')
+            ->where('variableGroups.1.subcategories.0.months.0.soles', '48.00')
+            ->where('variableGroups.1.subcategories.0.months.1.soles', '49.00')
+            ->where('variableGroups.1.totals.0.soles', '48.00')
+            ->where('variableTotals.0.soles', '65.00')
+            ->where('variableTotals.1.soles', '49.00')
+            ->where('combinedTotals.0.soles', '65.00')
+            ->missing('variableGroups.2'),
         );
 });
 

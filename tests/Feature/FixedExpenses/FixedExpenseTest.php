@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Currency;
+use App\Enums\Month;
 use App\Models\Category;
 use App\Models\ExpenseType;
 use App\Models\FixedExpense;
@@ -539,6 +540,97 @@ test('the fixed expense seeder creates the sheet bills at 100 and does not overw
 
     expect($user->fixedExpenses()->count())->toBe(15)
         ->and($renta->fresh()->amount)->toBe('50.00');
+});
+
+test('ending a bill keeps it and marks later months inactive', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Renta',
+        'amount' => '1000.00',
+    ]);
+    $bill->payments()->create(['month' => 8, 'year' => 2026, 'amount' => '1000.00']);
+
+    $this->actingAs($user)
+        ->put(route('fixed-expenses.end', $bill), [
+            'month' => 6,
+            'year' => 2026,
+        ])
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 6, 'year' => 2026]));
+
+    $bill->refresh();
+
+    expect($bill->ended_year)->toBe(2026)
+        ->and($bill->ended_month)->toBe(Month::Junio)
+        ->and($bill->appliesDuring(2026, 6))->toBeTrue()
+        ->and($bill->appliesDuring(2026, 7))->toBeFalse()
+        ->and($bill->amountDuring(2026, 8, $bill->payments()->first()))->toBe('1000.00')
+        ->and($bill->statusLabel())->toBe('Ended · Junio 2026');
+
+    $this->actingAs($user)
+        ->get(route('fixed-expenses.index', ['month' => 7, 'year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fixedExpenses.0.status', 'Ended · Junio 2026')
+            ->where('fixedExpenses.0.active', false)
+            ->where('fixedExpenses.0.paidAmount', null),
+        );
+
+    $this->actingAs($user)
+        ->from(route('fixed-expenses.index', ['month' => 7, 'year' => 2026]))
+        ->post(route('fixed-expenses.payments.store', $bill), [
+            'month' => 7,
+            'year' => 2026,
+            'amount' => '1000.00',
+        ])
+        ->assertInvalid(['amount' => 'This month is after the bill ended.'], 'payment-'.$bill->id);
+});
+
+test('resuming a bill clears its end', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Renta',
+        'ended_year' => 2026,
+        'ended_month' => 6,
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('fixed-expenses.resume', $bill), [
+            'view_month' => 7,
+            'view_year' => 2026,
+        ])
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 7, 'year' => 2026]));
+
+    $bill->refresh();
+
+    expect($bill->ended_year)->toBeNull()
+        ->and($bill->ended_month)->toBeNull()
+        ->and($bill->statusLabel())->toBe('Active');
+});
+
+test('another user cannot end a fixed expense', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $bill = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'name' => 'Renta',
+    ]);
+    $someoneElse = User::factory()->create();
+
+    $this->actingAs($someoneElse)
+        ->put(route('fixed-expenses.end', $bill), [
+            'month' => 6,
+            'year' => 2026,
+        ])
+        ->assertRedirect(route('dashboard'));
+
+    expect($bill->fresh()->ended_year)->toBeNull();
 });
 
 test('the fixed expense seeder skips a user who has no expense type', function () {

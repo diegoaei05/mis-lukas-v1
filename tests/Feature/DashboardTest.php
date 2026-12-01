@@ -164,6 +164,40 @@ test('the dashboard totals fixed bills for every month and uses a paid amount', 
         );
 });
 
+test('a fixed bill ended in January is left out of later months', function () {
+    $user = User::factory()->create();
+    $category = Category::factory()->for($user)->create();
+    $subcategory = Subcategory::factory()->for($category)->create();
+    $expenseType = ExpenseType::factory()->for($user)->create();
+    $bill = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'currency' => 'pen',
+        'amount' => '100.00',
+        'ended_year' => 2026,
+        'ended_month' => 1,
+    ]);
+    $bill->payments()->create([
+        'year' => 2026,
+        'month' => 8,
+        'amount' => '90.00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard', ['year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fixedMonths.0.soles', '100.00')
+            ->where('fixedMonths.1.soles', '0.00')
+            ->where('fixedMonths.7.soles', '90.00'),
+        );
+
+    $this->actingAs($user)
+        ->get(route('dashboard.show', ['year' => 2026, 'month' => 'feb']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('soles.fixed', 0),
+        );
+});
+
 test('guests are redirected from a month page', function () {
     $this->get(route('dashboard.show', ['year' => 2026, 'month' => 'jan']))
         ->assertRedirect(route('login'));

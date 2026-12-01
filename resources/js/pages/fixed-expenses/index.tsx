@@ -1,5 +1,5 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { Check, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
+import { Check, Pencil, Plus, Undo2 } from 'lucide-react';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import FixedExpenseController from '@/actions/App/Http/Controllers/FixedExpenseController';
 import InputError from '@/components/input-error';
@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CategoryPill } from '@/lib/category-colors';
+import { cn } from '@/lib/utils';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as expenseTypesIndex } from '@/routes/expense-types';
 import { index } from '@/routes/fixed-expenses';
@@ -30,6 +31,10 @@ type FixedExpenseRow = {
     soles: string | null;
     dollars: string | null;
     paidAmount: string | null;
+    active: boolean;
+    status: string;
+    endedYear: number | null;
+    endedMonth: number | null;
 };
 
 type ExpenseTypeOption = {
@@ -125,7 +130,7 @@ function PaymentCells({ bill, month, year, children }: { bill: FixedExpenseRow; 
             <td className="px-4 py-3 text-center tabular-nums">
                 {bill.paidAmount ? (
                     bill.paidAmount
-                ) : (
+                ) : bill.active ? (
                         <Form {...FixedExpenseController.storePayment.form(bill.id)} id={formId} errorBag={`payment-${bill.id}`} disableWhileProcessing onStart={() => setProcessing(true)} onFinish={() => setProcessing(false)} className="mx-auto grid w-full max-w-28 gap-2 text-left">
                         {({ errors }) => (
                             <>
@@ -136,6 +141,8 @@ function PaymentCells({ bill, month, year, children }: { bill: FixedExpenseRow; 
                             </>
                         )}
                     </Form>
+                ) : (
+                    <span>-</span>
                 )}
             </td>
             <td className="px-4 py-3 whitespace-nowrap">
@@ -158,7 +165,7 @@ function PaymentCells({ bill, month, year, children }: { bill: FixedExpenseRow; 
                                 </>
                             )}
                         </Form>
-                    ) : (
+                    ) : bill.active ? (
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button type="submit" form={formId} variant="outline" size="icon" className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30" disabled={processing} aria-label={`Mark ${bill.name} paid`} data-test={`pay-fixed-expense-${bill.id}`}>
@@ -167,6 +174,18 @@ function PaymentCells({ bill, month, year, children }: { bill: FixedExpenseRow; 
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent>Mark paid</TooltipContent>
+                        </Tooltip>
+                    ) : (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span className="inline-flex">
+                                    <Button type="button" variant="outline" size="icon" disabled className="shrink-0 border-transparent bg-secondary text-secondary-foreground" aria-label={`${bill.name} has ended`} data-test={`pay-fixed-expense-ended-${bill.id}`}>
+                                        <Check />
+                                        <span className="sr-only">Ended</span>
+                                    </Button>
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent>Ended</TooltipContent>
                         </Tooltip>
                     )}
                     {children}
@@ -202,6 +221,8 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
     const [editCategoryId, setEditCategoryId] = useState('');
     const [editSubcategoryId, setEditSubcategoryId] = useState('');
     const [editCurrency, setEditCurrency] = useState('pen');
+    const [endMonth, setEndMonth] = useState(String(month));
+    const [endYear, setEndYear] = useState(String(year));
 
     const selectedCategory = categories.find((category) => String(category.id) === categoryId) ?? null;
     const subcategories = selectedCategory?.subcategories ?? [];
@@ -214,6 +235,8 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
         setEditCategoryId(String(bill.categoryId));
         setEditSubcategoryId(String(bill.subcategoryId));
         setEditCurrency(bill.currency);
+        setEndMonth(String(bill.endedMonth ?? month));
+        setEndYear(String(bill.endedYear ?? year));
     }
 
     useEffect(() => {
@@ -420,19 +443,21 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                 Fixed expenses for {periodLabel} {year}
                             </caption>
                             <colgroup>
-                                <col className="w-[18%]" />
-                                <col className="w-[7%]" />
-                                <col className="w-[24%]" />
-                                <col className="w-[10%]" />
-                                <col className="w-[10%]" />
                                 <col className="w-[16%]" />
-                                <col className="w-[15%]" />
+                                <col className="w-[7%]" />
+                                <col className="w-[18%]" />
+                                <col className="w-[14%]" />
+                                <col className="w-[10%]" />
+                                <col className="w-[10%]" />
+                                <col className="w-[14%]" />
+                                <col className="w-[11%]" />
                             </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>
                                     <th className="px-4 py-3 font-medium">Name</th>
                                     <th className="px-4 py-3 font-medium">Tipo</th>
                                     <th className="px-4 py-3 font-medium">Subcategoría</th>
+                                    <th className="px-4 py-3 font-medium">Status</th>
                                     <th className="px-4 py-3 text-center font-medium">Soles</th>
                                     <th className="px-4 py-3 text-center font-medium">Dólares</th>
                                     <th className="px-4 py-3 text-center font-medium">Paid</th>
@@ -444,7 +469,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                             <tbody>
                                 {billGroups.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="px-4 py-6 text-muted-foreground">
+                                        <td colSpan={8} className="px-4 py-6 text-muted-foreground">
                                             No fixed expenses apply to this month.
                                         </td>
                                     </tr>
@@ -452,7 +477,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                     billGroups.map((group) => (
                                         <Fragment key={group.category}>
                                             <tr>
-                                                <th colSpan={7} className="bg-muted/40 px-4 py-2 text-left font-semibold">
+                                                <th colSpan={8} className="bg-muted/40 px-4 py-2 text-left font-semibold">
                                                     <CategoryPill label={group.category} color={group.color} />
                                                 </th>
                                             </tr>
@@ -461,8 +486,14 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     <td className="px-4 py-3 font-medium">{bill.name}</td>
                                                     <td className="px-4 py-3">{bill.type}</td>
                                                     <td className="px-4 py-3">{bill.subcategory}</td>
-                                                    <td className="px-4 py-3 text-center tabular-nums">{bill.soles}</td>
-                                                    <td className="px-4 py-3 text-center tabular-nums">{bill.dollars}</td>
+                                                    <td className="px-4 py-3 whitespace-nowrap">
+                                                        <span className="inline-flex items-center gap-2">
+                                                            <span className={cn('size-3 shrink-0 rounded-full', bill.endedYear === null ? 'bg-emerald-500' : 'bg-red-500')} aria-hidden />
+                                                            {bill.status}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center tabular-nums">{!bill.active && bill.soles !== null ? '-' : bill.soles}</td>
+                                                    <td className="px-4 py-3 text-center tabular-nums">{!bill.active && bill.dollars !== null ? '-' : bill.dollars}</td>
                                                     <PaymentCells bill={bill} month={month} year={year}>
                                                             <Tooltip>
                                                                 <TooltipTrigger asChild>
@@ -473,41 +504,6 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                                 </TooltipTrigger>
                                                                 <TooltipContent>Edit</TooltipContent>
                                                             </Tooltip>
-                                                            <Dialog>
-                                                                <Tooltip>
-                                                                    <TooltipTrigger asChild>
-                                                                        <DialogTrigger asChild>
-                                                                            <Button type="button" variant="destructive" size="icon" className="shrink-0" aria-label={`Delete ${bill.name}`} data-test={`delete-fixed-expense-${bill.id}`}>
-                                                                                <Trash2 />
-                                                                                <span className="sr-only">Delete</span>
-                                                                            </Button>
-                                                                        </DialogTrigger>
-                                                                    </TooltipTrigger>
-                                                                    <TooltipContent>Delete</TooltipContent>
-                                                                </Tooltip>
-                                                                <DialogContent>
-                                                                    <DialogTitle>Delete {bill.name}?</DialogTitle>
-                                                                    <DialogDescription>This removes {bill.name} and every month already marked paid. You cannot undo this.</DialogDescription>
-                                                                    <Form {...FixedExpenseController.destroy.form(bill.id)} disableWhileProcessing>
-                                                                        {({ processing }) => (
-                                                                            <>
-                                                                                <input type="hidden" name="view_month" value={month} />
-                                                                                <input type="hidden" name="view_year" value={year} />
-                                                                                <DialogFooter className="gap-2">
-                                                                                    <DialogClose asChild>
-                                                                                        <Button type="button" variant="secondary">
-                                                                                            Cancel
-                                                                                        </Button>
-                                                                                    </DialogClose>
-                                                                                    <Button type="submit" variant="destructive" disabled={processing} data-test={`confirm-delete-fixed-expense-${bill.id}`}>
-                                                                                        Delete fixed expense
-                                                                                    </Button>
-                                                                                </DialogFooter>
-                                                                            </>
-                                                                        )}
-                                                                    </Form>
-                                                                </DialogContent>
-                                                            </Dialog>
                                                     </PaymentCells>
                                                 </tr>
                                             ))}
@@ -529,6 +525,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                 >
                     <DialogContent>
                         {editing && (
+                            <>
                             <Form key={editing.id} {...FixedExpenseController.update.form(editing.id)} errorBag={`updateFixedExpense-${editing.id}`} disableWhileProcessing>
                                 {({ errors, processing }) => (
                                     <>
@@ -622,6 +619,77 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                     </>
                                 )}
                             </Form>
+                            <Form {...FixedExpenseController.end.form(editing.id)} errorBag={`endFixedExpense-${editing.id}`} disableWhileProcessing className="grid gap-3 border-t border-border pt-4">
+                                {({ errors, processing }) => (
+                                    <>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="end-fixed-expense-month">Last month</Label>
+                                            <p className="text-sm text-muted-foreground">The bill applies through this month. Later months show a dash, unless that month was already paid.</p>
+                                            <Select value={endMonth} onValueChange={setEndMonth}>
+                                                <SelectTrigger id="end-fixed-expense-month" className="w-full">
+                                                    <SelectValue placeholder="Month" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {months.map((option) => (
+                                                        <SelectItem key={option.value} value={String(option.value)}>
+                                                            {option.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            <Input id="end-fixed-expense-year" name="year" type="number" required min={2000} max={2100} value={endYear} onChange={(event) => setEndYear(event.target.value)} />
+                                            <input type="hidden" name="month" value={endMonth} />
+                                            <InputError message={errors.month ?? errors.year} />
+                                        </div>
+                                        <Button type="submit" variant="secondary" disabled={processing} data-test={`end-fixed-expense-${editing.id}`}>
+                                            End bill
+                                        </Button>
+                                    </>
+                                )}
+                            </Form>
+                            {editing.endedYear !== null && (
+                                <Form {...FixedExpenseController.resume.form(editing.id)} disableWhileProcessing>
+                                    {({ processing }) => (
+                                        <>
+                                            <input type="hidden" name="view_month" value={month} />
+                                            <input type="hidden" name="view_year" value={year} />
+                                            <Button type="submit" variant="secondary" disabled={processing} data-test={`resume-fixed-expense-${editing.id}`}>
+                                                Resume bill
+                                            </Button>
+                                        </>
+                                    )}
+                                </Form>
+                            )}
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button type="button" variant="destructive" data-test={`delete-fixed-expense-${editing.id}`}>
+                                        Delete
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogTitle>Delete {editing.name}?</DialogTitle>
+                                    <DialogDescription>This removes {editing.name} and every month already marked paid. You cannot undo this.</DialogDescription>
+                                    <Form {...FixedExpenseController.destroy.form(editing.id)} disableWhileProcessing>
+                                        {({ processing }) => (
+                                            <>
+                                                <input type="hidden" name="view_month" value={month} />
+                                                <input type="hidden" name="view_year" value={year} />
+                                                <DialogFooter className="gap-2">
+                                                    <DialogClose asChild>
+                                                        <Button type="button" variant="secondary">
+                                                            Cancel
+                                                        </Button>
+                                                    </DialogClose>
+                                                    <Button type="submit" variant="destructive" disabled={processing} data-test={`confirm-delete-fixed-expense-${editing.id}`}>
+                                                        Delete fixed expense
+                                                    </Button>
+                                                </DialogFooter>
+                                            </>
+                                        )}
+                                    </Form>
+                                </DialogContent>
+                            </Dialog>
+                            </>
                         )}
                     </DialogContent>
                 </Dialog>

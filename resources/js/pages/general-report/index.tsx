@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { CategoryPill } from '@/lib/category-colors';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,8 @@ type MonthAmount = {
 type BillMonth = MonthAmount & {
     paid: boolean;
     changed: boolean;
+    dashSoles: boolean;
+    dashDollars: boolean;
 };
 
 type FixedExpenseBill = {
@@ -73,11 +75,33 @@ const subtotalText = 'text-[#9dbdff]';
 
 const headerMonth = cn('border-b border-border px-2 py-2 text-center font-semibold text-foreground', headerFill);
 
-const headerCurrency = cn('min-w-24 border-b border-border px-2 py-1.5 text-center text-xs font-medium text-muted-foreground', headerFill);
+const headerCurrency = cn('w-32 border-b border-border px-2 py-1.5 text-center text-xs font-medium text-muted-foreground', headerFill);
+
+function ReportColumns({ months }: { months: MonthOption[] }) {
+    return (
+        <colgroup>
+            <col className="w-64" />
+            {months.map((option) => (
+                <Fragment key={option.value}>
+                    <col className="w-32" />
+                    <col className="w-32" />
+                </Fragment>
+            ))}
+        </colgroup>
+    );
+}
+
+function syncScroll(source: HTMLDivElement, target: HTMLDivElement | null): void {
+    if (target === null || target.scrollLeft === source.scrollLeft) {
+        return;
+    }
+
+    target.scrollLeft = source.scrollLeft;
+}
 
 const rowRule = 'border-b border-border';
 
-const stickyName = 'sticky left-0 z-10 border-r border-border px-3 py-2 text-left whitespace-nowrap';
+const stickyName = 'sticky left-0 z-10 w-64 border-r border-border px-3 py-2 text-left whitespace-nowrap';
 
 const headingName = 'sticky left-0 z-10 px-3 py-2 text-left font-semibold whitespace-nowrap';
 
@@ -93,7 +117,11 @@ function amountClass(tone: 'bill' | 'grand' | 'total', changed = false, monthEnd
     );
 }
 
-function Amount({ amount, paid = false }: { amount: string | null; paid?: boolean }) {
+function Amount({ amount, paid = false, dash = false }: { amount: string | null; paid?: boolean; dash?: boolean }) {
+    if (dash) {
+        return <span>-</span>;
+    }
+
     return (
         <span className="inline-flex items-center justify-end gap-1.5">
             {paid && amount !== null && (
@@ -108,6 +136,9 @@ function Amount({ amount, paid = false }: { amount: string | null; paid?: boolea
 
 export default function GeneralReportIndex({ groups, totals, variableGroups, variableTotals, combinedTotals, year, years, months }: { groups: FixedExpenseGroup[]; totals: MonthAmount[]; variableGroups: VariableExpenseGroup[]; variableTotals: MonthAmount[]; combinedTotals: MonthAmount[]; year: number; years: number[]; months: MonthOption[] }) {
     const columnCount = 1 + months.length * 2;
+    const headerScroll = useRef<HTMLDivElement>(null);
+    const bodyScroll = useRef<HTMLDivElement>(null);
+    const tableClass = 'w-max min-w-full table-fixed border-separate border-spacing-0 text-sm';
 
     return (
         <>
@@ -131,29 +162,43 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                     </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-border bg-card">
-                    <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
-                        <caption className="sr-only">Fixed and variable expenses for {year}</caption>
-                        <thead className="sticky top-0 z-20">
-                            <tr>
-                                <th rowSpan={2} className={cn('sticky left-0 z-30 min-w-44 border-r border-b border-border px-3 py-2', headerFill)}>
-                                    <span className="sr-only">Name</span>
-                                </th>
-                                {months.map((option) => (
-                                    <th key={option.value} colSpan={2} className={cn(headerMonth, option.value !== 12 && monthEdge)}>
-                                        {option.label}
+                <div>
+                <div className="sticky top-0 z-30">
+                    <div
+                        ref={headerScroll}
+                        onScroll={(event) => syncScroll(event.currentTarget, bodyScroll.current)}
+                        className="overflow-x-auto rounded-t-xl border border-b-0 border-border bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                        <table className={tableClass}>
+                            <ReportColumns months={months} />
+                            <thead>
+                                <tr>
+                                    <th rowSpan={2} className={cn('sticky left-0 z-40 w-64 border-r border-b border-border px-3 py-2', headerFill)}>
+                                        <span className="sr-only">Name</span>
                                     </th>
-                                ))}
-                            </tr>
-                            <tr>
-                                {months.map((option) => (
-                                    <Fragment key={option.value}>
-                                        <th className={headerCurrency}>Soles</th>
-                                        <th className={cn(headerCurrency, option.value !== 12 && monthEdge)}>Dólares</th>
-                                    </Fragment>
-                                ))}
-                            </tr>
-                        </thead>
+                                    {months.map((option) => (
+                                        <th key={option.value} colSpan={2} className={cn(headerMonth, option.value !== 12 && monthEdge)}>
+                                            {option.label}
+                                        </th>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    {months.map((option) => (
+                                        <Fragment key={option.value}>
+                                            <th className={headerCurrency}>Soles</th>
+                                            <th className={cn(headerCurrency, option.value !== 12 && monthEdge)}>Dólares</th>
+                                        </Fragment>
+                                    ))}
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+
+                <div ref={bodyScroll} onScroll={(event) => syncScroll(event.currentTarget, headerScroll.current)} className="overflow-x-auto rounded-b-xl border border-border bg-card">
+                    <table className={tableClass}>
+                        <caption className="sr-only">Fixed and variable expenses for {year}</caption>
+                        <ReportColumns months={months} />
                         <tbody>
                             <tr>
                                 <th className={cn(headingName, sectionFill)}>Fijos</th>
@@ -183,10 +228,10 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                                                     {bill.months.map((cell) => (
                                                         <Fragment key={cell.month}>
                                                             <td className={amountClass('bill', cell.changed && cell.soles !== null, false, striped)}>
-                                                                <Amount amount={cell.soles} paid={cell.paid && !cell.changed} />
+                                                                <Amount amount={cell.soles} paid={cell.paid && !cell.changed} dash={cell.dashSoles} />
                                                             </td>
                                                             <td className={amountClass('bill', cell.changed && cell.dollars !== null, cell.month !== 12, striped)}>
-                                                                <Amount amount={cell.dollars} paid={cell.paid && !cell.changed} />
+                                                                <Amount amount={cell.dollars} paid={cell.paid && !cell.changed} dash={cell.dashDollars} />
                                                             </td>
                                                         </Fragment>
                                                     ))}
@@ -296,6 +341,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                             </tr>
                         </tbody>
                     </table>
+                </div>
                 </div>
             </div>
         </>

@@ -60,6 +60,7 @@ class DashboardController extends Controller
                     ->fixedExpenses()
                     ->with(['payments' => fn ($query) => $query->where('year', $year)])
                     ->get(),
+                $year,
             ),
             'variableMonths' => $this->months($totals),
         ]);
@@ -193,7 +194,7 @@ class DashboardController extends Controller
      * @param  Collection<int, FixedExpense>  $bills
      * @return list<array{month: int, label: string, soles: string, dollars: string}>
      */
-    private function fixedMonths(Collection $bills): array
+    private function fixedMonths(Collection $bills, int $year): array
     {
         $months = [];
 
@@ -211,7 +212,12 @@ class DashboardController extends Controller
 
             foreach (Month::cases() as $month) {
                 $payment = $payments->get($month->value);
-                $amount = $payment === null ? (string) $bill->amount : (string) $payment->amount;
+                $amount = $bill->amountDuring($year, $month->value, $payment);
+
+                if ($amount === null) {
+                    continue;
+                }
+
                 $side = $bill->currency === Currency::Pen ? 'soles' : 'dollars';
                 $months[$month->value][$side] = bcadd($months[$month->value][$side], $amount, 2);
             }
@@ -241,7 +247,12 @@ class DashboardController extends Controller
         foreach ($bills as $bill) {
             $category = $bill->subcategory->category;
             $payment = $bill->payments->first();
-            $amount = $payment === null ? (string) $bill->amount : (string) $payment->amount;
+            $amount = $bill->amountDuring($year, $month->value, $payment);
+
+            if ($amount === null) {
+                continue;
+            }
+
             $this->addSlice($totals, (string) $category->id, $category->name, $category->color?->value, $amount, $category->id);
         }
 
@@ -296,7 +307,12 @@ class DashboardController extends Controller
         foreach ($bills as $bill) {
             $subcategory = $bill->subcategory;
             $payment = $bill->payments->first();
-            $amount = $payment === null ? (string) $bill->amount : (string) $payment->amount;
+            $amount = $bill->amountDuring($year, $month->value, $payment);
+
+            if ($amount === null) {
+                continue;
+            }
+
             $this->addSlice($totals, (string) $subcategory->id, $subcategory->name, $subcategory->color?->value, $amount);
         }
 

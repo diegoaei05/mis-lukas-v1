@@ -14,6 +14,8 @@ import { cn } from '@/lib/utils';
 import { index as expenseTypesIndex } from '@/routes/expense-types';
 import { index } from '@/routes/expenses';
 
+const stripeFill = 'bg-[color-mix(in_srgb,var(--muted)_26%,var(--card))]';
+
 type ExpenseRow = {
     id: number;
     month: string;
@@ -523,12 +525,12 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                         </td>
                                     </tr>
                                 ) : (
-                                    expenses.map((expense) => {
+                                    expenses.map((expense, index) => {
                                         const editing = editingId === expense.id;
                                         const filingCategory = categories.find((category) => String(category.id) === filing.data.category_id) ?? null;
 
                                         return (
-                                            <tr key={expense.id} className="border-b border-border last:border-b-0">
+                                            <tr key={expense.id} className={cn('border-b border-border last:border-b-0', index % 2 === 1 && stripeFill)}>
                                                 <td className="px-4 py-2">
                                                     {editing ? (
                                                         <RowSelect

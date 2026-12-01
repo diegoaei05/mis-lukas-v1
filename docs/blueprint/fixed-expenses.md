@@ -16,7 +16,7 @@ GET /fixed-expenses?month={month}&year={year}
       resources/js/pages/fixed-expenses/index.tsx
 ```
 
-The page opens on the current month. Year buttons sit beside the title, as on Expenses, and keep the chosen month. The page has two cards, laid out like Expenses. The New fixed expense card puts Name, Usual amount, and Add bill on the first line, and Type, Currency, Category, and Subcategory on the second. The second card's header shows the month, the year, and how many bills there are, with month chips Ene through Dic. One month is on at a time, and choosing another reloads that month immediately. Every bill appears in every month, under a band for its category, in the same order as the general report. A category with a stored color shows a size-3 dot in that color beside its name, the same as on Categories. A category with no color is plain text. The table lists Name, Tipo, Subcategoría, Soles, Dólares, and Paid. Subcategoría is the widest column, and Name keeps a normal share of the row. Soles, Dólares, and Paid are centered. The amount field used to mark a bill paid sits in the Paid column. A form adds a bill. On each row, a green check marks the bill paid, a gray pencil edits it, and a red trash icon asks for confirmation before deleting the bill and every month already marked paid. Once a month is paid, the check becomes an undo icon that clears that month's payment. Hovering an icon shows its name: Mark paid, Edit, Delete, or Clear.
+The page opens on the current month. Year buttons sit beside the title, as on Expenses, and keep the chosen month. The page has two cards, laid out like Expenses. The New fixed expense card puts Name, Usual amount, and Add bill on the first line, and Type, Currency, Category, and Subcategory on the second. The second card's header shows the month, the year, and how many bills there are, with month chips Ene through Dic. One month is on at a time, and choosing another reloads that month immediately. Every bill appears in every month, under a band for its category, in the same order as the general report. A category with a stored color shows a size-3 dot in that color beside its name, the same as on Categories. A category with no color is plain text. The table lists Name, Tipo, Subcategoría, Status, Soles, Dólares, and Paid. Status says Active with a green dot, or Ended · [month] [year] with a red dot. Subcategoría is the widest column, and Name keeps a normal share of the row. Soles, Dólares, and Paid are centered. The amount field used to mark a bill paid sits in the Paid column. A form adds a bill. On each row, a green check marks the bill paid and a gray pencil opens the bill. Once a month is paid, the check becomes an undo icon that clears that month's payment. Hovering an icon shows its name: Mark paid, Edit, Clear, or Ended. Delete and End bill are inside the edit form. Delete asks for confirmation, then removes the bill and every month already marked paid. End bill records the last month the bill still applies. Later months show a dash under Soles or Dólares and under Paid, and a grey check that does nothing, unless that month was already paid. Resume bill clears the end.
 
 ```text
 POST /fixed-expenses
@@ -39,6 +39,15 @@ PUT /fixed-expenses/{fixedExpense}
     a paid month is left as it is
     UPDATE fixed_expenses
 
+PUT /fixed-expenses/{fixedExpense}/end
+  the bill must belong to this user, or the signed-in user is sent to the dashboard
+  month and year are the last month the bill still applies
+  UPDATE fixed_expenses ended_month, ended_year
+
+DELETE /fixed-expenses/{fixedExpense}/end
+  the bill must belong to this user, or the signed-in user is sent to the dashboard
+  clears ended_month and ended_year
+
 DELETE /fixed-expenses/{fixedExpense}
   the bill must belong to this user, or the signed-in user is sent to the dashboard
   DELETE FROM fixed_expenses
@@ -55,7 +64,7 @@ DELETE /fixed-expenses/{fixedExpense}/payments
   the bill remains
 ```
 
-The create form posts through Wayfinder and uses the `createFixedExpense` error bag. The edit dialog uses `updateFixedExpense-{id}`. Each row's payment form uses `payment-{id}`. Delete posts through Wayfinder after confirmation. A successful create, edit, delete, or payment change redirects to `fixed-expenses.index` for the month being viewed and flashes a toast.
+The create form posts through Wayfinder and uses the `createFixedExpense` error bag. The edit dialog uses `updateFixedExpense-{id}`. End bill uses `endFixedExpense-{id}`. Each row's payment form uses `payment-{id}`. Delete posts through Wayfinder after confirmation. A successful create, edit, end, resume, delete, or payment change redirects to `fixed-expenses.index` for the month being viewed and flashes a toast. Ending a bill redirects to the month recorded as its last month.
 
 `name`, `currency`, and `amount` are the only fillable attributes on the bill. `user_id`, `expense_type_id`, and `subcategory_id` are set from the signed-in user and the chosen type and subcategory. The paid amount is stored on the payment, so a different amount for one month leaves the usual amount unchanged.
 
@@ -63,5 +72,5 @@ Deleting the user deletes their fixed expenses and their payments. An expense ty
 
 | Table                    | Columns written by this module                                               |
 | ------------------------ | ---------------------------------------------------------------------------- |
-| `fixed_expenses`         | `user_id`, `expense_type_id`, `subcategory_id`, `name`, `currency`, `amount` |
+| `fixed_expenses`         | `user_id`, `expense_type_id`, `subcategory_id`, `name`, `currency`, `amount`, `ended_year`, `ended_month` |
 | `fixed_expense_payments` | `fixed_expense_id`, `year`, `month`, `amount`                                |

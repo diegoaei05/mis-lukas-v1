@@ -105,7 +105,7 @@ class GeneralReportController extends Controller
             ->get()
             ->groupBy(fn (FixedExpense $fixedExpense): string => $fixedExpense->subcategory->category->name)
             ->sortBy(fn ($bills, string $category): array => $this->categorySortKey($category))
-            ->map(function ($bills, string $category): array {
+            ->map(function ($bills, string $category) use ($year): array {
                 $order = self::BILL_ORDER[$category] ?? [];
                 $rows = $bills
                     ->sortBy(function (FixedExpense $fixedExpense) use ($order): array {
@@ -117,7 +117,7 @@ class GeneralReportController extends Controller
                     ->map(fn (FixedExpense $fixedExpense): array => [
                         'id' => $fixedExpense->id,
                         'name' => $fixedExpense->name,
-                        'months' => $this->billMonths($fixedExpense),
+                        'months' => $this->billMonths($fixedExpense, $year),
                     ])
                     ->all();
 
@@ -167,10 +167,18 @@ class GeneralReportController extends Controller
             ->filter(fn (Expense $expense): bool => $expense->subcategory_id !== null)
             ->groupBy('subcategory_id');
 
-        return $categories
-            ->filter(fn (Category $category): bool => $category->subcategories->isNotEmpty())
+        $expensesByCategoryOnly = $expenses
+            ->filter(fn (Expense $expense): bool => $expense->subcategory_id === null && $expense->category_id !== null)
+            ->groupBy('category_id');
+
+        $unassigned = $expenses->filter(
+            fn (Expense $expense): bool => $expense->category_id === null && $expense->subcategory_id === null,
+        );
+
+        $groups = $categories
+            ->filter(fn (Category $category): bool => $category->subcategories->isNotEmpty() || $expensesByCategoryOnly->has($category->id))
             ->sortBy(fn (Category $category): array => $this->listSortKey($category->name, self::VARIABLE_CATEGORY_ORDER))
-            ->map(function (Category $category) use ($expensesBySubcategory): array {
+            ->map(function (Category $category) use ($expensesBySubcategory, $expensesByCategoryOnly): array {
                 $order = self::SUBCATEGORY_ORDER[$category->name] ?? [];
                 $rows = $category->subcategories
                     ->sortBy(fn (Subcategory $subcategory): array => $this->listSortKey($subcategory->name, $order))
@@ -186,6 +194,16 @@ class GeneralReportController extends Controller
                     })
                     ->all();
 
+                $categoryOnly = $expensesByCategoryOnly->get($category->id, collect());
+
+                if ($categoryOnly->isNotEmpty()) {
+                    $rows[] = [
+                        'id' => 0,
+                        'name' => 'Sin subcategoría',
+                        'months' => $this->subcategoryMonths($categoryOnly),
+                    ];
+                }
+
                 return [
                     'category' => $category->name,
                     'color' => $category->color?->value,
@@ -193,8 +211,24 @@ class GeneralReportController extends Controller
                     'totals' => $this->sumMonths(array_column($rows, 'months')),
                 ];
             })
-            ->values()
-            ->all();
+            ->values();
+
+        if ($unassigned->isNotEmpty()) {
+            $months = $this->subcategoryMonths($unassigned);
+
+            $groups->push([
+                'category' => 'Sin categoría',
+                'color' => null,
+                'subcategories' => [[
+                    'id' => 0,
+                    'name' => 'Sin subcategoría',
+                    'months' => $months,
+                ]],
+                'totals' => $this->sumMonths([$months]),
+            ]);
+        }
+
+        return $groups->all();
     }
 
     /**
@@ -236,17 +270,19 @@ class GeneralReportController extends Controller
      * Build the twelve month cells for one bill.
      *
      * A recorded payment replaces the usual amount for that month.
+     * A month after the bill ended, with no payment, is a dash and is left out of the totals.
      *
-     * @return array<int, array{month: int, soles: string|null, dollars: string|null, paid: bool, changed: bool}>
+     * @return array<int, array{month: int, soles: string|null, dollars: string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
      */
-    private function billMonths(FixedExpense $fixedExpense): array
+    private function billMonths(FixedExpense $fixedExpense, int $year): array
     {
         $payments = $fixedExpense->payments->keyBy(fn ($payment) => $payment->month->value);
 
-        return array_map(function (Month $month) use ($fixedExpense, $payments): array {
+        return array_map(function (Month $month) use ($fixedExpense, $payments, $year): array {
             $payment = $payments->get($month->value);
-            $amount = $payment === null ? $fixedExpense->amount : $payment->amount;
+            $amount = $fixedExpense->amountDuring($year, $month->value, $payment);
             $changed = $payment !== null && bccomp((string) $payment->amount, (string) $fixedExpense->amount, 2) !== 0;
+            $dash = $amount === null && ! $fixedExpense->appliesDuring($year, $month->value);
 
             return [
                 'month' => $month->value,
@@ -254,6 +290,8 @@ class GeneralReportController extends Controller
                 'dollars' => $fixedExpense->currency === Currency::Usd ? $amount : null,
                 'paid' => $payment !== null,
                 'changed' => $changed,
+                'dashSoles' => $dash && $fixedExpense->currency === Currency::Pen,
+                'dashDollars' => $dash && $fixedExpense->currency === Currency::Usd,
             ];
         }, Month::cases());
     }
