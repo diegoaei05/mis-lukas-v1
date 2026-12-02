@@ -36,7 +36,7 @@ export default function ExpenseTypesIndex({ expenseTypes }: { expenseTypes: Expe
                                 <Input id="expense-type-description" name="description" required maxLength={255} placeholder="IO credit card" data-test="expense-type-description" />
                                 <InputError message={errors.description} />
                             </div>
-                            <Button type="submit" disabled={processing} className="sm:mt-6" data-test="create-expense-type-button">
+                            <Button type="submit" variant="add" disabled={processing} className="sm:mt-6" data-test="create-expense-type-button">
                                 Add type
                             </Button>
                         </>

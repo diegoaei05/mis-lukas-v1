@@ -324,7 +324,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                         </div>
 
                                         <div className="flex items-end">
-                                            <Button type="submit" disabled={processing} data-test="create-fixed-expense-button">
+                                            <Button type="submit" variant="add" disabled={processing} data-test="create-fixed-expense-button">
                                                 Add bill
                                             </Button>
                                         </div>

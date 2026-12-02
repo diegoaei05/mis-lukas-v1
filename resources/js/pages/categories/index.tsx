@@ -81,7 +81,7 @@ function NewCategoryFields({ colors, color, onColorChange, errors, processing, w
                 <InputError message={errors.name} />
             </div>
             <ColorSelect id="category-color" colors={colors} value={color} onValueChange={onColorChange} testPrefix="category" error={errors.color} />
-            <Button type="submit" disabled={processing} className="sm:mt-6" data-test="create-category-button">
+            <Button type="submit" variant="add" disabled={processing} className="sm:mt-6" data-test="create-category-button">
                 Add category
             </Button>
         </>

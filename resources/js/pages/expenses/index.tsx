@@ -328,7 +328,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                         </div>
 
                                         <div className="flex items-end">
-                                            <Button type="submit" disabled={processing} data-test="create-expense-button">
+                                            <Button type="submit" variant="add" disabled={processing} data-test="create-expense-button">
                                                 Add expense
                                             </Button>
                                         </div>
