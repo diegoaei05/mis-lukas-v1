@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buttons — legacy inventory</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --background: #ffffff;
+            --foreground: #0a0a0a;
+            --card: #ffffff;
+            --primary: #0f766e;
+            --primary-foreground: #ffffff;
+            --secondary: #f5f5f5;
+            --secondary-foreground: #171717;
+            --muted: #f5f5f5;
+            --muted-foreground: #737373;
+            --accent: #f5f5f5;
+            --accent-foreground: #171717;
+            --destructive: #e7000b;
+            --border: #e5e5e5;
+            --input: #e5e5e5;
+            --ring: #d4d4d4;
+            --sidebar: #fafafa;
+            --sidebar-foreground: #0a0a0a;
+            --sidebar-accent: #f5f5f5;
+            --sidebar-accent-foreground: #171717;
+            --sidebar-border: #e5e5e5;
+            --primary-hover: #115e59;
+            --destructive-hover: #b91c1c;
+            --secondary-hover: color-mix(in srgb, var(--secondary-foreground) 10%, var(--secondary));
+            --primary-ring: #0f766e;
+            --button-ring: #666666;
+            --button-border: #8a8a8a;
+            --button-disabled: #f0f0f0;
+            --button-disabled-foreground: #595959;
+            --success: #047857;
+            --success-foreground: #ffffff;
+            --success-hover: #065f46;
+            --destructive-soft: #fef2f2;
+            --destructive-soft-foreground: #b91c1c;
+            --neutral-600: #525252;
+            --track: #f5f5f5;
+            --track-selected: #ffffff;
+            --track-selected-text: #0a0a0a;
+            --track-idle: #737373;
+            --track-hover: #f5f5f5;
+            --footer: #525252;
+            --footer-hover: #262626;
+            --link-line: #d4d4d4;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --background: #0a0a0a;
+            --foreground: #fafafa;
+            --card: #0a0a0a;
+            --primary: #5eead4;
+            --primary-foreground: #042f2e;
+            --secondary: #262626;
+            --secondary-foreground: #fafafa;
+            --muted: #262626;
+            --muted-foreground: #a1a1a1;
+            --accent: #262626;
+            --accent-foreground: #fafafa;
+            --destructive: #82181a;
+            --border: #262626;
+            --input: #262626;
+            --ring: #525252;
+            --sidebar: #171717;
+            --sidebar-foreground: #fafafa;
+            --sidebar-accent: #262626;
+            --sidebar-accent-foreground: #fafafa;
+            --sidebar-border: #262626;
+            --primary-hover: #99f6e4;
+            --destructive-hover: #a51d24;
+            --secondary-hover: color-mix(in srgb, var(--secondary-foreground) 10%, var(--secondary));
+            --primary-ring: #5eead4;
+            --button-ring: #a3a3a3;
+            --button-border: #767676;
+            --button-disabled: #262626;
+            --button-disabled-foreground: #a3a3a3;
+            --success: #86efac;
+            --success-foreground: #052e16;
+            --success-hover: #bbf7d0;
+            --destructive-soft: #3f1114;
+            --destructive-soft-foreground: #fca5a5;
+            --track: #262626;
+            --track-selected: #0a0a0a;
+            --track-selected-text: #fafafa;
+            --track-idle: #a1a1a1;
+            --track-hover: #262626;
+            --footer: #d4d4d4;
+            --footer-hover: #f5f5f5;
+            --link-line: #737373;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--foreground);
+            font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        a { color: inherit; }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.92em;
+        }
+
+        .page {
+            width: min(1120px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 40px 0 80px;
+        }
+
+        header.top {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: flex-start;
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            letter-spacing: -0.03em;
+        }
+
+        .lede {
+            max-width: 62ch;
+            margin: 0;
+            color: var(--muted-foreground);
+        }
+
+        .theme {
+            flex: none;
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--foreground);
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .theme:hover { background: var(--accent); }
+
+        nav.contents {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            margin: 0 0 36px;
+            padding: 14px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        nav.contents a { text-decoration: none; }
+        nav.contents a:hover { text-decoration: underline; }
+
+        h2 {
+            margin: 56px 0 8px;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+        }
+
+        h2 code { font-size: 0.95em; }
+
+        .source-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin: 0 0 8px;
+            font-size: 13px;
+        }
+
+        .source-links a { text-decoration: none; }
+        .source-links a:hover { text-decoration: underline; }
+
+        h2:first-of-type { margin-top: 0; }
+
+        .section-note {
+            margin: 0 0 8px;
+            color: var(--muted-foreground);
+            max-width: 70ch;
+        }
+
+        article {
+            display: grid;
+            grid-template-columns: minmax(280px, 440px) minmax(0, 1fr);
+            gap: 28px;
+            padding: 28px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        article h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+        }
+
+        article .role {
+            margin: 0 0 16px;
+            color: var(--muted-foreground);
+            font-size: 14px;
+        }
+
+        .stage {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px 22px;
+            align-items: flex-end;
+            min-height: 72px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--background);
+        }
+
+        .stage.sidebar {
+            background: var(--sidebar);
+            color: var(--sidebar-foreground);
+            width: min(100%, 280px);
+            display: grid;
+            align-items: stretch;
+        }
+
+        figure { margin: 0; }
+        figcaption {
+            margin-top: 8px;
+            color: var(--muted-foreground);
+            font-size: 12px;
+        }
+
+        dl {
+            display: grid;
+            grid-template-columns: 112px 1fr;
+            gap: 6px 16px;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        dt { color: var(--muted-foreground); }
+        dd { margin: 0; }
+
+        .sources {
+            grid-column: 1 / -1;
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+        .sources .count {
+            margin: 0 0 8px;
+            font-weight: 500;
+        }
+
+        .sources p {
+            margin: 10px 0 4px;
+            color: var(--muted-foreground);
+        }
+
+        .sources ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .sources li { margin: 0 0 2px; }
+
+        .sources code,
+        .index code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+        }
+
+        table.index {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        table.index th,
+        table.index td {
+            padding: 8px 12px 8px 0;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.index th {
+            color: var(--muted-foreground);
+            font-weight: 500;
+        }
+
+        table.index td:last-child,
+        table.index th:last-child {
+            width: 9rem;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 6px;
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            vertical-align: -1px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--foreground);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1;
+            white-space: nowrap;
+            box-shadow: none;
+            cursor: pointer;
+        }
+
+        .btn svg { width: 16px; height: 16px; }
+
+        .chip:disabled,
+        .plain:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        }
+        .btn-primary:hover,
+        .btn-primary.is-hover { background: var(--primary-hover); }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--secondary-foreground);
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        }
+        .btn-secondary:hover,
+        .btn-secondary.is-hover { background: var(--secondary-hover); }
+
+        .btn-outline {
+            border-color: var(--button-border);
+            background: var(--background);
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        }
+        .btn-outline:hover,
+        .btn-outline.is-hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .btn-destructive {
+            background: var(--destructive);
+            color: #ffffff;
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        }
+        .btn-destructive:hover,
+        .btn-destructive.is-hover { background: var(--destructive-hover); }
+
+        .btn-ghost:hover,
+        .btn-ghost.is-hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .btn-sm { height: 32px; padding: 0 12px; }
+        .btn-icon { width: 36px; height: 36px; padding: 0; }
+        .btn-icon-sm { width: 28px; height: 28px; padding: 0; }
+        .btn-28 { width: 28px; height: 28px; padding: 0; }
+        .btn-34 { width: 34px; height: 34px; padding: 0; }
+        .btn-40 { width: 40px; height: 40px; padding: 4px; border-radius: 999px; }
+
+        .btn-success { background: var(--success); color: var(--success-foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+        .btn-success:hover, .btn-success.is-hover { background: var(--success-hover); }
+        .btn-soft { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+        .btn-soft:hover, .btn-soft.is-hover { background: color-mix(in srgb, var(--destructive-soft-foreground) 16%, var(--destructive-soft)); }
+        .btn:focus-visible { outline: 2px solid var(--button-ring); outline-offset: 2px; }
+        .btn-primary:focus-visible { outline-color: var(--primary-ring); }
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+        .btn:disabled { border-color: transparent; background: var(--button-disabled); color: var(--button-disabled-foreground); box-shadow: none; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { transform: none; } }
+
+        .full { width: 220px; }
+
+        .chip {
+            height: 26px;
+            padding: 0 10px;
+            border: 1px solid var(--button-border);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted-foreground);
+            font: inherit;
+            font-size: 12px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .chip:hover,
+        .chip.is-hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+        .chip.on {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: var(--primary-foreground);
+            font-weight: 500;
+        }
+        .chip.on:hover,
+        .chip.on.is-hover {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .track {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 8px;
+            background: var(--track);
+        }
+        .tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 12px 0 10px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--track-idle);
+            font: inherit;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .tab svg { width: 16px; height: 16px; }
+        .tab:hover,
+        .tab.is-hover { background: var(--track-hover); color: var(--foreground); }
+        .tab.on {
+            background: var(--track-selected);
+            color: var(--track-selected-text);
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        }
+        .tab.on:hover,
+        .tab.on.is-hover {
+            background: var(--track-selected);
+            color: var(--track-selected-text);
+        }
+
+        .menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            height: 32px;
+            padding: 0 8px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--sidebar-foreground);
+            font: inherit;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .menu svg { width: 16px; height: 16px; flex: none; }
+        .menu:hover,
+        .menu.is-hover,
+        .menu.on {
+            background: var(--sidebar-accent);
+            color: var(--sidebar-accent-foreground);
+        }
+        .menu.on { font-weight: 500; }
+        .menu.lg { height: 48px; color: var(--sidebar-accent-foreground); }
+        .menu.footer { color: var(--footer); }
+        .menu.footer svg { width: 20px; height: 20px; }
+        .menu.footer:hover,
+        .menu.footer.is-hover { color: var(--footer-hover); background: var(--sidebar-accent); }
+
+        .plain {
+            border: 0;
+            background: transparent;
+            color: var(--muted-foreground);
+            font: inherit;
+            cursor: pointer;
+        }
+        .plain:hover,
+        .plain.is-hover { color: var(--foreground); }
+        .plain.eye { height: 36px; padding: 0 12px; }
+        .plain.eye svg { width: 16px; height: 16px; }
+        .plain.filters { font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+        .plain.copy { height: 42px; padding: 0 12px; border-left: 1px solid var(--border); color: var(--foreground); }
+        .plain.copy:hover,
+        .plain.copy.is-hover { background: var(--muted); color: var(--foreground); }
+        .linkish {
+            border: 0;
+            background: transparent;
+            color: var(--foreground);
+            font: inherit;
+            text-decoration: underline;
+            text-decoration-color: var(--link-line);
+            text-underline-offset: 4px;
+            cursor: pointer;
+        }
+        .linkish:hover,
+        .linkish.is-hover { text-decoration-color: currentColor; }
+
+        .row-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 220px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            color: var(--foreground);
+            font-size: 14px;
+        }
+        .row-link svg { width: 16px; height: 16px; color: var(--muted-foreground); }
+        .row-link:hover,
+        .row-link.is-hover { background: var(--accent); }
+
+        .ghost-current { background: var(--muted); }
+        .sizes { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+        .measure { font-variant-numeric: tabular-nums; }
+
+        @media (max-width: 800px) {
+            article { grid-template-columns: 1fr; }
+            header.top { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="top">
+            <div>
+                <h1>Buttons — legacy inventory</h1>
+                <p class="lede">This historical snapshot groups button examples by the source file that rendered them. It is not maintained as current guidance. See the <a href="buttons.md">official button guide</a> and <a href="buttons.html">current visual reference</a>.</p>
+            </div>
+            <button type="button" class="theme" id="theme">Dark</button>
+        </header>
+
+        <nav class="contents" aria-label="Sources">
+            <a href="#button">button.tsx</a>
+            <a href="#month-chip">month-chip.tsx</a>
+            <a href="#sidebar-source">sidebar.tsx</a>
+            <a href="#appearance-source">appearance-tabs.tsx</a>
+            <a href="#password-source">password-input.tsx</a>
+            <a href="#menu-source">dropdown-menu.tsx</a>
+            <a href="#expenses-source">expenses/index.tsx</a>
+            <a href="#setup-source">two-factor-setup-modal.tsx</a>
+            <a href="#challenge-source">two-factor-challenge.tsx</a>
+        </nav>
+
+        <h2 class="source" id="button"><code>resources/js/components/ui/button.tsx</code></h2>
+        <p class="section-note">The shared button variants below reflect the implementation at the time of this snapshot. Create and save share Primary. Row actions use named variants for neutral, success, and destructive intent. A large size and a text-link style were defined but not used by a screen in this inventory.</p>
+        <nav class="source-links" aria-label="Buttons from button.tsx">
+            <a href="#sizes">Sizes</a>
+            <a href="#primary">Primary</a>
+            <a href="#add">Add</a>
+            <a href="#secondary">Secondary</a>
+            <a href="#outline">Outline</a>
+            <a href="#clear-search">Clear search</a>
+            <a href="#destructive">Destructive</a>
+            <a href="#ghost">Ghost</a>
+            <a href="#year">Year</a>
+            <a href="#green">Success</a>
+            <a href="#edit">Edit icon</a>
+            <a href="#undo">Undo</a>
+            <a href="#delete-icon">Soft destructive</a>
+            <a href="#ended">Ended check</a>
+            <a href="#header">Header icons</a>
+        </nav>
+
+        <article id="sizes">
+            <div>
+                <h3>Text and icon sizes</h3>
+                <p class="role">The shared 8px corner radius applies to every size. Focus uses a solid 2px outline with a 2px offset.</p>
+                <div class="stage sizes">
+                    <figure>
+                        <button type="button" class="btn btn-primary">Default</button>
+                        <figcaption class="measure">36px tall</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-primary btn-sm">Small</button>
+                        <figcaption class="measure">32px tall</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-icon" aria-label="Icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <figcaption class="measure">36 × 36</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-icon-sm" aria-label="Small icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <figcaption class="measure">28 × 28</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Default</dt>
+                <dd>Height 36px. Side padding 16px. Width hugs the label. Used by Add expense, Save, End expense, Delete.</dd>
+                <dt>Small</dt>
+                <dd>Height 32px. Side padding 12px. Used by the year buttons, Previous and Next, and the settings links.</dd>
+                <dt>Icon</dt>
+                <dd>36 × 36px. The icon inside is 16 × 16. Used on expense rows, category rows, and fixed-expense rows.</dd>
+                <dt>Small icon</dt>
+                <dd>28 × 28px. The icon inside is still 16 × 16. Used on subcategory rows.</dd>
+                <dt>Shadow</dt>
+                <dd>Primary, secondary, outline, and destructive carry a 1px soft shadow. Ghost does not.</dd>
+            </dl>
+        </article>
+
+        <article id="primary">
+            <div>
+                <h3>Primary</h3>
+                <p class="role">The main create or save action. Sign-in forms can stretch it to the full width of the form.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-primary">Save expense</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-primary is-hover">Save expense</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-primary" disabled>Save expense</button>
+                        <figcaption>Disabled</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-primary full">Log in</button>
+                        <figcaption>Full width of its form</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>36px</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label, with 16px on each side. Log in, Register, and the password forms use the full form width.</dd>
+                <dt>Fill</dt>
+                <dd><span class="swatch" style="background:var(--primary)"></span>Light #0f766e. Dark #5eead4.</dd>
+                <dt>Label</dt>
+                <dd>Light #ffffff. Dark #042f2e.</dd>
+                <dt>Hover</dt>
+                <dd>Light #115e59. Dark #99f6e4. Label color stays the same.</dd>
+                <dt>Disabled</dt>
+                <dd>Muted surface with readable foreground: #f0f0f0 / #595959 in light, #262626 / #a3a3a3 in dark.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 16 files render these actions</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — Add expense, Save expense</li>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — Add expense, Save row</li>
+                    <li><code>resources/js/pages/expense-types/index.tsx</code> — Add type</li>
+                    <li><code>resources/js/pages/categories/index.tsx</code> — Add category, Save category, Save subcategory</li>
+                    <li><code>resources/js/pages/auth/login.tsx</code></li>
+                    <li><code>resources/js/pages/auth/register.tsx</code></li>
+                    <li><code>resources/js/pages/auth/forgot-password.tsx</code></li>
+                    <li><code>resources/js/pages/auth/reset-password.tsx</code></li>
+                    <li><code>resources/js/pages/auth/confirm-password.tsx</code></li>
+                    <li><code>resources/js/pages/auth/two-factor-challenge.tsx</code></li>
+                    <li><code>resources/js/pages/settings/profile.tsx</code> — Update profile</li>
+                    <li><code>resources/js/pages/settings/security.tsx</code> — Update password</li>
+                    <li><code>resources/js/components/two-factor-recovery-codes.tsx</code> — Show recovery codes</li>
+                    <li><code>resources/js/components/two-factor-setup-modal.tsx</code> — Continue</li>
+                    <li><code>resources/js/components/passkey-register.tsx</code> — Save passkey</li>
+                    <li><code>resources/js/components/manage-two-factor.tsx</code> — Enable two-factor</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="add">
+            <div>
+                <h3>Add</h3>
+                <p class="role">A create action uses the shared Primary variant. “Add” describes the action, not a separate variant.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-primary">Add expense</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-primary is-hover">Add expense</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-primary" disabled>Add expense</button>
+                        <figcaption>Disabled</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>36px</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label, with 16px on each side.</dd>
+                <dt>Fill</dt>
+                <dd><span class="swatch" style="background:var(--primary)"></span>Light #0f766e. Dark #5eead4.</dd>
+                <dt>Label</dt>
+                <dd>Light #ffffff. Dark #042f2e.</dd>
+                <dt>Hover</dt>
+                <dd>Light #115e59. Dark #99f6e4. Label color stays the same.</dd>
+                <dt>Disabled</dt>
+                <dd>Muted surface with readable foreground: #f0f0f0 / #595959 in light, #262626 / #a3a3a3 in dark.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 4 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — Add expense</li>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — Add expense</li>
+                    <li><code>resources/js/pages/categories/index.tsx</code> — Add category</li>
+                    <li><code>resources/js/pages/expense-types/index.tsx</code> — Add type</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="secondary">
+            <div>
+                <h3>Secondary</h3>
+                <p class="role">A second action in a form or a dialog. Also the cancel on a delete confirmation.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-secondary">End expense</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-secondary is-hover">End expense</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-secondary" disabled>End expense</button>
+                        <figcaption>Disabled</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>36px</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label, with 16px on each side.</dd>
+                <dt>Fill</dt>
+                <dd><span class="swatch" style="background:#f5f5f5"></span>Light #f5f5f5. <span class="swatch" style="background:#262626"></span>Dark #262626.</dd>
+                <dt>Label</dt>
+                <dd><span class="swatch" style="background:#171717"></span>Light #171717. <span class="swatch" style="background:#fafafa"></span>Dark #fafafa.</dd>
+                <dt>Hover</dt>
+                <dd>Mixes 10% of the foreground into the secondary surface.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 7 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — End expense, Resume expense, Cancel</li>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — Cancel</li>
+                    <li><code>resources/js/pages/categories/index.tsx</code> — Cancel</li>
+                    <li><code>resources/js/pages/auth/verify-email.tsx</code> — Resend verification email</li>
+                    <li><code>resources/js/components/delete-user.tsx</code> — Cancel</li>
+                    <li><code>resources/js/components/two-factor-recovery-codes.tsx</code> — Regenerate recovery codes</li>
+                    <li><code>resources/js/components/passkey-item.tsx</code> — Cancel</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="outline">
+            <div>
+                <h3>Outline</h3>
+                <p class="role">A quiet action on a card. Previous and Next use the small height.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-outline">Add subcategory</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline is-hover">Add subcategory</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-sm" disabled>Previous</button>
+                        <figcaption>Disabled, 32px</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>36px, or 32px for Previous and Next.</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label. The passkey verify button stretches to the form.</dd>
+                <dt>Fill</dt>
+                <dd>Page background. <span class="swatch" style="background:#ffffff"></span>Light #ffffff. <span class="swatch" style="background:#0a0a0a"></span>Dark #0a0a0a.</dd>
+                <dt>Border</dt>
+                <dd><span class="swatch" style="background:#e5e5e5"></span>Light #8a8a8a. <span class="swatch" style="background:#262626"></span>Dark #262626. 1px.</dd>
+                <dt>Label</dt>
+                <dd><span class="swatch" style="background:#0a0a0a"></span>Light #0a0a0a. <span class="swatch" style="background:#fafafa"></span>Dark #fafafa.</dd>
+                <dt>Hover</dt>
+                <dd>Fill becomes <span class="swatch" style="background:#f5f5f5"></span>#f5f5f5 in light and <span class="swatch" style="background:#262626"></span>#262626 in dark. The label follows that same pair, #171717 and #fafafa.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 5 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/categories/index.tsx</code> — Add subcategory</li>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — Previous, Next</li>
+                    <li><code>resources/js/components/two-factor-setup-modal.tsx</code> — Back</li>
+                    <li><code>resources/js/components/passkey-verify.tsx</code></li>
+                    <li><code>resources/js/components/passkey-register.tsx</code> — Add a passkey</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="clear-search">
+            <div>
+                <h3>Clear search</h3>
+                <p class="role">Clears the concept search with an Outline icon button rendered by the Expenses page.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-icon-sm" aria-label="Clear search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                        <figcaption>Rest, 28px</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-icon-sm is-hover" aria-label="Clear search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Size</dt>
+                <dd>28 × 28. Corner 8px. Icon 16px.</dd>
+                <dt>Icon</dt>
+                <dd>Uses the page foreground on the Outline surface.</dd>
+                <dt>Hover</dt>
+                <dd>The surface uses the shared accent hover color.</dd>
+            </dl>
+            <div class="sources"><p>Rendered in <code>resources/js/pages/expenses/index.tsx</code>.</p></div>
+        </article>
+
+        <article id="destructive">
+            <div>
+                <h3>Destructive</h3>
+                <p class="role">Solid destructive color is used for the final destructive action in a confirmation.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-destructive">Delete expense</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-destructive is-hover">Delete expense</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-destructive" disabled>Delete expense</button>
+                        <figcaption>Disabled</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>36px</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label, with 16px on each side.</dd>
+                <dt>Fill</dt>
+                <dd><span class="swatch" style="background:#e7000b"></span>Light #e7000b. <span class="swatch" style="background:#82181a"></span>Dark #82181a.</dd>
+                <dt>Label</dt>
+                <dd><span class="swatch" style="background:#ffffff"></span>#ffffff in both themes.</dd>
+                <dt>Hover</dt>
+                <dd>Light #b91c1c. Dark #a51d24.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 6 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — Delete expense</li>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — Delete, Delete fixed expense</li>
+                    <li><code>resources/js/pages/categories/index.tsx</code> — Delete category, Delete subcategory</li>
+                    <li><code>resources/js/components/delete-user.tsx</code> — Delete account</li>
+                    <li><code>resources/js/components/manage-two-factor.tsx</code> — Disable two-factor</li>
+                    <li><code>resources/js/components/passkey-item.tsx</code> — Remove passkey</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="ghost">
+            <div>
+                <h3>Ghost</h3>
+                <p class="role">No fill until the pointer is over it. The settings link for the open page keeps the muted fill.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-ghost btn-sm" style="width:160px;justify-content:flex-start">Profile</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-ghost btn-sm is-hover" style="width:160px;justify-content:flex-start">Profile</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-ghost btn-sm ghost-current" style="width:160px;justify-content:flex-start">Security</button>
+                        <figcaption>Current page</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>32px in Settings. 36px for Cancel on the passkey form.</dd>
+                <dt>Width</dt>
+                <dd>Settings links fill the side column and align the label to the left. Cancel hugs its label.</dd>
+                <dt>Fill</dt>
+                <dd>None. The current settings page uses <span class="swatch" style="background:#f5f5f5"></span>#f5f5f5 in light and <span class="swatch" style="background:#262626"></span>#262626 in dark.</dd>
+                <dt>Hover</dt>
+                <dd>Same fill as Outline hover: #f5f5f5 / #262626.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 2 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/layouts/settings/layout.tsx</code> — Settings navigation</li>
+                    <li><code>resources/js/components/passkey-register.tsx</code> — Cancel</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="year">
+            <div>
+                <h3>Year</h3>
+                <p class="role">One year is selected. The rest stay outline. The same pair is used for a month or a category on the dashboard drill-downs.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-primary btn-sm">2026</button>
+                        <figcaption>Selected</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-sm">2025</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-sm is-hover">2025</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>32px</dd>
+                <dt>Width</dt>
+                <dd>Hugs the year, with 12px on each side. The row wraps when it runs out of room.</dd>
+                <dt>Selected</dt>
+                <dd>Primary colors from the Primary button. Hover lightens that fill to 90%.</dd>
+                <dt>Idle</dt>
+                <dd>Outline colors. Hover fills #f5f5f5 in light and #262626 in dark.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 6 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code> — size small, Primary when selected, Outline when not</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/expenses/index.tsx</code></li>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code></li>
+                    <li><code>resources/js/pages/general-report/index.tsx</code></li>
+                    <li><code>resources/js/pages/dashboard.tsx</code></li>
+                    <li><code>resources/js/pages/dashboard/month.tsx</code> — months</li>
+                    <li><code>resources/js/pages/dashboard/subcategories.tsx</code> — categories</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="green">
+            <div>
+                <h3>Success</h3>
+                <p class="role">The Success button marks a fixed expense paid. Fixed Expenses and General Report use the shared <code>PaidStatusIcon</code> to the left of the amount: a non-interactive 12px check in a 20px circle using the success-status colors. Its accessible name is “Paid,” with no visible text label. General Report uses an amber exclamation mark of the same size when the paid amount differs from expected, without tinting the cell.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-success btn-icon" aria-label="Mark paid">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <figcaption>Rest, 36px</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-success btn-icon is-hover" aria-label="Mark paid">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-success btn-icon" disabled aria-label="Mark expense paid">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <figcaption>Disabled</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Size</dt>
+                <dd>36 × 36, with a 16px icon.</dd>
+                <dt>Fill</dt>
+                <dd>Light #047857; dark #86efac.</dd>
+                <dt>Icon</dt>
+                <dd>Light #ffffff; dark #052e16.</dd>
+                <dt>Hover</dt>
+                <dd>Light #065f46; dark #bbf7d0.</dd>
+                <dt>Focus</dt>
+                <dd>Solid 2px success outline with 2px offset.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 1 file renders it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code> — success, size icon</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — Mark paid</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="edit">
+            <div>
+                <h3>Edit icon</h3>
+                <p class="role">Standard and compact Edit share the Secondary background and the Edit tooltip on Expenses, Fixed expenses, and Categories.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-secondary btn-icon" aria-label="Edit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-secondary btn-icon is-hover" aria-label="Edit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-secondary btn-icon-sm" aria-label="Edit subcategory">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </button>
+                        <figcaption>Compact</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Size</dt>
+                <dd>36 × 36 standard; 28 × 28 for subcategory rows. Icon 16 × 16 in both.</dd>
+                <dt>Fill</dt>
+                <dd><span class="swatch" style="background:#f5f5f5"></span>Light #f5f5f5. <span class="swatch" style="background:#262626"></span>Dark #262626.</dd>
+                <dt>Icon</dt>
+                <dd><span class="swatch" style="background:#171717"></span>Light #171717. <span class="swatch" style="background:#fafafa"></span>Dark #fafafa.</dd>
+                <dt>Hover</dt>
+                <dd>Both sizes use the Secondary hover treatment.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 3 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/icon-button.tsx</code> — EditIconButton uses Secondary at 36px and 28px.</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — Edit</li>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — Edit expense</li>
+                    <li><code>resources/js/pages/categories/index.tsx</code> — Edit category and subcategory</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="undo">
+            <div>
+                <h3>Undo</h3>
+                <p class="role">Clears a month that was already marked paid. This is the plain outline icon, with no extra color.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-icon" aria-label="Clear">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+                        </button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-outline btn-icon is-hover" aria-label="Clear">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+                        </button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Size</dt>
+                <dd>36 × 36. Icon 16 × 16.</dd>
+                <dt>Fill</dt>
+                <dd>Page background, 1px border #8a8a8a / #767676.</dd>
+                <dt>Hover</dt>
+                <dd>Fill #f5f5f5 / #262626. Icon follows the label color, #171717 / #fafafa.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 1 file renders it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code> — outline, size icon</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — Clear</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="delete-icon">
+            <div>
+                <h3>Soft destructive</h3>
+                <p class="role">Opens the delete confirmation. The final action in the dialog uses solid Destructive.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-soft btn-icon" aria-label="Delete">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                        </button>
+                        <figcaption>Rest, 36px</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-soft btn-icon is-hover" aria-label="Delete">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                        </button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-soft btn-icon-sm" aria-label="Delete subcategory">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                        </button>
+                        <figcaption>Subcategory, 28px</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Size</dt>
+                <dd>36 × 36, or 28 × 28 for subcategory rows, with a 16px icon.</dd>
+                <dt>Fill</dt>
+                <dd>Light #fef2f2 with #b91c1c icon; dark #3f1114 with #fca5a5 icon.</dd>
+                <dt>Hover</dt>
+                <dd>Mixes 16% of the foreground into the soft destructive surface.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 5 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code> — destructive-soft, size icon or icon-sm for row actions</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — Delete expense</li>
+                    <li><code>resources/js/pages/categories/index.tsx</code> — Delete category, Delete subcategory</li>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — Delete in the editor</li>
+                    <li><code>resources/js/components/delete-user.tsx</code> — opens account deletion confirmation</li>
+                    <li><code>resources/js/components/passkey-item.tsx</code> — opens passkey removal confirmation</li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="ended">
+            <div>
+                <h3>Ended check</h3>
+                <p class="role">The disabled check remains visible for a month after the expense ends. Its wrapper exposes the Ended tooltip on hover and keyboard focus.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-secondary btn-icon" disabled aria-label="Ended">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <figcaption>Disabled. There is no hover.</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Size</dt>
+                <dd>36 × 36. Icon 16 × 16.</dd>
+                <dt>Fill</dt>
+                <dd>Disabled surface: light #f0f0f0; dark #262626.</dd>
+                <dt>Icon</dt>
+                <dd>Disabled foreground: light #595959; dark #a3a3a3.</dd>
+                <dt>Hover</dt>
+                <dd>None. The button ignores the pointer.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 1 file renders it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code> — secondary icon, disabled</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code></li>
+                </ul>
+            </div>
+        </article>
+
+        <article id="header">
+            <div>
+                <h3>Header icons</h3>
+                <p class="role">Ghost squares in the top bar. The avatar is a circle. These sit in the header component. The signed-in app currently shows the sidebar instead of this bar.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="btn btn-ghost btn-34" aria-label="Menu">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </button>
+                        <figcaption>Menu, 34px</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-ghost btn-icon is-hover" aria-label="Search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+                        </button>
+                        <figcaption>Search hover, 36px</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="btn btn-ghost btn-40" aria-label="Account">
+                            <span style="display:grid;width:32px;height:32px;place-items:center;border-radius:999px;background:#e5e5e5;color:#171717;font-size:12px">B</span>
+                        </button>
+                        <figcaption>Avatar, 40px</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Menu</dt>
+                <dd>34 × 34. No fill. Hover fills #f5f5f5 / #262626. Icon 20 × 20.</dd>
+                <dt>Search</dt>
+                <dd>36 × 36. Icon 20 × 20 at 80% opacity, 100% while hovered. Hover fill matches the menu.</dd>
+                <dt>Avatar</dt>
+                <dd>40 × 40 circle, 4px padding, 32px portrait inside. Hover fills the circle with #f5f5f5 / #262626.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 1 file renders it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/button.tsx</code> — ghost, with a custom width on each icon</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/components/app-header.tsx</code> — menu, search, avatar</li>
+                </ul>
+            </div>
+        </article>
+
+        <p class="section-note">This file also defines a large size, 40px tall with 24px of side padding, and a link style that is only colored text with an underline on hover. No screen renders either one.</p>
+
+        <h2 class="source" id="month-chip"><code>resources/js/components/month-chip.tsx</code></h2>
+        <p class="section-note">One button. The page only says whether the chip is on.</p>
+        <nav class="source-links" aria-label="Buttons from month-chip.tsx">
+            <a href="#month">Month chip</a>
+        </nav>
+
+        <article id="month">
+            <div>
+                <h3>Month chip</h3>
+                <p class="role">Expenses lets several months be on at once. Fixed expenses lets one month be on. All is the chip that means every month.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="chip on">All</button>
+                        <figcaption>On</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="chip">Ene</button>
+                        <figcaption>Off</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="chip is-hover">Feb</button>
+                        <figcaption>Hover, off</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>26px</dd>
+                <dt>Width</dt>
+                <dd>Hugs the short month name, with 10px on each side.</dd>
+                <dt>Radius</dt>
+                <dd>Fully round.</dd>
+                <dt>Type</dt>
+                <dd>12px. The on state is weight 500. The off state is weight 400.</dd>
+                <dt>On</dt>
+                <dd>Fill and border match Primary: #0f766e / #5eead4. Label: Light #ffffff. Dark #042f2e. Hover does not change it.</dd>
+                <dt>Off</dt>
+                <dd>No fill. Border <span class="swatch" style="background:#e5e5e5"></span>#e5e5e5 in light and <span class="swatch" style="background:#262626"></span>#262626 in dark. Label <span class="swatch" style="background:#737373"></span>#737373 in light and <span class="swatch" style="background:#a1a1a1"></span>#a1a1a1 in dark.</dd>
+                <dt>Hover</dt>
+                <dd>Only the off chip. Fill #f5f5f5 / #262626, label #171717 / #fafafa.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 2 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/month-chip.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/expenses/index.tsx</code> — several months, plus All</li>
+                    <li><code>resources/js/pages/fixed-expenses/index.tsx</code> — one month</li>
+                </ul>
+            </div>
+        </article>
+
+        <h2 class="source" id="sidebar-source"><code>resources/js/components/ui/sidebar.tsx</code></h2>
+        <p class="section-note">The navigation button, the account row, the footer link, and the collapse icon. An outline variant is defined here and no screen renders it. The sidebar rail is a plain hit area in this same file, drawn by the sidebar itself.</p>
+        <nav class="source-links" aria-label="Buttons from sidebar.tsx">
+            <a href="#sidebar">Sidebar item</a>
+        </nav>
+
+        <article id="sidebar">
+            <div>
+                <h3>Sidebar item</h3>
+                <p class="role">The navigation buttons. The current page keeps the accent fill and a heavier label. The account row is taller. The footer link uses a quieter gray.</p>
+                <div class="stage sidebar">
+                    <button type="button" class="menu on">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Dashboard
+                    </button>
+                    <button type="button" class="menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                        Expenses
+                    </button>
+                    <button type="button" class="menu is-hover">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                        Expenses
+                    </button>
+                    <button type="button" class="menu lg">
+                        <span style="display:grid;width:32px;height:32px;place-items:center;border-radius:8px;background:#e5e5e5;color:#171717;font-size:12px">B</span>
+                        Account
+                    </button>
+                    <button type="button" class="menu footer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v7h-7"/><path d="M3 10V3h7"/></svg>
+                        Repository
+                    </button>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>32px for a page. 48px for the account row. Collapsed, a page button becomes a 32 × 32 square and the name moves into a tooltip.</dd>
+                <dt>Width</dt>
+                <dd>Fills the sidebar. Padding 8px. Icon 16 × 16, or 20 × 20 on the footer link.</dd>
+                <dt>Rest</dt>
+                <dd>No fill. Label matches the sidebar text, #0a0a0a in light and #fafafa in dark. The sidebar behind it is #fafafa / #171717.</dd>
+                <dt>Current</dt>
+                <dd>Fill #f5f5f5 / #262626. Label weight 500, color #171717 / #fafafa.</dd>
+                <dt>Hover</dt>
+                <dd>Same fill as current. Footer text moves from #525252 to #262626 in light, and from #d4d4d4 to #f5f5f5 in dark.</dd>
+                <dt>Collapse</dt>
+                <dd>A separate ghost icon, 28 × 28, sits in the sidebar header. Hover fills #f5f5f5 / #262626.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 5 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/sidebar.tsx</code> — SidebarMenuButton, and SidebarTrigger for the collapse icon</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/components/nav-main.tsx</code> — page links</li>
+                    <li><code>resources/js/components/nav-footer.tsx</code> — footer link</li>
+                    <li><code>resources/js/components/nav-user.tsx</code> — account row</li>
+                    <li><code>resources/js/components/app-sidebar.tsx</code> — logo row</li>
+                    <li><code>resources/js/components/app-sidebar-header.tsx</code> — collapse, 28px</li>
+                </ul>
+            </div>
+        </article>
+
+        <h2 class="source" id="appearance-source"><code>resources/js/components/appearance-tabs.tsx</code></h2>
+        <p class="section-note">One control, with a selected tab and idle tabs.</p>
+        <nav class="source-links" aria-label="Buttons from appearance-tabs.tsx">
+            <a href="#appearance">Appearance</a>
+        </nav>
+
+        <article id="appearance">
+            <div>
+                <h3>Appearance</h3>
+                <p class="role">Light, dark, and system are a single-selection toggle group. Arrow keys move between options.</p>
+                <div class="stage">
+                    <div class="track" role="group" aria-label="Appearance">
+                        <button type="button" class="tab on" aria-pressed="true">Light</button>
+                        <button type="button" class="tab" aria-pressed="false">Dark</button>
+                        <button type="button" class="tab is-hover" aria-pressed="false">System</button>
+                    </div>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>36px options with a 6px radius, inside a track with 4px padding and an 8px radius.</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label and 16px icon, with 12px horizontal padding.</dd>
+                <dt>Selected</dt>
+                <dd>Page background and foreground, with a soft shadow.</dd>
+                <dt>Idle</dt>
+                <dd>Muted foreground.</dd>
+                <dt>Hover</dt>
+                <dd>Idle options use the muted surface.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 1 file renders it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/appearance-tabs.tsx</code></li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/settings/appearance.tsx</code></li>
+                </ul>
+            </div>
+        </article>
+
+        <h2 class="source" id="password-source"><code>resources/js/components/password-input.tsx</code></h2>
+        <p class="section-note">One button, drawn inside the password field.</p>
+        <nav class="source-links" aria-label="Buttons from password-input.tsx">
+            <a href="#password">Show password</a>
+        </nav>
+
+        <article id="password">
+            <div>
+                <h3>Show password</h3>
+                <p class="role">Sits inside the password field and switches the field between hidden and visible.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="plain eye" aria-label="Show password">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="plain eye is-hover" aria-label="Show password">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>36px, the same height as the field.</dd>
+                <dt>Width</dt>
+                <dd>Hugs a 16px icon, with 12px on each side.</dd>
+                <dt>Icon</dt>
+                <dd>#737373 in light and #a1a1a1 in dark. No fill.</dd>
+                <dt>Hover</dt>
+                <dd>The icon becomes #0a0a0a in light and #fafafa in dark.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 6 files render it</p>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/pages/auth/login.tsx</code></li>
+                    <li><code>resources/js/pages/auth/register.tsx</code></li>
+                    <li><code>resources/js/pages/auth/reset-password.tsx</code></li>
+                    <li><code>resources/js/pages/auth/confirm-password.tsx</code></li>
+                    <li><code>resources/js/pages/settings/security.tsx</code></li>
+                    <li><code>resources/js/components/delete-user.tsx</code></li>
+                </ul>
+            </div>
+        </article>
+
+        <h2 class="source" id="menu-source"><code>resources/js/components/ui/dropdown-menu.tsx</code></h2>
+        <p class="section-note">The menu row. Settings and Log out are written in <code>resources/js/components/user-menu-content.tsx</code> and placed by the sidebar and the header.</p>
+        <nav class="source-links" aria-label="Buttons from dropdown-menu.tsx">
+            <a href="#menu">Account menu</a>
+        </nav>
+
+        <article id="menu">
+            <div>
+                <h3>Account menu</h3>
+                <p class="role">Settings and Log out, inside the menu opened from the sidebar account row. Log out is a real button.</p>
+                <div class="stage" style="display:grid;width:min(100%,240px)">
+                    <a class="row-link" href="#menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.7.9 1.2 1.6 1.3H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                        Settings
+                    </a>
+                    <button type="button" class="row-link is-hover">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                        Log out
+                    </button>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>About 32px. Padding 6px vertical, 8px horizontal. Corner 6px.</dd>
+                <dt>Width</dt>
+                <dd>Fills the menu, which is at least 224px.</dd>
+                <dt>Rest</dt>
+                <dd>No fill. Label is the page text. Icon is #737373 / #a1a1a1, 16px.</dd>
+                <dt>Hover</dt>
+                <dd>Fill #f5f5f5 / #262626. The label becomes #171717 / #fafafa. This is the focus color of the menu row.</dd>
+            </dl>
+            <div class="sources">
+                <p class="count">1 component · 2 files render it</p>
+                <p>Component</p>
+                <ul>
+                    <li><code>resources/js/components/ui/dropdown-menu.tsx</code> — the row</li>
+                    <li><code>resources/js/components/user-menu-content.tsx</code> — Settings and Log out</li>
+                </ul>
+                <p>Rendered in</p>
+                <ul>
+                    <li><code>resources/js/components/nav-user.tsx</code> — sidebar account menu</li>
+                    <li><code>resources/js/components/app-header.tsx</code> — header account menu</li>
+                </ul>
+            </div>
+        </article>
+
+        <h2 class="source" id="expenses-source"><code>resources/js/pages/expenses/index.tsx</code></h2>
+        <p class="section-note">The inline Clear filters action is written here. Other controls come from <code>button.tsx</code> and <code>month-chip.tsx</code>.</p>
+        <nav class="source-links" aria-label="Buttons written in expenses/index.tsx">
+            <a href="#clear-filters">Clear filters</a>
+        </nav>
+
+
+        <article id="clear-filters">
+            <div>
+                <h3>Clear filters</h3>
+                <p class="role">Clears the concept search and the selected months. It is written in this file, with no shared component.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="plain filters">Clear filters</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="plain filters is-hover">Clear filters</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>The height of 12px text. No box.</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label.</dd>
+                <dt>Label</dt>
+                <dd>Underlined. #737373 in light and #a1a1a1 in dark.</dd>
+                <dt>Hover</dt>
+                <dd>The label becomes #0a0a0a in light and #fafafa in dark.</dd>
+            </dl>
+        </article>
+
+        <h2 class="source" id="setup-source"><code>resources/js/components/two-factor-setup-modal.tsx</code></h2>
+        <p class="section-note">One button is written in this file. Continue and Back on the same screen come from <code>button.tsx</code>.</p>
+        <nav class="source-links" aria-label="Buttons written in two-factor-setup-modal.tsx">
+            <a href="#copy-key">Copy setup key</a>
+        </nav>
+
+        <article id="copy-key">
+            <div>
+                <h3>Copy setup key</h3>
+                <p class="role">Copies the manual two-factor key. It is written in this file, with no shared component.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="plain copy" aria-label="Copy">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="plain copy is-hover" aria-label="Copy">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>Matches the setup-key field, about 42px.</dd>
+                <dt>Width</dt>
+                <dd>12px on each side of a 16px icon. A 1px line on the left separates it from the key.</dd>
+                <dt>Rest</dt>
+                <dd>No fill. Icon is the page text color. Left border #e5e5e5 in light and #262626 in dark.</dd>
+                <dt>Hover</dt>
+                <dd>Fill #f5f5f5 in light and #262626 in dark.</dd>
+            </dl>
+        </article>
+
+        <h2 class="source" id="challenge-source"><code>resources/js/pages/auth/two-factor-challenge.tsx</code></h2>
+        <p class="section-note">One button is written in this file. The submit button on the same screen comes from <code>button.tsx</code>.</p>
+        <nav class="source-links" aria-label="Buttons written in two-factor-challenge.tsx">
+            <a href="#recovery">Use a recovery code</a>
+        </nav>
+
+        <article id="recovery">
+            <div>
+                <h3>Use a recovery code</h3>
+                <p class="role">Switches the two-factor challenge between an authenticator code and a recovery code. It is written in this file, with no shared component.</p>
+                <div class="stage">
+                    <figure>
+                        <button type="button" class="linkish">Use a recovery code</button>
+                        <figcaption>Rest</figcaption>
+                    </figure>
+                    <figure>
+                        <button type="button" class="linkish is-hover">Use a recovery code</button>
+                        <figcaption>Hover</figcaption>
+                    </figure>
+                </div>
+            </div>
+            <dl>
+                <dt>Height</dt>
+                <dd>The height of the text. No box.</dd>
+                <dt>Width</dt>
+                <dd>Hugs the label.</dd>
+                <dt>Label</dt>
+                <dd>Page text color. Underline #d4d4d4 in light and #737373 in dark, set 4px below the text.</dd>
+                <dt>Hover</dt>
+                <dd>The underline takes the text color.</dd>
+            </dl>
+        </article>
+
+    </div>
+    <script>
+        const root = document.documentElement;
+        const toggle = document.getElementById('theme');
+        const stored = localStorage.getItem('buttons-theme');
+        if (stored === 'light' || stored === 'dark') {
+            root.dataset.theme = stored;
+        } else {
+            root.dataset.theme = 'dark';
+        }
+        function paint() {
+            toggle.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark';
+        }
+        paint();
+        toggle.addEventListener('click', () => {
+            root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('buttons-theme', root.dataset.theme);
+            paint();
+        });
+    </script>
+</body>
+</html>

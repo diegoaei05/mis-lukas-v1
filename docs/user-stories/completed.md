@@ -122,7 +122,7 @@ A signed-in user records a purchase and sees it in a table with the same columns
 
 ## Module: Fixed expenses
 
-A recurring bill, described once, and marked paid for the month being viewed.
+A recurring expense, described once, and marked paid for the month being viewed.
 
 <a id="us-fix-01"></a>
 
@@ -130,27 +130,27 @@ A recurring bill, described once, and marked paid for the month being viewed.
 
 **Status:** Done
 
-**Story:** As a signed-in user, I want a Fixed expenses area where I can describe a recurring bill once and mark it paid for a chosen month, so that Luz, Netflix, or AWS stay out of the variable expenses table and I can see what I still owe this month.
+**Story:** As a signed-in user, I want a Fixed expenses area where I can describe a recurring expense once and mark it paid for a chosen month, so that Luz, Netflix, or AWS stay out of the variable expenses table and I can see what I still owe this month.
 
 **Acceptance:**
 
 - A signed-in, verified user can open Fixed expenses from the main navigation.
-- They can create a bill with a name, one of their expense types, one of their categories, a subcategory of that category, a currency, and a usual amount. The bill appears in every month.
-- For a chosen month and year, the table shows their bills. The usual amount shows under Soles or under Dólares.
-- They can mark one of those bills paid for that month, with the usual amount or a different amount, and they can clear that paid mark.
-- They can edit a bill's name, expense type, category, subcategory, currency, and usual amount. A month already marked paid keeps that month's amount.
-- The table shows Active, or Ended · [month] [year] after they record the last month the bill applies. Later months show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A later month already marked paid keeps that payment. They can resume the bill.
-- They can delete a bill from the edit form after confirming. The months already marked paid are removed with it.
+- They can create an expense with a name, one of their expense types, one of their categories, a subcategory of that category, a currency, and a usual amount. The expense appears in every month.
+- For a chosen month and year, the table shows their expenses. The usual amount shows under Soles or under Dólares.
+- They can mark one of those expenses paid for that month, with the usual amount or a different amount, and a Paid badge confirms it, and they can clear the payment.
+- They can edit an expense's name, expense type, category, subcategory, currency, and usual amount. A month already marked paid keeps that month's amount.
+- The table shows Active, or Ended · [month] [year] after they record the last month the expense applies. Later months show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A later month already marked paid keeps that payment. They can resume the expense.
+- They can delete an expense from the edit form after confirming. The months already marked paid are removed with it.
 - A guest who opens Fixed expenses is redirected to login.
 - An empty name, a name that user already has, a missing amount, a subcategory that does not belong to the chosen category, another user's subcategory, or another user's expense type is shown as an error and is not saved.
 
 ## Module: General Report
 
-The year view of fixed bills, with variable expenses underneath. Recording a bill still happens in Fixed expenses. Recording a purchase still happens in Expenses.
+The year view of fixed expenses, with variable expenses underneath. Recording an expense still happens in Fixed expenses. Recording a purchase still happens in Expenses.
 
 <a id="us-rpt-01"></a>
 
-### US-RPT-01 — See fixed bills for the year
+### US-RPT-01 — See fixed expenses for the year
 
 **Status:** Done
 
@@ -160,12 +160,12 @@ The year view of fixed bills, with variable expenses underneath. Recording a bil
 
 - A signed-in, verified user can open General Report from the main navigation.
 - The table shows the chosen year. Each month has a Soles column and a Dólares column.
-- Bills sit under their category, with a subtotal for that category and a total for all fixed bills.
+- Expenses sit under their category, with a subtotal for that category and a total for all fixed expenses.
 - Every month shows the usual amount. A paid month shows a white check in a green circle. A month marked paid for a different amount shows that amount and is highlighted.
-- A bill in soles leaves Dólares empty, and a bill in dólares leaves Soles empty.
-- Below the fixed bills, each category lists its subcategories. Purchases in a subcategory are added together for each month, under Soles or under Dólares. A subcategory with nothing in a month stays empty. A purchase with a category and no subcategory is a Sin subcategoría row under that category. Purchases with no category are a Sin categoría band at the end of Variables.
+- An expense in soles leaves Dólares empty, and an expense in dólares leaves Soles empty.
+- Below the fixed expenses, each category lists its subcategories. Purchases in a subcategory are added together for each month, under Soles or under Dólares. A subcategory with nothing in a month stays empty. A purchase with a category and no subcategory is a Sin subcategoría row under that category. Purchases with no category are a Sin categoría band at the end of Variables.
 - Each of those categories has a subtotal, and the section has a total for all variable expenses.
 - The last row is Total. Each month adds the fixed section and the variable section, with Soles and Dólares kept separate.
 - An expense from another year is left out.
 - A guest who opens General Report is redirected to login.
-- Another user's bills and variable expenses are not included.
+- Another user's expenses and variable expenses are not included.

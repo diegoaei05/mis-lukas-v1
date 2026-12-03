@@ -35,7 +35,7 @@ class FixedExpensePayment extends Model
     }
 
     /**
-     * Get the bill this payment belongs to.
+     * Get the expense this payment belongs to.
      */
     public function fixedExpense(): BelongsTo
     {

@@ -24,7 +24,7 @@ function reportBillContext(): array
     return compact('user', 'category', 'subcategory', 'expenseType');
 }
 
-test('the bottom total adds fixed bills and variable expenses for each month', function () {
+test('the bottom total adds fixed expenses and variable expenses for each month', function () {
     ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
 
     FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
@@ -65,16 +65,16 @@ test('the bottom total adds fixed bills and variable expenses for each month', f
         );
 });
 
-test('a month after a bill ends is a dash unless it was already paid', function () {
+test('a month after an expense ends is a dash unless it was already paid', function () {
     ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
-    $bill = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
         'name' => 'Renta',
         'currency' => 'pen',
         'amount' => '100.00',
         'ended_year' => 2026,
         'ended_month' => 6,
     ]);
-    $bill->payments()->create([
+    $expense->payments()->create([
         'year' => 2026,
         'month' => 8,
         'amount' => '80.00',
@@ -84,14 +84,14 @@ test('a month after a bill ends is a dash unless it was already paid', function 
         ->get(route('general-report.index', ['year' => 2026]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('groups.0.bills.0.months.5.soles', '100.00')
-            ->where('groups.0.bills.0.months.5.dashSoles', false)
-            ->where('groups.0.bills.0.months.6.soles', null)
-            ->where('groups.0.bills.0.months.6.dashSoles', true)
-            ->where('groups.0.bills.0.months.6.dashDollars', false)
-            ->where('groups.0.bills.0.months.7.soles', '80.00')
-            ->where('groups.0.bills.0.months.7.dashSoles', false)
-            ->where('groups.0.bills.0.months.7.paid', true)
+            ->where('groups.0.expenses.0.months.5.soles', '100.00')
+            ->where('groups.0.expenses.0.months.5.dashSoles', false)
+            ->where('groups.0.expenses.0.months.6.soles', null)
+            ->where('groups.0.expenses.0.months.6.dashSoles', true)
+            ->where('groups.0.expenses.0.months.6.dashDollars', false)
+            ->where('groups.0.expenses.0.months.7.soles', '80.00')
+            ->where('groups.0.expenses.0.months.7.dashSoles', false)
+            ->where('groups.0.expenses.0.months.7.paid', true)
             ->where('groups.0.totals.5.soles', '100.00')
             ->where('groups.0.totals.6.soles', null)
             ->where('totals.6.soles', null)
@@ -157,7 +157,7 @@ test('a year outside the allowed range falls back to the current year', function
         ->assertInertia(fn (Assert $page) => $page->where('year', 2026));
 });
 
-test('the report groups the user bills by category and totals each month', function () {
+test('the report groups fixed expenses by category and totals each month', function () {
     ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
     $cursor = Subcategory::factory()->for($category)->create(['name' => 'Cursor']);
     $salud = Category::factory()->for($user)->create(['name' => 'Salud']);
@@ -204,28 +204,28 @@ test('the report groups the user bills by category and totals each month', funct
         ->assertInertia(fn (Assert $page) => $page
             ->has('groups', 2)
             ->where('groups.0.category', 'Vivienda')
-            ->where('groups.0.bills.0.name', 'Renta')
-            ->where('groups.0.bills.0.months.0.soles', '1600.00')
-            ->where('groups.0.bills.0.months.0.paid', false)
-            ->where('groups.0.bills.0.months.0.changed', false)
-            ->where('groups.0.bills.0.months.1.soles', '1700.00')
-            ->where('groups.0.bills.0.months.1.paid', true)
-            ->where('groups.0.bills.0.months.1.changed', true)
-            ->where('groups.0.bills.1.name', 'Cursor')
-            ->where('groups.0.bills.1.months.1.dollars', '20.00')
-            ->where('groups.0.bills.1.months.1.paid', false)
-            ->where('groups.0.bills.1.months.1.changed', false)
+            ->where('groups.0.expenses.0.name', 'Renta')
+            ->where('groups.0.expenses.0.months.0.soles', '1600.00')
+            ->where('groups.0.expenses.0.months.0.paid', false)
+            ->where('groups.0.expenses.0.months.0.changed', false)
+            ->where('groups.0.expenses.0.months.1.soles', '1700.00')
+            ->where('groups.0.expenses.0.months.1.paid', true)
+            ->where('groups.0.expenses.0.months.1.changed', true)
+            ->where('groups.0.expenses.1.name', 'Cursor')
+            ->where('groups.0.expenses.1.months.1.dollars', '20.00')
+            ->where('groups.0.expenses.1.months.1.paid', false)
+            ->where('groups.0.expenses.1.months.1.changed', false)
             ->where('groups.0.totals.0.soles', '1600.00')
             ->where('groups.0.totals.0.dollars', '20.00')
             ->where('groups.0.totals.1.soles', '1700.00')
             ->where('groups.0.totals.1.dollars', '20.00')
             ->where('groups.1.category', 'Salud')
-            ->where('groups.1.bills.0.name', 'San Pablo')
-            ->where('groups.1.bills.0.months.0.soles', '183.35')
-            ->where('groups.1.bills.0.months.0.dollars', null)
-            ->where('groups.1.bills.0.months.0.paid', true)
-            ->where('groups.1.bills.0.months.0.changed', false)
-            ->where('groups.1.bills.0.months.1.paid', false)
+            ->where('groups.1.expenses.0.name', 'San Pablo')
+            ->where('groups.1.expenses.0.months.0.soles', '183.35')
+            ->where('groups.1.expenses.0.months.0.dollars', null)
+            ->where('groups.1.expenses.0.months.0.paid', true)
+            ->where('groups.1.expenses.0.months.0.changed', false)
+            ->where('groups.1.expenses.0.months.1.paid', false)
             ->where('groups.1.totals.0.soles', '183.35')
             ->where('groups.1.totals.0.dollars', null)
             ->where('totals.0.soles', '1783.35')

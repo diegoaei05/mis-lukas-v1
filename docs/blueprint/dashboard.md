@@ -1,6 +1,6 @@
 # Dashboard
 
-How a signed-in user sees fixed bills and variable expenses totaled for each month. Purchases are recorded in [expenses](expenses.md). Bills are described in [fixed expenses](fixed-expenses.md).
+How a signed-in user sees fixed expenses and variable expenses totaled for each month. Purchases are recorded in [expenses](expenses.md). Expenses are described in [fixed expenses](fixed-expenses.md).
 
 The shared shape of a screen is in [blueprint.md](../blueprint.md).
 
@@ -8,18 +8,18 @@ The shared shape of a screen is in [blueprint.md](../blueprint.md).
 GET /dashboard?year={year}
   auth, verified
   DashboardController::index
-    the user's fixed bills for that year: the usual amount fills every month, and a payment for that month replaces it
+    the user's fixed expenses for that year: the usual amount fills every month, and a payment for that month replaces it
     the user's variable expenses for that year, summed by month and currency
     each section has twelve months, Enero through Diciembre
     a month with nothing in that currency is 0.00
-    another user's bills and expenses are left out
+    another user's expenses and expenses are left out
     a year outside 2000–2100 falls back to the current year
     year buttons for the current year, the selected year and its neighbors, and every year that already has an expense or a payment
     Inertia::render('dashboard', { year, years, fixedMonths, variableMonths })
       resources/js/pages/dashboard.tsx
 ```
 
-The page opens on the current year. Year buttons sit beside the title, and the description uses the left half of the page. Chart.js draws a stacked bar chart for Soles and another for Dólares. Each month is one bar: fixed bills on the bottom, variable expenses on top. A month after a bill's last month is left out of the fixed total, unless that month was already paid. Hovering a month shows both amounts. Clicking a month opens `/dashboard/{year}/jan` through `dec`, with Soles and Dólares on the same screen.
+The page opens on the current year. Year buttons sit beside the title, and the description uses the left half of the page. Chart.js draws a stacked bar chart for Soles and another for Dólares. Each month is one bar: fixed expenses on the bottom, variable expenses on top. A month after an expense's last month is left out of the fixed total, unless that month was already paid. Hovering a month shows both amounts. Clicking a month opens `/dashboard/{year}/jan` through `dec`, with Soles and Dólares on the same screen.
 
 ```text
 GET /dashboard/{year}/{month}
@@ -28,11 +28,11 @@ GET /dashboard/{year}/{month}
   a year outside 2000–2100 sends the signed-in user to the dashboard
   DashboardController::show
     Soles and Dólares are both included
-    fixed bills in each currency for that month, summed by category
-    a payment for that month replaces the bill's usual amount
+    fixed expenses in each currency for that month, summed by category
+    a payment for that month replaces the expense's usual amount
     variable expenses in each currency for that month, summed by category
     an expense with no category is its own slice, with a null category
-    another user's bills and expenses are left out
+    another user's expenses and expenses are left out
     a slice of 0.00 is left out
     slices are ordered by amount, largest first
     Inertia::render('dashboard/month', { year, month, monthLabel, soles, dollars })
@@ -50,8 +50,8 @@ GET /dashboard/{year}/{month}/{category}
   DashboardController::subcategories
     Soles and Dólares are both included
     Fijos and Variables are both included
-    fixed: that category's bills in each currency, summed by subcategory
-    a payment for that month replaces the bill's usual amount
+    fixed: that category's expenses in each currency, summed by subcategory
+    a payment for that month replaces the expense's usual amount
     variable: that category's expenses in each currency for that month, summed by subcategory
     a subcategory with a stored color uses that color
     a subcategory with no color gets a separate neutral color

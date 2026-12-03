@@ -1,14 +1,16 @@
 import { Form, Head, Link, router, useForm } from '@inertiajs/react';
-import { Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Check, Plus, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ExpenseController, { update } from '@/actions/App/Http/Controllers/ExpenseController';
 import InputError from '@/components/input-error';
 import { MonthChip } from '@/components/month-chip';
-import { Button } from '@/components/ui/button';
+import { Button, PendingButton } from '@/components/ui/button';
+import { EditIconButton, IconButton } from '@/components/ui/icon-button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { YearSwitcher } from '@/components/year-switcher';
 import { CategoryPill } from '@/lib/category-colors';
 import { cn } from '@/lib/utils';
 import { index as expenseTypesIndex } from '@/routes/expense-types';
@@ -271,20 +273,12 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                         <p className="text-sm text-muted-foreground">Record a purchase, then review and filter the year below.</p>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Year">
-                        {years.map((option) => (
-                            <Button key={option} variant={option === year ? 'default' : 'outline'} size="sm" asChild>
-                                <Link href={index({ query: listQuery({ year: option }) })} preserveScroll aria-current={option === year ? 'page' : undefined}>
-                                    {option}
-                                </Link>
-                            </Button>
-                        ))}
-                    </div>
+                    <YearSwitcher year={year} years={years} hrefForYear={(option) => index({ query: listQuery({ year: option }) })} />
                 </div>
 
-                <section className="rounded-xl border border-border bg-card" aria-labelledby="new-expense-heading">
+                <section className="rounded-(--radius-surface) border border-border bg-card" aria-labelledby="new-expense-heading">
                     <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-                        <span className="flex size-6 items-center justify-center rounded-md bg-emerald-600 text-white">
+                        <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
                             <Plus className="size-4" />
                         </span>
                         <h3 id="new-expense-heading" className="text-sm font-semibold">
@@ -328,9 +322,9 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                         </div>
 
                                         <div className="flex items-end">
-                                            <Button type="submit" disabled={processing} data-test="create-expense-button">
+                                            <PendingButton type="submit" pending={processing} pendingLabel="Adding…" data-test="create-expense-button">
                                                 Add expense
-                                            </Button>
+                                            </PendingButton>
                                         </div>
 
                                         <div className="grid gap-2">
@@ -450,7 +444,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                     </div>
                 </section>
 
-                <section className="rounded-xl border border-border bg-card" aria-labelledby="expense-list-heading">
+                <section className="rounded-(--radius-surface) border border-border bg-card" aria-labelledby="expense-list-heading">
                     <div className="flex flex-col gap-3 border-b border-border px-4 py-3">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <h3 id="expense-list-heading" className="text-sm font-semibold">
@@ -460,9 +454,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input id="expense-search" value={conceptDraft} onChange={(event) => setConceptDraft(event.target.value)} placeholder="Search concepto" aria-label="Search concepto" className="px-9" data-test="expense-search" />
                                 {conceptDraft !== '' && (
-                                    <button type="button" onClick={() => setConceptDraft('')} className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground" aria-label="Clear search">
-                                        <X className="size-4" />
-                                    </button>
+                                    <IconButton icon={X} tooltip="Clear search" size="icon-sm" onClick={() => setConceptDraft('')} className="absolute top-1/2 right-1 -translate-y-1/2" />
                                 )}
                             </div>
                         </div>
@@ -651,50 +643,38 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                 <td className="px-3 py-2 text-right whitespace-nowrap">
                                                     {editing ? (
                                                         <div className="flex justify-end gap-2">
-                                                            <Button
-                                                                type="button"
-                                                                variant="outline"
-                                                                size="icon"
-                                                                className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30"
-                                                                disabled={filing.processing}
+                                                            <IconButton
+                                                                icon={Check}
+                                                                tooltip="Save"
+                                                                variant="default"
+                                                                aria-label={`Save ${expense.concept}`}
+                                                                pending={filing.processing}
                                                                 onClick={() => saveFiling(expense.id)}
                                                                 data-test={`save-expense-${expense.id}`}
-                                                            >
-                                                                <Check />
-                                                                <span className="sr-only">Save</span>
-                                                            </Button>
-                                                            <Button type="button" variant="destructive" size="icon" className="shrink-0" onClick={cancelFiling} data-test={`cancel-expense-${expense.id}`}>
-                                                                <X />
-                                                                <span className="sr-only">Cancel</span>
-                                                            </Button>
+                                                            />
+                                                            <IconButton icon={X} tooltip="Cancel editing" type="button" variant="secondary" onClick={cancelFiling} aria-label={`Cancel editing ${expense.concept}`} data-test={`cancel-expense-${expense.id}`} />
                                                         </div>
                                                     ) : (
                                                         <div className="flex justify-end gap-2">
-                                                            <Button type="button" variant="outline" size="icon" className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30" onClick={() => openRowEditor(expense)} data-test={`edit-expense-${expense.id}`}>
-                                                                <Pencil />
-                                                                <span className="sr-only">Edit</span>
-                                                            </Button>
+                                                            <EditIconButton onClick={() => openRowEditor(expense)} aria-label={`Edit ${expense.concept}`} data-test={`edit-expense-${expense.id}`} />
                                                             <Dialog>
                                                                 <DialogTrigger asChild>
-                                                                    <Button type="button" variant="destructive" size="icon" className="shrink-0" data-test={`delete-expense-${expense.id}`}>
-                                                                        <Trash2 />
-                                                                        <span className="sr-only">Delete</span>
-                                                                    </Button>
+                                                                    <IconButton icon={Trash2} tooltip="Delete" type="button" variant="destructive-soft" aria-label={`Delete ${expense.concept}`} data-test={`delete-expense-${expense.id}`} />
                                                                 </DialogTrigger>
                                                                 <DialogContent>
                                                                     <DialogTitle>Delete {expense.concept}?</DialogTitle>
                                                                     <DialogDescription>This removes the expense. You cannot undo this.</DialogDescription>
                                                                     <Form {...ExpenseController.destroy.form(expense.id)} disableWhileProcessing>
                                                                         {({ processing }) => (
-                                                                            <DialogFooter className="gap-2">
+                                                                            <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                                                 <DialogClose asChild>
                                                                                     <Button type="button" variant="secondary">
                                                                                         Cancel
                                                                                     </Button>
                                                                                 </DialogClose>
-                                                                                <Button type="submit" variant="destructive" disabled={processing} data-test={`confirm-delete-expense-${expense.id}`}>
+                                                                                <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-expense-${expense.id}`}>
                                                                                     Delete expense
-                                                                                </Button>
+                                                                                </PendingButton>
                                                                             </DialogFooter>
                                                                         )}
                                                                     </Form>

@@ -4,7 +4,7 @@ import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileCo
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
+import { Button, PendingButton } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
@@ -22,7 +22,7 @@ export default function DeleteUser() {
 
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button variant="destructive" data-test="delete-user-button">
+                        <Button variant="destructive-soft" data-test="delete-user-button">
                             Delete account
                         </Button>
                     </DialogTrigger>
@@ -51,18 +51,16 @@ export default function DeleteUser() {
                                         <InputError message={errors.password} />
                                     </div>
 
-                                    <DialogFooter className="gap-2">
+                                    <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                         <DialogClose asChild>
-                                            <Button variant="secondary" onClick={() => resetAndClearErrors()}>
+                                            <Button type="button" variant="secondary" onClick={() => resetAndClearErrors()}>
                                                 Cancel
                                             </Button>
                                         </DialogClose>
 
-                                        <Button variant="destructive" disabled={processing} asChild>
-                                            <button type="submit" data-test="confirm-delete-user-button">
-                                                Delete account
-                                            </button>
-                                        </Button>
+                                        <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test="confirm-delete-user-button">
+                                            Delete account
+                                        </PendingButton>
                                     </DialogFooter>
                                 </>
                             )}

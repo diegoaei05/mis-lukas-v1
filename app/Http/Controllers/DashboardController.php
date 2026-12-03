@@ -16,7 +16,7 @@ use Inertia\Response;
 class DashboardController extends Controller
 {
     /**
-     * Show fixed bills and variable expenses totaled for each month of a year.
+     * Show fixed expenses and variable expenses totaled for each month of a year.
      */
     public function index(Request $request): Response
     {
@@ -67,7 +67,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Show one month as two category pies: fixed bills and variable expenses.
+     * Show one month as two category pies: fixed expenses and variable expenses.
      */
     public function show(Request $request, int $year, string $month): Response
     {
@@ -189,12 +189,12 @@ class DashboardController extends Controller
     }
 
     /**
-     * Twelve months of fixed bills. A payment replaces the usual amount.
+     * Twelve months of fixed expenses. A payment replaces the usual amount.
      *
-     * @param  Collection<int, FixedExpense>  $bills
+     * @param  Collection<int, FixedExpense>  $expenses
      * @return list<array{month: int, label: string, soles: string, dollars: string}>
      */
-    private function fixedMonths(Collection $bills, int $year): array
+    private function fixedMonths(Collection $expenses, int $year): array
     {
         $months = [];
 
@@ -207,18 +207,18 @@ class DashboardController extends Controller
             ];
         }
 
-        foreach ($bills as $bill) {
-            $payments = $bill->payments->keyBy(fn ($payment) => $payment->month->value);
+        foreach ($expenses as $expense) {
+            $payments = $expense->payments->keyBy(fn ($payment) => $payment->month->value);
 
             foreach (Month::cases() as $month) {
                 $payment = $payments->get($month->value);
-                $amount = $bill->amountDuring($year, $month->value, $payment);
+                $amount = $expense->amountDuring($year, $month->value, $payment);
 
                 if ($amount === null) {
                     continue;
                 }
 
-                $side = $bill->currency === Currency::Pen ? 'soles' : 'dollars';
+                $side = $expense->currency === Currency::Pen ? 'soles' : 'dollars';
                 $months[$month->value][$side] = bcadd($months[$month->value][$side], $amount, 2);
             }
         }
@@ -227,13 +227,13 @@ class DashboardController extends Controller
     }
 
     /**
-     * Fixed bills for one month and currency, summed by category.
+     * Fixed expenses for one month and currency, summed by category.
      *
      * @return list<array{id: int|null, category: string, color: string|null, amount: string}>
      */
     private function fixedCategories(Request $request, int $year, Month $month, Currency $currency): array
     {
-        $bills = $request->user()
+        $expenses = $request->user()
             ->fixedExpenses()
             ->where('currency', $currency)
             ->with([
@@ -244,10 +244,10 @@ class DashboardController extends Controller
 
         $totals = [];
 
-        foreach ($bills as $bill) {
-            $category = $bill->subcategory->category;
-            $payment = $bill->payments->first();
-            $amount = $bill->amountDuring($year, $month->value, $payment);
+        foreach ($expenses as $expense) {
+            $category = $expense->subcategory->category;
+            $payment = $expense->payments->first();
+            $amount = $expense->amountDuring($year, $month->value, $payment);
 
             if ($amount === null) {
                 continue;
@@ -286,13 +286,13 @@ class DashboardController extends Controller
     }
 
     /**
-     * Fixed bills in one category, summed by subcategory.
+     * Fixed expenses in one category, summed by subcategory.
      *
      * @return list<array{id: int|null, category: string|null, color: string|null, amount: string}>
      */
     private function fixedSubcategories(Request $request, int $year, Month $month, Currency $currency, Category $category): array
     {
-        $bills = $request->user()
+        $expenses = $request->user()
             ->fixedExpenses()
             ->where('currency', $currency)
             ->whereHas('subcategory', fn ($query) => $query->where('category_id', $category->id))
@@ -304,10 +304,10 @@ class DashboardController extends Controller
 
         $totals = [];
 
-        foreach ($bills as $bill) {
-            $subcategory = $bill->subcategory;
-            $payment = $bill->payments->first();
-            $amount = $bill->amountDuring($year, $month->value, $payment);
+        foreach ($expenses as $expense) {
+            $subcategory = $expense->subcategory;
+            $payment = $expense->payments->first();
+            $amount = $expense->amountDuring($year, $month->value, $payment);
 
             if ($amount === null) {
                 continue;

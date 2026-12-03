@@ -55,11 +55,11 @@ class GeneralReportController extends Controller
     ];
 
     /**
-     * Bills inside each category, in the order of the fixed-expenses sheet.
+     * Expenses inside each category, in the order of the fixed-expenses sheet.
      *
      * @var array<string, list<string>>
      */
-    private const BILL_ORDER = [
+    private const EXPENSE_ORDER = [
         'Vivienda' => ['Renta', 'Celular', 'Internet'],
         'Salud' => ['San Pablo', 'RIMAC'],
         'Financieros' => ['Transferencia (GF)', 'Transferencia (LD)', 'Seguro Tarjeta Interbank'],
@@ -67,7 +67,7 @@ class GeneralReportController extends Controller
     ];
 
     /**
-     * Show the signed-in user's fixed bills and variable expenses for one year.
+     * Show the signed-in user's fixed expenses and variable expenses for one year.
      */
     public function index(Request $request): Response
     {
@@ -104,10 +104,10 @@ class GeneralReportController extends Controller
             ->orderBy('name')
             ->get()
             ->groupBy(fn (FixedExpense $fixedExpense): string => $fixedExpense->subcategory->category->name)
-            ->sortBy(fn ($bills, string $category): array => $this->categorySortKey($category))
-            ->map(function ($bills, string $category) use ($year): array {
-                $order = self::BILL_ORDER[$category] ?? [];
-                $rows = $bills
+            ->sortBy(fn ($expenses, string $category): array => $this->categorySortKey($category))
+            ->map(function ($expenses, string $category) use ($year): array {
+                $order = self::EXPENSE_ORDER[$category] ?? [];
+                $rows = $expenses
                     ->sortBy(function (FixedExpense $fixedExpense) use ($order): array {
                         $position = array_search($fixedExpense->name, $order, true);
 
@@ -117,14 +117,14 @@ class GeneralReportController extends Controller
                     ->map(fn (FixedExpense $fixedExpense): array => [
                         'id' => $fixedExpense->id,
                         'name' => $fixedExpense->name,
-                        'months' => $this->billMonths($fixedExpense, $year),
+                        'months' => $this->expenseMonths($fixedExpense, $year),
                     ])
                     ->all();
 
                 return [
                     'category' => $category,
-                    'color' => $bills->first()?->subcategory->category->color?->value,
-                    'bills' => $rows,
+                    'color' => $expenses->first()?->subcategory->category->color?->value,
+                    'expenses' => $rows,
                     'totals' => $this->sumMonths(array_column($rows, 'months')),
                 ];
             })
@@ -267,14 +267,14 @@ class GeneralReportController extends Controller
     }
 
     /**
-     * Build the twelve month cells for one bill.
+     * Build the twelve month cells for one expense.
      *
      * A recorded payment replaces the usual amount for that month.
-     * A month after the bill ended, with no payment, is a dash and is left out of the totals.
+     * A month after the expense ended, with no payment, is a dash and is left out of the totals.
      *
      * @return array<int, array{month: int, soles: string|null, dollars: string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
      */
-    private function billMonths(FixedExpense $fixedExpense, int $year): array
+    private function expenseMonths(FixedExpense $fixedExpense, int $year): array
     {
         $payments = $fixedExpense->payments->keyBy(fn ($payment) => $payment->month->value);
 

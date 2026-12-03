@@ -79,7 +79,7 @@ class FixedExpense extends Model
     }
 
     /**
-     * The status shown beside the bill.
+     * The status shown beside the expense.
      */
     public function statusLabel(): string
     {
@@ -91,7 +91,7 @@ class FixedExpense extends Model
     }
 
     /**
-     * Get the user who owns the bill.
+     * Get the user who owns the expense.
      */
     public function user(): BelongsTo
     {
@@ -107,7 +107,7 @@ class FixedExpense extends Model
     }
 
     /**
-     * Get the subcategory the bill is filed under.
+     * Get the subcategory the expense is filed under.
      */
     public function subcategory(): BelongsTo
     {
@@ -115,7 +115,7 @@ class FixedExpense extends Model
     }
 
     /**
-     * Get the months this bill has been marked paid.
+     * Get the months this expense has been marked paid.
      */
     public function payments(): HasMany
     {

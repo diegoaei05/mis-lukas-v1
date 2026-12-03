@@ -13,6 +13,9 @@
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
+    --radius-control: 8px;
+    --radius-segment: 6px;
+    --radius-surface: 12px;
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -23,31 +26,62 @@
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
 
+    /* Primary */
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-ring: var(--primary-ring);
 
+    /* Secondary */
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary-hover: color-mix(in srgb, var(--secondary-foreground) 10%, var(--secondary));
+    --color-secondary-active: color-mix(in srgb, var(--secondary-foreground) 15%, var(--secondary));
 
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
 
+    /* Ghost, Outline, and Month chip use this on hover. */
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
 
+    /* Destructive and soft destructive */
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-hover: var(--destructive-hover);
+    --color-destructive-soft: var(--destructive-soft);
+    --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+    --color-destructive-soft-hover: color-mix(in srgb, var(--destructive-soft-foreground) 16%, var(--destructive-soft));
+    --color-destructive-soft-active: color-mix(in srgb, var(--destructive-soft-foreground) 20%, var(--destructive-soft));
+    --color-destructive-ring: var(--destructive-ring);
 
+    /* Success actions and paid status */
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-success-hover: var(--success-hover);
+    --color-success-ring: var(--success-ring);
+    --color-success-status: var(--success-status);
+    --color-success-status-foreground: var(--success-status-foreground);
+    --color-warning-status: var(--warning-status);
+    --color-warning-status-foreground: var(--warning-status-foreground);
+
+    /* Outline and shared button states */
+    --color-button-border: var(--button-border);
+    --color-button-disabled: var(--button-disabled);
+    --color-button-disabled-foreground: var(--button-disabled-foreground);
+    --color-button-ring: var(--button-ring);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
 
+    /* Charts */
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
 
+    /* Sidebar item */
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -57,18 +91,21 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
+    /* General report. Subtotal uses grand-total. Total uses combined-total. */
     --color-total: var(--total);
     --color-total-foreground: var(--total-foreground);
     --color-grand-total: var(--grand-total);
     --color-combined-total: var(--combined-total);
     --color-combined-total-foreground: var(--combined-total-foreground);
 
+    /* Expenses amount bands. Above 100, above 200, and above 500. */
     --color-amount-100: var(--amount-100);
     --color-amount-200: var(--amount-200);
     --color-amount-500: var(--amount-500);
     --color-amount-foreground: var(--amount-foreground);
     --color-amount-500-foreground: var(--amount-500-foreground);
 
+    /* Category dots. Same colors in light and dark. */
     --color-category-green: var(--category-green);
     --color-category-purple: var(--category-purple);
     --color-category-blue: var(--category-blue);
@@ -91,25 +128,51 @@
     --card-foreground: #0a0a0a;
     --popover: #ffffff;
     --popover-foreground: #0a0a0a;
-    --primary: #171717;
-    --primary-foreground: #fafafa;
+    /* Primary */
+    --primary: #0f766e;
+    --primary-foreground: #ffffff;
+    --primary-hover: #115e59;
+    --primary-ring: #0f766e;
+    /* Secondary */
     --secondary: #f5f5f5;
     --secondary-foreground: #171717;
     --muted: #f5f5f5;
     --muted-foreground: #737373;
+    /* Ghost, Outline, and Month chip use this on hover. */
     --accent: #f5f5f5;
     --accent-foreground: #171717;
+    /* Destructive and soft destructive */
     --destructive: #e7000b;
     --destructive-foreground: #e7000b;
+    --destructive-hover: #b91c1c;
+    --destructive-soft: #fef2f2;
+    --destructive-soft-foreground: #b91c1c;
+    --destructive-ring: #b91c1c;
+    /* Success actions and paid status */
+    --success: #047857;
+    --success-foreground: #ffffff;
+    --success-hover: #065f46;
+    --success-ring: #047857;
+    --success-status: #dcfce7;
+    --success-status-foreground: #166534;
+    --warning-status: #fef3c7;
+    --warning-status-foreground: #92400e;
+    /* Outline and shared button states */
+    --button-border: #8a8a8a;
+    --button-disabled: #f0f0f0;
+    --button-disabled-foreground: #595959;
+    --button-ring: #666666;
     --border: #e5e5e5;
     --input: #e5e5e5;
     --ring: #d4d4d4;
+    /* Charts */
     --chart-1: #f54900;
     --chart-2: #009689;
     --chart-3: #104e64;
     --chart-4: #ffb900;
     --chart-5: #fe9a00;
     --radius: 0.625rem;
+    /* Sidebar item */
     --sidebar: #fafafa;
     --sidebar-foreground: #0a0a0a;
     --sidebar-primary: #171717;
@@ -118,16 +181,19 @@
     --sidebar-accent-foreground: #171717;
     --sidebar-border: #e5e5e5;
     --sidebar-ring: #d4d4d4;
+    /* General report. Subtotal uses grand-total. Total uses combined-total. */
     --total: #f2efe5;
     --total-foreground: #0a0a0a;
     --grand-total: #ebe6d8;
     --combined-total: #f6d34d;
     --combined-total-foreground: #1f1f1f;
+    /* Expenses amount bands. Above 100, above 200, and above 500. */
     --amount-100: #e5d622;
     --amount-200: #e58a22;
     --amount-500: #e42a22;
     --amount-foreground: #1f1f1f;
     --amount-500-foreground: #ffffff;
+    /* Category dots. Same colors in light and dark. */
     --category-green: #a7df60;
     --category-purple: #be8de5;
     --category-blue: #7dc6fd;
@@ -150,24 +216,50 @@
     --card-foreground: #fafafa;
     --popover: #0a0a0a;
     --popover-foreground: #fafafa;
-    --primary: #fafafa;
-    --primary-foreground: #171717;
+    /* Primary */
+    --primary: #5eead4;
+    --primary-foreground: #042f2e;
+    --primary-hover: #99f6e4;
+    --primary-ring: #5eead4;
+    /* Secondary */
     --secondary: #262626;
     --secondary-foreground: #fafafa;
     --muted: #262626;
     --muted-foreground: #a1a1a1;
+    /* Ghost, Outline, and Month chip use this on hover. */
     --accent: #262626;
     --accent-foreground: #fafafa;
+    /* Destructive and soft destructive */
     --destructive: #82181a;
     --destructive-foreground: #fb2c36;
+    --destructive-hover: #a51d24;
+    --destructive-soft: #3f1114;
+    --destructive-soft-foreground: #fca5a5;
+    --destructive-ring: #fca5a5;
+    /* Success actions and paid status */
+    --success: #86efac;
+    --success-foreground: #052e16;
+    --success-hover: #bbf7d0;
+    --success-ring: #86efac;
+    --success-status: #052e16;
+    --success-status-foreground: #86efac;
+    --warning-status: #713f12;
+    --warning-status-foreground: #fde68a;
+    /* Outline and shared button states */
+    --button-border: #767676;
+    --button-disabled: #262626;
+    --button-disabled-foreground: #a3a3a3;
+    --button-ring: #a3a3a3;
     --border: #262626;
     --input: #262626;
     --ring: #525252;
+    /* Charts */
     --chart-1: #1447e6;
     --chart-2: #00bc7d;
     --chart-3: #fe9a00;
     --chart-4: #ad46ff;
     --chart-5: #ff2056;
+    /* Sidebar item */
     --sidebar: #171717;
     --sidebar-foreground: #fafafa;
     --sidebar-primary: #fafafa;
@@ -176,6 +268,7 @@
     --sidebar-accent-foreground: #fafafa;
     --sidebar-border: #262626;
     --sidebar-ring: #525252;
+    /* General report. Subtotal uses grand-total. Total uses combined-total. */
     --total: #1f1b0f;
     --total-foreground: #fafafa;
     --grand-total: #2a2411;
