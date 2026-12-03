@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Button Design System — Visual Reference</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --background: #f8f8f8; --foreground: #0a0a0a; --surface: #fff;
+            --primary: #0f766e; --primary-foreground: #ffffff; --primary-hover: #115e59; --primary-ring: #0f766e;
+            --secondary: #f5f5f5; --secondary-foreground: #171717;
+            --muted: #f5f5f5; --muted-foreground: #737373;
+            --accent: #f5f5f5; --border: #e5e5e5; --input: #e5e5e5;
+            --destructive: #e7000b; --destructive-hover: #b91c1c; --ring: #666666; --button-border: #8a8a8a;
+            --disabled: #f0f0f0; --disabled-foreground: #595959; --success: #047857; --success-foreground: #ffffff; --success-hover: #065f46;
+            --destructive-soft: #fef2f2; --destructive-soft-foreground: #b91c1c;
+            --success-bg: #dcfce7; --success-fg: #166534;
+            --warning-bg: #fef3c7; --warning-fg: #92400e;
+            --radius-control: 8px; --radius-segment: 6px; --radius-surface: 12px; --radius-pill: 9999px;
+            --shadow: 0 1px 2px rgb(0 0 0 / .06);
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --background: #0a0a0a; --foreground: #fafafa; --surface: #111;
+            --primary: #5eead4; --primary-foreground: #042f2e; --primary-hover: #99f6e4; --primary-ring: #5eead4;
+            --secondary: #262626; --secondary-foreground: #fafafa;
+            --muted: #262626; --muted-foreground: #a1a1a1;
+            --accent: #262626; --border: #262626; --input: #404040;
+            --destructive: #82181a; --destructive-hover: #a51d24; --ring: #a3a3a3; --button-border: #767676;
+            --disabled: #262626; --disabled-foreground: #a3a3a3; --success: #86efac; --success-foreground: #052e16; --success-hover: #bbf7d0;
+            --destructive-soft: #3f1114; --destructive-soft-foreground: #fca5a5;
+            --success-bg: #052e16; --success-fg: #86efac;
+            --warning-bg: #713f12; --warning-fg: #fde68a;
+            --shadow: 0 1px 2px rgb(0 0 0 / .3);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; background: var(--background); color: var(--foreground); font: 14px/1.5 "Instrument Sans", ui-sans-serif, system-ui, sans-serif; }
+        button { font: inherit; }
+        .shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
+        aside { padding: 28px 18px; border-right: 1px solid var(--border); background: var(--surface); }
+        .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 28px; font-size: 14px; font-weight: 600; }
+        .brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); }
+        .side-label { padding: 10px; color: var(--muted-foreground); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+        .side-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 7px; color: var(--muted-foreground); text-decoration: none; }
+        .side-item.active { background: var(--muted); color: var(--foreground); font-weight: 500; }
+        .side-item:hover { background: var(--accent); color: var(--foreground); }
+        main { width: min(1120px, 100%); margin: 0 auto; padding: 34px clamp(20px, 4vw, 52px) 72px; }
+        .topline { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+        .crumb { margin: 0 0 10px; color: var(--muted-foreground); font-size: 12px; }
+        h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; letter-spacing: -.035em; }
+        .lede { max-width: 68ch; margin: 0; color: var(--muted-foreground); }
+        .lede a, footer a { color: var(--primary); }
+        .theme { height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); cursor: pointer; }
+        .theme:hover { background: var(--accent); }
+        nav.contents { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 24px 0 30px; padding: 13px 0; border-block: 1px solid var(--border); }
+        nav a { color: var(--muted-foreground); text-decoration: none; font-size: 12px; }
+        nav a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+        section { margin-top: 42px; scroll-margin-top: 18px; }
+        .section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 14px; }
+        h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.02em; }
+        .section-head p { margin: 0; color: var(--muted-foreground); font-size: 13px; }
+        h3 { margin: 0 0 4px; font-size: 14px; }
+        .card { border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); box-shadow: var(--shadow); }
+        .preview { padding: 22px; }
+        .preview-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .preview-title { font-size: 13px; font-weight: 600; }
+        .preview-meta { color: var(--muted-foreground); font-size: 12px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 700px; }
+        .field { display: grid; gap: 6px; }
+        .field label { font-size: 12px; font-weight: 500; }
+        .input { height: 38px; padding: 0 11px; border: 1px solid var(--input); border-radius: var(--radius-control); background: var(--surface); color: var(--muted-foreground); }
+        .preview-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .preview-actions .btn { width: 120px; }
+        @media (max-width: 430px) { .preview-actions { display: grid; grid-template-columns: minmax(0, 1fr); } .preview-actions .btn { width: 100%; } .variant-example .btn { white-space: normal; } }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--radius-control); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color .14s, color .14s, border-color .14s, transform .08s; }
+        .btn svg { width: 16px; height: 16px; flex: none; }
+        .btn:focus-visible, .icon-btn:focus-visible, .theme:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+        .btn-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:focus-visible { outline-color: var(--primary-ring); }
+        .btn-secondary { background: var(--secondary); color: var(--secondary-foreground); box-shadow: var(--shadow); }
+        .btn-secondary:hover { background: color-mix(in srgb, var(--secondary-foreground) 10%, var(--secondary)); }
+        .btn-outline { border: 1px solid var(--button-border); background: var(--background); color: var(--foreground); box-shadow: var(--shadow); }
+        .btn-outline:hover { background: var(--accent); }
+        .btn-ghost { background: transparent; color: var(--foreground); }
+        .btn-ghost:hover { background: var(--accent); }
+        .btn-destructive { background: var(--destructive); color: #fff; box-shadow: var(--shadow); }
+        .btn-destructive:hover { background: var(--destructive-hover); }
+        .btn-danger-quiet { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+        .btn-danger-quiet:hover { background: color-mix(in srgb, var(--destructive-soft-foreground) 16%, var(--destructive-soft)); }
+        .btn-success { background: var(--success); color: var(--success-foreground); box-shadow: var(--shadow); }
+        .btn-success:hover { background: var(--success-hover); }
+        .btn-sm { min-height: 32px; padding-inline: 12px; }
+        .btn-default { min-height: 36px; padding-inline: 16px; }
+        .btn-icon { width: 36px; min-height: 36px; padding: 0; }
+        .btn-icon-sm { width: 28px; min-height: 28px; padding: 0; border-radius: var(--radius-control); }
+        .btn-link { color: var(--primary); background: transparent; text-underline-offset: 4px; }
+        .btn-link:hover, .btn-link.preview-hover { text-decoration: underline; }
+        .btn-secondary:is(.preview-hover,.preview-pressed) { background: color-mix(in srgb, var(--secondary-foreground) 10%, var(--secondary)); }
+        .btn-outline:is(.preview-hover,.preview-pressed), .btn-ghost:is(.preview-hover,.preview-pressed) { background: var(--accent); }
+        .btn-destructive:is(.preview-hover,.preview-pressed) { background: var(--destructive-hover); }
+        .btn-danger-quiet:is(.preview-hover,.preview-pressed) { background: color-mix(in srgb, var(--destructive-soft-foreground) 16%, var(--destructive-soft)); }
+        .btn-success:is(.preview-hover,.preview-pressed) { background: var(--success-hover); }
+        .btn:not(.btn-primary).preview-focus { outline-color: var(--ring); }
+        .btn:is(.btn-destructive,.btn-danger-quiet):is(:focus-visible,.preview-focus) { outline-color: var(--destructive-soft-foreground); }
+        .btn-success:is(:focus-visible,.preview-focus) { outline-color: var(--success); }
+        .btn[disabled] { border-color: transparent; background: var(--disabled); color: var(--disabled-foreground); box-shadow: none; pointer-events: none; }
+        .variant-list { display: grid; }
+        .variant-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 190px; gap: 16px; align-items: center; padding: 15px 18px; border-bottom: 1px solid var(--border); }
+        .variant-row:last-child { border-bottom: 0; }
+        .variant-name { font-weight: 600; }
+        .variant-note { margin-top: 3px; color: var(--muted-foreground); font-size: 12px; }
+        .variant-example { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .usage { color: var(--muted-foreground); font-size: 12px; }
+        .size-row, .states, .pattern-grid { display: grid; gap: 12px; }
+        .shape-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .shape-card { padding: 16px; }
+        .shape-card p { margin: 5px 0 12px; color: var(--muted-foreground); font-size: 12px; }
+        .shape-demo { min-height: 54px; display: flex; align-items: center; justify-content: center; padding: 8px; border: 1px dashed var(--border); border-radius: var(--radius-control); }
+        .size-row { grid-template-columns: repeat(3, 1fr); }
+        .size-card, .state-card, .pattern-card { padding: 17px; }
+        .size-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .size-card p, .pattern-card p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 12px; }
+        .icon-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .icon-examples .card { padding: 18px; }
+        .icon-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+        .icon-line small { width: 100%; color: var(--muted-foreground); font-size: 11px; }
+        .states { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .state-card { display: grid; gap: 16px; min-height: 100px; }
+        .state-label { color: var(--muted-foreground); font-size: 11px; }
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+        @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled), .preview-pressed { transform: none; } }
+        .preview-hover { background: var(--primary-hover); }
+        .preview-pressed { transform: translateY(1px); background: var(--primary-hover); }
+        .preview-focus { outline: 2px solid var(--primary-ring); outline-offset: 2px; }
+        .loading { display: inline-flex; align-items: center; gap: 8px; }
+        .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 12px 15px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+        th { color: var(--muted-foreground); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+        tr:last-child td { border-bottom: 0; }
+        .dashboard-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; }
+        .row-actions { display: flex; align-items: center; gap: 8px; }
+        .record { display: flex; align-items: center; gap: 11px; }
+        .avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: var(--muted); font-weight: 600; }
+        .record small { display: block; color: var(--muted-foreground); font-size: 11px; }
+        .amount { font-variant-numeric: tabular-nums; font-weight: 500; }
+        .status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .paid-status-icon { display: inline-grid; width: 20px; height: 20px; flex-shrink: 0; place-items: center; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--success-fg); }
+        .paid-status-icon.warning { background: var(--warning-bg); color: var(--warning-fg); }
+        .status svg { width: 12px; height: 12px; }
+        .report-example { margin-top: 12px; overflow-x: auto; }
+        .report-example caption { padding: 12px 15px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 600; }
+        .report-example caption small { display: block; margin-top: 3px; color: var(--muted-foreground); font-weight: 400; }
+        .report-example th:last-child, .report-example td:last-child { text-align: right; }
+        .report-example tbody tr:nth-child(even) { background: var(--muted); }
+        .icon-btn { display: inline-grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--secondary); color: var(--secondary-foreground); box-shadow: var(--shadow); cursor: pointer; }
+        .icon-btn:hover { background: var(--accent); color: var(--foreground); }
+        .icon-btn svg { width: 16px; height: 16px; }
+        .pattern-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .pattern-card { min-height: 145px; }
+        .segmented { display: inline-flex; gap: 3px; padding: 3px; border-radius: var(--radius-control); background: var(--muted); }
+        .segment { min-height: 29px; padding: 0 10px; border: 0; border-radius: var(--radius-segment); background: transparent; color: var(--muted-foreground); font-size: 11px; }
+        .segment.selected { background: var(--surface); color: var(--foreground); box-shadow: var(--shadow); }
+        .filter-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--foreground); font-size: 11px; }
+        .filter-chip.selected { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+        .side-demo { width: 150px; padding: 6px; border: 1px solid var(--border); border-radius: 9px; }
+        .side-demo a { display: block; padding: 6px 8px; border-radius: 6px; color: var(--muted-foreground); font-size: 12px; text-decoration: none; }
+        .side-demo a.current { background: var(--muted); color: var(--foreground); }
+        .callout { margin-top: 12px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted-foreground); font-size: 12px; }
+        .callout strong { color: var(--foreground); }
+        footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; }
+        @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } aside { display: none; } .variant-row { grid-template-columns: 150px minmax(0, 1fr); } .usage { grid-column: 2; } }
+        @media (max-width: 900px) { .shape-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px) { main { padding-inline: 16px; } .topline { align-items: flex-start; } .section-head { align-items: flex-start; flex-direction: column; } .form-grid, .size-row, .states, .pattern-grid, .icon-examples, .shape-grid { grid-template-columns: 1fr; } .variant-row { grid-template-columns: 1fr; gap: 9px; } .usage { grid-column: auto; } .preview { padding: 16px; } .dashboard-row { grid-template-columns: 1fr auto; } .dashboard-row .status { grid-column: 1; grid-row: 2; justify-self: start; margin-left: 45px; } .dashboard-row .row-actions { grid-column: 2; grid-row: 1 / span 2; } }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <aside aria-label="Dashboard preview navigation">
+        <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+        <div class="side-label">Workspace</div>
+        <a class="side-item" href="#dashboard">◫ &nbsp; Overview</a>
+        <a class="side-item" href="#dashboard">▤ &nbsp; Expenses</a>
+        <a class="side-item active" href="#variants">◉ &nbsp; Design system</a>
+        <div class="side-label" style="margin-top:20px">Preferences</div>
+        <a class="side-item" href="#patterns">⚙ &nbsp; Settings</a>
+    </aside>
+
+    <main>
+        <header class="topline">
+            <div>
+                <p class="crumb">Design system / Actions</p>
+                <h1>Button Design System</h1>
+                <p class="lede">Light and dark examples of button variants, interaction states, and related controls. See the <a href="buttons.md">official button guide</a> for usage and accessibility rules.</p>
+            </div>
+            <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+        </header>
+        <nav class="contents" aria-label="Page contents">
+            <a href="#dashboard">In context</a><a href="#variants">Variants</a><a href="#brand-color">Brand color</a><a href="#sizes">Sizes</a><a href="#shape">Control shape</a><a href="#icon-buttons">Icon buttons</a><a href="#states">States</a><a href="#patterns">Related controls</a>
+        </nav>
+
+        <section id="dashboard">
+            <div class="section-head"><div><h2>In context</h2><p>One primary action in this form; Cancel remains secondary.</p></div><span class="preview-meta">Dashboard example</span></div>
+            <div class="card preview">
+                <div class="preview-top"><span class="preview-title">Add an expense</span><span class="preview-meta">Monthly budget · June</span></div>
+                <div class="form-grid">
+                    <div class="field"><label for="expense-name">Expense name</label><div class="input" id="expense-name">Groceries</div></div>
+                    <div class="field"><label for="expense-amount">Amount</label><div class="input" id="expense-amount">S/ 240.00</div></div>
+                </div>
+                <div class="preview-actions"><button class="btn btn-secondary btn-default" type="button">Cancel</button><button class="btn btn-primary btn-default" type="button">Add expense</button></div>
+            </div>
+        </section>
+
+        <section id="variants">
+            <div class="section-head"><div><h2>Action variants</h2><p>Choose by priority and intent, not by the screen where the button happens to appear.</p></div></div>
+            <div class="card variant-list">
+                <div class="variant-row"><div><div class="variant-name">Primary</div><div class="variant-note">Main action</div></div><div class="variant-example"><button class="btn btn-primary" type="button">Save changes</button><button class="btn btn-primary" type="button">Add expense</button></div><div class="usage">One per related action group.</div></div>
+                <div class="variant-row"><div><div class="variant-name">Secondary</div><div class="variant-note">Supporting action</div></div><div class="variant-example"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-secondary" type="button">End expense</button></div><div class="usage">Safe alternative or secondary choice.</div></div>
+                <div class="variant-row"><div><div class="variant-name">Outline</div><div class="variant-note">Quiet, bounded action</div></div><div class="variant-example"><button class="btn btn-outline" type="button">Previous</button><button class="btn btn-outline" type="button">Mark paid</button></div><div class="usage">Use when an outline helps separate it from content.</div></div>
+                <div class="variant-row"><div><div class="variant-name">Ghost</div><div class="variant-note">Compact action</div></div><div class="variant-example"><button class="btn btn-ghost" type="button">Edit</button><button class="btn btn-ghost" type="button">View details</button></div><div class="usage">Dense rows and low-emphasis tool actions.</div></div>
+                <div class="variant-row"><div><div class="variant-name">Destructive</div><div class="variant-note">Irreversible action</div></div><div class="variant-example"><button class="btn btn-destructive" type="button">Delete expense</button></div><div class="usage">Final action after the consequence is clear.</div></div>
+            </div>
+            <div class="callout"><strong>Consistency rule:</strong> Primary and Secondary actions shown as a pair use the same overall dimensions: equal width, 36px height, font size, and weight. Their hierarchy comes from surface and emphasis, not size. Compact controls may use the shared 32px small size when the whole context calls for it.</div>
+        </section>
+
+        <section id="brand-color">
+            <div class="section-head"><div><h2>Brand color recommendation</h2><p>The app uses deep teal for primary actions. The logo decision remains separate.</p></div></div>
+            <div class="card preview" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+                <div style="padding:16px;border-radius:9px;background:#0f766e;color:#fff"><small>Light theme · Primary</small><div style="margin-top:12px;font-weight:600">#0F766E</div><small>White label · 5.47:1</small></div>
+                <div style="padding:16px;border-radius:9px;background:#115e59;color:#fff"><small>Light theme · Hover</small><div style="margin-top:12px;font-weight:600">#115E59</div><small>White label · 7.58:1</small></div>
+                <div style="padding:16px;border-radius:9px;background:#5eead4;color:#042f2e"><small>Dark theme · Primary</small><div style="margin-top:12px;font-weight:600">#5EEAD4</div><small>Deep teal label · 9.78:1</small></div>
+            </div>
+            <div class="callout"><strong>Current interface primary:</strong> teal distinguishes primary actions from green success states like Paid. The logo is a separate branding decision.</div>
+            <p class="callout">Measured on the app's white / near-black surfaces. Primary label: 5.47:1 light and 9.78:1 dark; at hover: 7.58:1 and 11.48:1. Primary focus outline: 5.47:1 light and 13.38:1 dark. Shared focus outline: 5.74:1 and 7.85:1. Outline boundary: 3.45:1 and 4.36:1.</p>
+            <p class="variant-note">Success labels: 5.48:1 light and 10.62:1 dark. Solid destructive labels: 4.77:1 and 10.03:1. Soft destructive icons: 5.91:1 and 8.50:1. Disabled labels: 6.15:1 and 6.00:1.</p>
+        </section>
+
+        <section id="sizes">
+            <div class="section-head"><div><h2>Sizes and icon actions</h2><p>Use the smallest size that remains comfortable to target and read.</p></div></div>
+            <div class="size-row">
+                <div class="card size-card"><div><h3>Small</h3><p>Compact rows and pagination · 32px</p></div><button class="btn btn-outline btn-sm" type="button">Previous</button></div>
+                <div class="card size-card"><div><h3>Default</h3><p>Primary and Secondary · 36px</p></div><button class="btn btn-primary" type="button">Save</button></div>
+                <div class="card size-card"><div><h3>Icon only</h3><p>Give each action a specific accessible name.</p></div><button class="icon-btn" type="button" aria-label="Clear payment for Groceries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button></div>
+            </div>
+        </section>
+
+        <section id="shape">
+            <div class="section-head"><div><h2>Control shape</h2><p>Keep one radius scale, with pill shapes reserved for chip-style states.</p></div></div>
+            <div class="shape-grid">
+                <article class="card shape-card"><h3>Standard controls · 8px</h3><p>Buttons, icon buttons, inputs, and selects.</p><div class="shape-demo"><button class="btn btn-outline btn-sm" type="button">Filter</button></div></article>
+                <article class="card shape-card"><h3>Filter chips · pill</h3><p>Compact, independently selectable filters.</p><div class="shape-demo"><button class="filter-chip selected" type="button" aria-pressed="true">Paid</button></div></article>
+                <article class="card shape-card"><h3>Segmented control · 8px / 6px</h3><p>Rounded track with softly rounded options.</p><div class="shape-demo"><div class="segmented"><button class="segment" type="button">Week</button><button class="segment selected" type="button">Month</button></div></div></article>
+                <article class="card shape-card"><h3>Cards · 12px</h3><p>Larger surfaces use a slightly softer corner.</p><div class="shape-demo"><div style="width:70%;height:34px;border:1px solid var(--border);border-radius:var(--radius-surface);background:var(--surface)"></div></div></article>
+            </div>
+        </section>
+
+        <section id="icon-buttons">
+            <div class="section-head"><div><h2>Buttons with icons</h2><p>Icons inherit the button's foreground color and keep the same action hierarchy.</p></div></div>
+            <div class="icon-examples">
+                <article class="card">
+                    <h3>Icon with a label</h3>
+                    <p class="variant-note">Use a 16px icon with an 8px gap. The label stays visible.</p>
+                    <div class="icon-line">
+                        <button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add expense</button>
+                        <button class="btn btn-outline" type="button">Download report<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+                    </div>
+                </article>
+                <article class="card">
+                    <h3>Icon-only actions</h3>
+                    <p class="variant-note">Use a 36 × 36px target, a specific accessible name, and color that fits the action.</p>
+                    <div class="icon-line">
+                        <button class="btn btn-outline btn-icon" type="button" aria-label="Clear payment for Groceries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+                        <button class="btn btn-success btn-icon" type="button" aria-label="Mark Groceries paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg></button>
+                        <button class="btn btn-secondary btn-icon" type="button" aria-label="Edit Groceries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
+                        <button class="btn btn-danger-quiet btn-icon" type="button" aria-label="Delete Groceries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button>
+                        <button class="btn btn-secondary btn-icon-sm" type="button" aria-label="Edit subcategory Groceries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
+                        <small>Default: 36 × 36px · compact row: 28 × 28px</small>
+                    </div>
+                </article>
+            </div>
+            <div class="callout"><strong>Color logic:</strong> Undo and Edit stay neutral; Mark paid uses green to indicate success; Delete uses a soft red surface and red icon in the row. Reserve solid red for the final destructive action in its confirmation.</div>
+        </section>
+
+        <section id="states">
+            <div class="section-head"><div><h2>Button states</h2><p>States are pinned for review and labeled consistently.</p></div></div>
+            <div class="states">
+                <div class="card state-card"><span class="state-label">Rest</span><button class="btn btn-primary" type="button">Save changes</button></div>
+                <div class="card state-card"><span class="state-label">Hover</span><button class="btn btn-primary preview-hover" type="button">Save changes</button></div>
+                <div class="card state-card"><span class="state-label">Focus visible</span><button class="btn btn-primary preview-focus" type="button">Save changes</button></div>
+                <div class="card state-card"><span class="state-label">Pressed</span><button class="btn btn-primary preview-pressed" type="button">Save changes</button></div>
+                <div class="card state-card"><span class="state-label">Disabled</span><button class="btn btn-primary" type="button" disabled>Save changes</button></div>
+                <div class="card state-card"><span class="state-label">Loading</span><button class="btn btn-primary" type="button" aria-busy="true" disabled><span class="loading"><span class="spinner" aria-hidden="true"></span>Saving…</span></button></div>
+            </div>
+            <div class="card preview" style="margin-top:14px">
+                <label for="state-variant">Show the states for</label>
+                <select id="state-variant" class="input">
+                    <option value="primary">Primary</option><option value="secondary">Secondary</option><option value="outline">Outline</option><option value="ghost">Ghost</option><option value="destructive">Destructive</option><option value="danger-quiet">Soft destructive</option><option value="success">Success</option><option value="link">Link</option>
+                </select>
+                <p class="variant-note">Theme switching applies to every specimen. Loading replaces the label with a progress label and preserves the reserved width.</p>
+                <div class="variant-example"><button class="btn btn-primary" type="button">Save recurring expense settings</button></div>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-head"><div><h2>Actions and status stay distinct</h2><p>Show payment status immediately to the left of the amount. In General Report, use an amber exclamation mark when the paid amount differs. Keep the cell background unchanged.</p></div></div>
+            <div class="card preview dashboard-row">
+                <div class="record"><span class="avatar">G</span><div><strong>Groceries</strong><small>Fixed expense · June 2026</small></div></div>
+                <span class="status"><span class="paid-status-icon" role="img" aria-label="Paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>1,000.00</span>
+                <div class="row-actions" role="group" aria-label="Groceries actions">
+                    <button class="btn btn-outline btn-icon" type="button" aria-label="Clear payment for Groceries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+                    <button class="icon-btn" type="button" aria-label="Edit Groceries expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
+                </div>
+            </div>
+            <div class="card report-example">
+                <table>
+                    <caption>General Report · January 2026<small>Both transfers were expected to be 100.00.</small></caption>
+                    <thead>
+                        <tr><th scope="col">Fixed expense</th><th scope="col">Dólares</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Transferencia (GF)</td>
+                            <td><span class="status"><span class="paid-status-icon" role="img" aria-label="Paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>100.00</span></td>
+                        </tr>
+                        <tr>
+                            <td>Transferencia (LD)</td>
+                            <td><span class="status"><span class="paid-status-icon warning" role="img" aria-label="Paid amount differs from expected"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v8m0 5h.01"/></svg></span>120.00</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="hierarchy-example">
+            <div class="section-head"><div><h2>Action hierarchy</h2><p>Give each related group one visually prominent action.</p></div></div>
+            <div class="icon-examples">
+                <article class="card"><h3>Do: one primary</h3><div class="preview-actions"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save expense</button></div></article>
+                <article class="card"><h3>Avoid: competing primary actions</h3><div class="preview-actions"><button class="btn btn-primary" type="button">Cancel</button><button class="btn btn-primary" type="button">Save expense</button></div></article>
+            </div>
+        </section>
+
+        <section id="patterns">
+            <div class="section-head"><div><h2>Related controls are separate patterns</h2><p>Clickable does not always mean button.</p></div></div>
+            <div class="pattern-grid">
+                <article class="card pattern-card"><h3>Segmented selection</h3><p>Use tabs for panels, a toggle group for in-place selection, or links for URL-based views such as the report year.</p><div class="segmented" role="tablist" aria-label="Report period" style="margin-top:16px"><button class="segment" role="tab" type="button">Week</button><button class="segment selected" role="tab" aria-selected="true" type="button">Month</button><button class="segment" role="tab" type="button">Year</button></div></article>
+                <article class="card pattern-card"><h3>Filter</h3><p>A filter has a persistent selected state.</p><button class="filter-chip selected" type="button" aria-pressed="true" style="margin-top:16px">All expenses</button></article>
+                <article class="card pattern-card"><h3>Navigation</h3><p>Use links for destinations, with current location shown separately.</p><div class="side-demo" style="margin-top:12px"><a href="#dashboard">Overview</a><a class="current" href="#patterns" aria-current="page">Expenses</a></div></article>
+            </div>
+        </section>
+
+        <footer>Button Design System · <a href="buttons.md">Official button guide</a> · <a href="buttons-legacy-version.html">Legacy inventory</a></footer>
+    </main>
+</div>
+<script>
+    const themeButton = document.getElementById("theme");
+    const root = document.documentElement;
+    themeButton.addEventListener("click", () => {
+        const isDark = root.dataset.theme !== "dark";
+        root.dataset.theme = isDark ? "dark" : "light";
+        themeButton.textContent = isDark ? "Light theme" : "Dark theme";
+        themeButton.setAttribute("aria-pressed", String(isDark));
+    });
+    document.getElementById("state-variant").addEventListener("change", ({ target }) => {
+        const labels = {
+            primary: ["Save changes", "Saving…"], secondary: ["End expense", "Ending…"], outline: ["Add subcategory", "Adding…"],
+            ghost: ["Refresh", "Refreshing…"], destructive: ["Delete expense", "Deleting…"], "danger-quiet": ["Delete", "Opening…"],
+            success: ["Mark paid", "Marking paid…"], link: ["Retry", "Retrying…"],
+        };
+        const [label, loadingLabel] = labels[target.value];
+        document.querySelectorAll("#states .state-card button").forEach((button) => {
+            const previous = [...button.classList].find((className) => className.startsWith("btn-"));
+            button.classList.replace(previous, `btn-${target.value}`);
+            if (button.getAttribute("aria-busy") === "true") {
+                button.querySelector(".loading").lastChild.textContent = loadingLabel;
+            } else {
+                button.textContent = label;
+            }
+        });
+    });
+</script>
+</body>
+</html>
