@@ -69,7 +69,7 @@ export default function DashboardMonth({ year, month, monthLabel, soles, dollars
                     <h2 className="text-xl font-semibold tracking-tight">
                         {monthLabel} {year}
                     </h2>
-                    <p className="text-sm text-muted-foreground">Fixed bills and variable expenses, in Soles and Dólares, each split by category. Click a category to see its subcategories.</p>
+                    <p className="text-sm text-muted-foreground">Fixed expenses and variable expenses, in Soles and Dólares, each split by category. Click a category to see its subcategories.</p>
                 </div>
 
                 <CurrencyCharts label="Soles" charts={soles} year={year} month={month} />

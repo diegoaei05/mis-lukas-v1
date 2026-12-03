@@ -120,7 +120,7 @@ test('the dashboard totals the signed-in user expenses by month', function () {
         );
 });
 
-test('the dashboard totals fixed bills for every month and uses a paid amount', function () {
+test('the dashboard totals fixed expenses for every month and uses a paid amount', function () {
     $user = User::factory()->create();
     $category = Category::factory()->for($user)->create();
     $subcategory = Subcategory::factory()->for($category)->create();
@@ -164,18 +164,18 @@ test('the dashboard totals fixed bills for every month and uses a paid amount', 
         );
 });
 
-test('a fixed bill ended in January is left out of later months', function () {
+test('a fixed expense ended in January is left out of later months', function () {
     $user = User::factory()->create();
     $category = Category::factory()->for($user)->create();
     $subcategory = Subcategory::factory()->for($category)->create();
     $expenseType = ExpenseType::factory()->for($user)->create();
-    $bill = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
         'currency' => 'pen',
         'amount' => '100.00',
         'ended_year' => 2026,
         'ended_month' => 1,
     ]);
-    $bill->payments()->create([
+    $expense->payments()->create([
         'year' => 2026,
         'month' => 8,
         'amount' => '90.00',
@@ -227,7 +227,7 @@ test('a year outside the allowed range on a month page sends the user to the das
         ->assertRedirect(route('dashboard'));
 });
 
-test('a month page groups fixed bills by category and uses a paid amount', function () {
+test('a month page groups fixed expenses by category and uses a paid amount', function () {
     $user = User::factory()->create();
     $vivienda = Category::factory()->for($user)->create([
         'name' => 'Vivienda',
@@ -242,7 +242,7 @@ test('a month page groups fixed bills by category and uses a paid amount', funct
     $cursor = Subcategory::factory()->for($otros)->create(['name' => 'Cursor']);
     $expenseType = ExpenseType::factory()->for($user)->create();
 
-    $bill = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->create([
         'currency' => 'pen',
         'amount' => '1600.00',
     ]);
@@ -254,7 +254,7 @@ test('a month page groups fixed bills by category and uses a paid amount', funct
         'currency' => 'usd',
         'amount' => '20.00',
     ]);
-    $bill->payments()->create([
+    $expense->payments()->create([
         'year' => 2026,
         'month' => 2,
         'amount' => '1700.00',
@@ -403,7 +403,7 @@ test('a group in the category address sends the user to the dashboard', function
         ->assertRedirect(route('dashboard'));
 });
 
-test('a category ring groups fixed bills by subcategory and uses a paid amount', function () {
+test('a category ring groups fixed expenses by subcategory and uses a paid amount', function () {
     $user = User::factory()->create();
     $vivienda = Category::factory()->for($user)->create(['name' => 'Vivienda']);
     $renta = Subcategory::factory()->for($vivienda)->create([
@@ -418,7 +418,7 @@ test('a category ring groups fixed bills by subcategory and uses a paid amount',
     $cursor = Subcategory::factory()->for($otros)->create(['name' => 'Cursor']);
     $expenseType = ExpenseType::factory()->for($user)->create();
 
-    $bill = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->create([
         'currency' => 'pen',
         'amount' => '1600.00',
     ]);
@@ -430,7 +430,7 @@ test('a category ring groups fixed bills by subcategory and uses a paid amount',
         'currency' => 'usd',
         'amount' => '20.00',
     ]);
-    $bill->payments()->create([
+    $expense->payments()->create([
         'year' => 2026,
         'month' => 2,
         'amount' => '1700.00',

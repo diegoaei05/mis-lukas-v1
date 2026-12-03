@@ -9,12 +9,12 @@ use Illuminate\Database\Seeder;
 class FixedExpenseSeeder extends Seeder
 {
     /**
-     * Fixed bills from the yearly sheet. The usual amount is 100.
+     * Fixed expenses from the yearly sheet. The usual amount is 100.
      * Currency follows the column that held the amount.
      *
      * @var list<array{category: string, name: string, currency: Currency}>
      */
-    private const BILLS = [
+    private const EXPENSES = [
         ['category' => 'Vivienda', 'name' => 'Renta', 'currency' => Currency::Pen],
         ['category' => 'Vivienda', 'name' => 'Celular', 'currency' => Currency::Pen],
         ['category' => 'Vivienda', 'name' => 'Internet', 'currency' => Currency::Pen],
@@ -33,7 +33,7 @@ class FixedExpenseSeeder extends Seeder
     ];
 
     /**
-     * Give every user who already has an expense type the fixed bills.
+     * Give every user who already has an expense type the fixed expenses.
      */
     public function run(): void
     {
@@ -44,21 +44,21 @@ class FixedExpenseSeeder extends Seeder
                 return;
             }
 
-            foreach (self::BILLS as $bill) {
+            foreach (self::EXPENSES as $expense) {
                 $category = $user->categories()->firstOrCreate([
-                    'name' => $bill['category'],
+                    'name' => $expense['category'],
                 ]);
 
                 $subcategory = $category->subcategories()->firstOrCreate([
-                    'name' => $bill['name'],
+                    'name' => $expense['name'],
                 ]);
 
                 $user->fixedExpenses()->firstOrCreate(
-                    ['name' => $bill['name']],
+                    ['name' => $expense['name']],
                     [
                         'expense_type_id' => $expenseType->id,
                         'subcategory_id' => $subcategory->id,
-                        'currency' => $bill['currency'],
+                        'currency' => $expense['currency'],
                         'amount' => '100.00',
                     ],
                 );

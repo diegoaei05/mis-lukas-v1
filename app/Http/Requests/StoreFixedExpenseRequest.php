@@ -90,7 +90,7 @@ class StoreFixedExpenseRequest extends FormRequest
     }
 
     /**
-     * The signed-in user's expense type chosen for this bill.
+     * The signed-in user's expense type chosen for this expense.
      */
     public function expenseType(): ExpenseType
     {
@@ -102,7 +102,7 @@ class StoreFixedExpenseRequest extends FormRequest
     }
 
     /**
-     * The signed-in user's subcategory chosen for this bill.
+     * The signed-in user's subcategory chosen for this expense.
      */
     public function subcategory(): Subcategory
     {

@@ -124,7 +124,7 @@ export default function Dashboard({ year, years, fixedMonths, variableMonths }: 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
                         <h2 className="text-xl font-semibold tracking-tight">Dashboard</h2>
-                        <p className="text-sm text-muted-foreground">Each month is one bar. Fixed bills sit on the bottom and variable expenses sit on top. Click a month to see its categories.</p>
+                        <p className="text-sm text-muted-foreground">Each month is one bar. Fixed expenses sit on the bottom and variable expenses sit on top. Click a month to see its categories.</p>
                     </div>
 
                     <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Year">

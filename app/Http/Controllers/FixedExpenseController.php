@@ -163,7 +163,7 @@ class FixedExpenseController extends Controller
     }
 
     /**
-     * Record the last month a bill still applies.
+     * Record the last month an expense still applies.
      */
     public function end(EndFixedExpenseRequest $request, FixedExpense $fixedExpense): RedirectResponse
     {
@@ -229,7 +229,7 @@ class FixedExpenseController extends Controller
     }
 
     /**
-     * Clear the paid mark for one month. The bill remains.
+     * Clear the paid mark for one month. The expense remains.
      */
     public function destroyPayment(DestroyFixedExpensePaymentRequest $request, FixedExpense $fixedExpense): RedirectResponse
     {

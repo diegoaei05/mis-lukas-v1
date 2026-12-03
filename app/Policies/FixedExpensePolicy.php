@@ -9,7 +9,7 @@ use Illuminate\Auth\Access\Response;
 class FixedExpensePolicy
 {
     /**
-     * Determine whether the user can edit the bill.
+     * Determine whether the user can edit the expense.
      */
     public function update(User $user, FixedExpense $fixedExpense): Response
     {
@@ -19,7 +19,7 @@ class FixedExpensePolicy
     }
 
     /**
-     * Determine whether the user can delete the bill.
+     * Determine whether the user can delete the expense.
      */
     public function delete(User $user, FixedExpense $fixedExpense): Response
     {
@@ -29,7 +29,7 @@ class FixedExpensePolicy
     }
 
     /**
-     * Determine whether the user can mark or clear a payment on the bill.
+     * Determine whether the user can mark or clear a payment on the expense.
      */
     public function pay(User $user, FixedExpense $fixedExpense): Response
     {

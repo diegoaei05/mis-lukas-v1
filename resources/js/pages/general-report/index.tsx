@@ -12,23 +12,23 @@ type MonthAmount = {
     dollars: string | null;
 };
 
-type BillMonth = MonthAmount & {
+type ExpenseMonth = MonthAmount & {
     paid: boolean;
     changed: boolean;
     dashSoles: boolean;
     dashDollars: boolean;
 };
 
-type FixedExpenseBill = {
+type FixedExpense = {
     id: number;
     name: string;
-    months: BillMonth[];
+    months: ExpenseMonth[];
 };
 
 type FixedExpenseGroup = {
     category: string;
     color: string | null;
-    bills: FixedExpenseBill[];
+    expenses: FixedExpense[];
     totals: MonthAmount[];
 };
 
@@ -105,14 +105,14 @@ const stickyName = 'sticky left-0 z-10 w-64 border-r border-border px-3 py-2 tex
 
 const headingName = 'sticky left-0 z-10 px-3 py-2 text-left font-semibold whitespace-nowrap';
 
-function amountClass(tone: 'bill' | 'grand' | 'total', changed = false, monthEnd = false, striped = false): string {
+function amountClass(tone: 'expense' | 'grand' | 'total', changed = false, monthEnd = false, striped = false): string {
     return cn(
         rowRule,
         'px-2 py-2 text-right whitespace-nowrap tabular-nums',
         striped && stripeFill,
         tone === 'grand' && 'bg-grand-total font-normal text-foreground',
         tone === 'total' && 'bg-combined-total font-normal text-combined-total-foreground',
-        tone === 'bill' && changed && 'bg-amber-400/40',
+        tone === 'expense' && changed && 'bg-amber-400/40',
         monthEnd && monthEdge,
     );
 }
@@ -148,7 +148,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
                         <h2 className="text-xl font-semibold tracking-tight">General Report</h2>
-                        <p className="text-sm text-muted-foreground">Fixed bills for the year, then each category with its subcategories underneath. A paid fixed month shows a check. A fixed month paid for a different amount is highlighted.</p>
+                        <p className="text-sm text-muted-foreground">Fixed expenses for the year, then each category with its subcategories underneath. A paid fixed month shows a check. A fixed month paid for a different amount is highlighted.</p>
                     </div>
 
                     <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Year">
@@ -219,18 +219,18 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                                             </th>
                                             <td colSpan={columnCount - 1} className={categoryFill} />
                                         </tr>
-                                        {group.bills.map((bill, index) => {
+                                        {group.expenses.map((expense, index) => {
                                             const striped = index % 2 === 1;
 
                                             return (
-                                                <tr key={bill.id}>
-                                                    <th className={cn(stickyName, rowRule, striped ? stripeFill : 'bg-card', 'font-medium')}>{bill.name}</th>
-                                                    {bill.months.map((cell) => (
+                                                <tr key={expense.id}>
+                                                    <th className={cn(stickyName, rowRule, striped ? stripeFill : 'bg-card', 'font-medium')}>{expense.name}</th>
+                                                    {expense.months.map((cell) => (
                                                         <Fragment key={cell.month}>
-                                                            <td className={amountClass('bill', cell.changed && cell.soles !== null, false, striped)}>
+                                                            <td className={amountClass('expense', cell.changed && cell.soles !== null, false, striped)}>
                                                                 <Amount amount={cell.soles} paid={cell.paid && !cell.changed} dash={cell.dashSoles} />
                                                             </td>
-                                                            <td className={amountClass('bill', cell.changed && cell.dollars !== null, cell.month !== 12, striped)}>
+                                                            <td className={amountClass('expense', cell.changed && cell.dollars !== null, cell.month !== 12, striped)}>
                                                                 <Amount amount={cell.dollars} paid={cell.paid && !cell.changed} dash={cell.dashDollars} />
                                                             </td>
                                                         </Fragment>
@@ -239,13 +239,13 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                                             );
                                         })}
                                         <tr>
-                                            <th className={cn(stickyName, rowRule, group.bills.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
+                                            <th className={cn(stickyName, rowRule, group.expenses.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
                                             {group.totals.map((cell) => (
                                                 <Fragment key={cell.month}>
-                                                    <td className={cn(amountClass('bill', false, false, group.bills.length % 2 === 1), subtotalText)}>
+                                                    <td className={cn(amountClass('expense', false, false, group.expenses.length % 2 === 1), subtotalText)}>
                                                         <Amount amount={cell.soles} />
                                                     </td>
-                                                    <td className={cn(amountClass('bill', false, cell.month !== 12, group.bills.length % 2 === 1), subtotalText)}>
+                                                    <td className={cn(amountClass('expense', false, cell.month !== 12, group.expenses.length % 2 === 1), subtotalText)}>
                                                         <Amount amount={cell.dollars} />
                                                     </td>
                                                 </Fragment>
@@ -292,10 +292,10 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                                                     <th className={cn(stickyName, rowRule, striped ? stripeFill : 'bg-card', 'font-medium')}>{subcategory.name}</th>
                                                     {subcategory.months.map((cell) => (
                                                         <Fragment key={cell.month}>
-                                                            <td className={amountClass('bill', false, false, striped)}>
+                                                            <td className={amountClass('expense', false, false, striped)}>
                                                                 <Amount amount={cell.soles} />
                                                             </td>
-                                                            <td className={amountClass('bill', false, cell.month !== 12, striped)}>
+                                                            <td className={amountClass('expense', false, cell.month !== 12, striped)}>
                                                                 <Amount amount={cell.dollars} />
                                                             </td>
                                                         </Fragment>
@@ -307,10 +307,10 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                                             <th className={cn(stickyName, rowRule, group.subcategories.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
                                             {group.totals.map((cell) => (
                                                 <Fragment key={cell.month}>
-                                                    <td className={cn(amountClass('bill', false, false, group.subcategories.length % 2 === 1), subtotalText)}>
+                                                    <td className={cn(amountClass('expense', false, false, group.subcategories.length % 2 === 1), subtotalText)}>
                                                         <Amount amount={cell.soles} />
                                                     </td>
-                                                    <td className={cn(amountClass('bill', false, cell.month !== 12, group.subcategories.length % 2 === 1), subtotalText)}>
+                                                    <td className={cn(amountClass('expense', false, cell.month !== 12, group.subcategories.length % 2 === 1), subtotalText)}>
                                                         <Amount amount={cell.dollars} />
                                                     </td>
                                                 </Fragment>
