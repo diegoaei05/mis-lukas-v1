@@ -1,8 +1,8 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Tooltip } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import { show } from '@/actions/App/Http/Controllers/DashboardController';
-import { Button } from '@/components/ui/button';
+import { YearSwitcher } from '@/components/year-switcher';
 import { useAppearance } from '@/hooks/use-appearance';
 import { dashboard } from '@/routes';
 
@@ -127,15 +127,7 @@ export default function Dashboard({ year, years, fixedMonths, variableMonths }: 
                         <p className="text-sm text-muted-foreground">Each month is one bar. Fixed expenses sit on the bottom and variable expenses sit on top. Click a month to see its categories.</p>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Year">
-                        {years.map((option) => (
-                            <Button key={option} variant={option === year ? 'default' : 'outline'} size="sm" asChild>
-                                <Link href={dashboard({ query: { year: option } })} preserveScroll aria-current={option === year ? 'page' : undefined}>
-                                    {option}
-                                </Link>
-                            </Button>
-                        ))}
-                    </div>
+                    <YearSwitcher year={year} years={years} hrefForYear={(option) => dashboard({ query: { year: option } })} />
                 </div>
 
                 <StackedCurrencyChart title="Soles" year={year} currency="soles" fixedMonths={fixedMonths} variableMonths={variableMonths} />

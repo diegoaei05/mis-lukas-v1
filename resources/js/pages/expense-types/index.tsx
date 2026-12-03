@@ -1,7 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import ExpenseTypeController from '@/actions/App/Http/Controllers/ExpenseTypeController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { PendingButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index } from '@/routes/expense-types';
@@ -36,14 +36,14 @@ export default function ExpenseTypesIndex({ expenseTypes }: { expenseTypes: Expe
                                 <Input id="expense-type-description" name="description" required maxLength={255} placeholder="IO credit card" data-test="expense-type-description" />
                                 <InputError message={errors.description} />
                             </div>
-                            <Button type="submit" variant="add" disabled={processing} className="sm:mt-6" data-test="create-expense-type-button">
+                            <PendingButton type="submit" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test="create-expense-type-button">
                                 Add type
-                            </Button>
+                            </PendingButton>
                         </>
                     )}
                 </Form>
 
-                <div className="max-w-3xl overflow-hidden rounded-xl border border-border bg-card">
+                <div className="max-w-3xl overflow-hidden rounded-(--radius-surface) border border-border bg-card">
                     <table className="w-full text-sm">
                         <caption className="sr-only">Your expense types</caption>
                         <thead className="border-b border-border bg-muted/40 text-left">

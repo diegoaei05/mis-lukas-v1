@@ -1,10 +1,11 @@
 import { Form, Head } from '@inertiajs/react';
-import { Check, Pencil, Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import SubcategoryController from '@/actions/App/Http/Controllers/SubcategoryController';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Button, PendingButton } from '@/components/ui/button';
+import { EditIconButton, IconButton } from '@/components/ui/icon-button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -81,9 +82,9 @@ function NewCategoryFields({ colors, color, onColorChange, errors, processing, w
                 <InputError message={errors.name} />
             </div>
             <ColorSelect id="category-color" colors={colors} value={color} onValueChange={onColorChange} testPrefix="category" error={errors.color} />
-            <Button type="submit" variant="add" disabled={processing} className="sm:mt-6" data-test="create-category-button">
+            <PendingButton type="submit" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test="create-category-button">
                 Add category
-            </Button>
+            </PendingButton>
         </>
     );
 }
@@ -115,9 +116,7 @@ function SubcategoryNameFields({ subcategoryId, name, colors, color, onColorChan
                 <InputError message={errors.name} />
             </div>
             <ColorSelect id={`update-subcategory-color-${subcategoryId}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`update-subcategory-${subcategoryId}`} error={errors.color} />
-            <Button type="submit" variant="outline" size="icon-sm" disabled={processing} className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30 sm:mt-6" aria-label={`Save ${name}`} data-test={`update-subcategory-button-${subcategoryId}`}>
-                <Check className="size-3.5" />
-            </Button>
+            <IconButton icon={Check} tooltip="Save" type="submit" variant="default" size="icon-sm" pending={processing} className="sm:mt-6" aria-label={`Save ${name}`} data-test={`update-subcategory-button-${subcategoryId}`} />
         </>
     );
 }
@@ -147,9 +146,9 @@ function NewSubcategoryFields({ categoryId, categoryName, colors, color, onColor
                 <InputError message={errors.name} />
             </div>
             <ColorSelect id={`subcategory-color-${categoryId}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`subcategory-${categoryId}`} error={errors.color} />
-            <Button type="submit" variant="outline" disabled={processing} className="sm:mt-6" data-test={`create-subcategory-button-${categoryId}`}>
+            <PendingButton type="submit" variant="outline" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test={`create-subcategory-button-${categoryId}`}>
                 Add
-            </Button>
+            </PendingButton>
         </>
     );
 }
@@ -179,9 +178,9 @@ function UpdateCategoryFields({ category, colors, color, onColorChange, errors, 
                 <InputError message={errors.name} />
             </div>
             <ColorSelect id={`update-category-color-${category.id}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`update-category-${category.id}`} error={errors.color} />
-            <Button type="submit" disabled={processing} className="sm:mt-6" data-test={`update-category-button-${category.id}`}>
+            <PendingButton type="submit" pending={processing} pendingLabel="Saving…" className="sm:mt-6" data-test={`update-category-button-${category.id}`}>
                 Save category
-            </Button>
+            </PendingButton>
         </>
     );
 }
@@ -190,16 +189,11 @@ function SubcategoryActions({ subcategory, categoryId, categoryName, editing, on
     return (
         <>
             {editing ? null : (
-                <Button type="button" variant="outline" size="icon-sm" className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30" aria-label={`Edit ${subcategory.name}`} onClick={onEdit} data-test={`edit-subcategory-${subcategory.id}`}>
-                    <Pencil className="size-3.5" />
-                </Button>
+                <EditIconButton type="button" size="icon-sm" aria-label={`Edit ${subcategory.name}`} onClick={onEdit} data-test={`edit-subcategory-${subcategory.id}`} />
             )}
             <Dialog>
                 <DialogTrigger asChild>
-                    <Button type="button" variant="destructive" size="icon-sm" className="shrink-0" aria-label={`Delete ${subcategory.name}`} data-test={`delete-subcategory-${subcategory.id}`}>
-                        <Trash2 className="size-3.5" />
-                        <span className="sr-only">Delete</span>
-                    </Button>
+                    <IconButton icon={Trash2} tooltip="Delete" type="button" variant="destructive-soft" size="icon-sm" aria-label={`Delete ${subcategory.name}`} data-test={`delete-subcategory-${subcategory.id}`} />
                 </DialogTrigger>
                 <DialogContent>
                     <DialogTitle>Delete {subcategory.name}?</DialogTitle>
@@ -212,15 +206,15 @@ function SubcategoryActions({ subcategory, categoryId, categoryName, editing, on
                         disableWhileProcessing
                     >
                         {({ processing }) => (
-                            <DialogFooter className="gap-2">
+                            <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 <DialogClose asChild>
                                     <Button type="button" variant="secondary">
                                         Cancel
                                     </Button>
                                 </DialogClose>
-                                <Button type="submit" variant="destructive" disabled={processing} data-test={`confirm-delete-subcategory-${subcategory.id}`}>
+                                <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-subcategory-${subcategory.id}`}>
                                     Delete subcategory
-                                </Button>
+                                </PendingButton>
                             </DialogFooter>
                         )}
                     </Form>
@@ -272,7 +266,7 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                 <NewCategoryForm colors={colors} />
 
                 {selectedCategory ? (
-                    <div className="max-w-3xl overflow-hidden rounded-xl border border-border bg-card">
+                    <div className="max-w-3xl overflow-hidden rounded-(--radius-surface) border border-border bg-card">
                         <div className="flex items-end gap-2 border-b border-border p-4">
                             <div className="grid min-w-0 flex-1 gap-2 sm:max-w-64">
                                 <Label htmlFor="category">Category</Label>
@@ -292,29 +286,25 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <Button type="button" variant="outline" size="icon" className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30" aria-pressed={editingCategoryId === selectedCategory.id} aria-label={`Edit ${selectedCategory.name}`} onClick={() => setEditingCategoryId((current) => (current === selectedCategory.id ? null : selectedCategory.id))} data-test={`edit-category-${selectedCategory.id}`}>
-                                <Pencil />
-                            </Button>
+                            <EditIconButton aria-pressed={editingCategoryId === selectedCategory.id} aria-label={`Edit ${selectedCategory.name}`} onClick={() => setEditingCategoryId((current) => (current === selectedCategory.id ? null : selectedCategory.id))} data-test={`edit-category-${selectedCategory.id}`} />
                             <Dialog>
                                 <DialogTrigger asChild>
-                                    <Button type="button" variant="destructive" size="icon" className="shrink-0" aria-label={`Delete ${selectedCategory.name}`} data-test={`delete-category-${selectedCategory.id}`}>
-                                        <Trash2 />
-                                    </Button>
+                                    <IconButton icon={Trash2} tooltip="Delete" type="button" variant="destructive-soft" aria-label={`Delete ${selectedCategory.name}`} data-test={`delete-category-${selectedCategory.id}`} />
                                 </DialogTrigger>
                                 <DialogContent>
                                     <DialogTitle>Delete {selectedCategory.name}?</DialogTitle>
                                     <DialogDescription>This removes {selectedCategory.name} and its subcategories. You cannot undo this.</DialogDescription>
                                     <Form {...CategoryController.destroy.form(selectedCategory.id)} disableWhileProcessing>
                                         {({ processing }) => (
-                                            <DialogFooter className="gap-2">
+                                            <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                 <DialogClose asChild>
                                                     <Button type="button" variant="secondary">
                                                         Cancel
                                                     </Button>
                                                 </DialogClose>
-                                                <Button type="submit" variant="destructive" disabled={processing} data-test={`confirm-delete-category-${selectedCategory.id}`}>
+                                                <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-category-${selectedCategory.id}`}>
                                                     Delete category
-                                                </Button>
+                                                </PendingButton>
                                             </DialogFooter>
                                         )}
                                     </Form>

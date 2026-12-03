@@ -15,7 +15,7 @@ GET /expense-types
       resources/js/pages/expense-types/index.tsx
 ```
 
-The page lists acronym and description in a table. A form above the table adds a type with an Add type button in #064ab9.
+The page lists acronym and description in a table. A form above the table adds a type with a primary Add type button.
 
 ```text
 POST /expense-types

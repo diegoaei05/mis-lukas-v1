@@ -137,7 +137,7 @@ A recurring expense, described once, and marked paid for the month being viewed.
 - A signed-in, verified user can open Fixed expenses from the main navigation.
 - They can create an expense with a name, one of their expense types, one of their categories, a subcategory of that category, a currency, and a usual amount. The expense appears in every month.
 - For a chosen month and year, the table shows their expenses. The usual amount shows under Soles or under Dólares.
-- They can mark one of those expenses paid for that month, with the usual amount or a different amount, and they can clear that paid mark.
+- They can mark one of those expenses paid for that month, with the usual amount or a different amount, and a Paid badge confirms it, and they can clear the payment.
 - They can edit an expense's name, expense type, category, subcategory, currency, and usual amount. A month already marked paid keeps that month's amount.
 - The table shows Active, or Ended · [month] [year] after they record the last month the expense applies. Later months show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A later month already marked paid keeps that payment. They can resume the expense.
 - They can delete an expense from the edit form after confirming. The months already marked paid are removed with it.

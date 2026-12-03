@@ -1,6 +1,6 @@
 import { KeyRound, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, PendingButton } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import type { Passkey } from '@/types/auth';
 
@@ -42,21 +42,20 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
 
             <Dialog>
                 <DialogTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove</span>
+                    <Button type="button" variant="destructive-soft" size="icon" aria-label={`Remove ${passkey.name} passkey`}>
+                        <Trash2 aria-hidden="true" />
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
                     <DialogTitle>Remove passkey</DialogTitle>
                     <DialogDescription>Are you sure you want to remove the "{passkey.name}" passkey? You will no longer be able to use it to sign in.</DialogDescription>
-                    <DialogFooter className="gap-2">
+                    <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <DialogClose asChild>
                             <Button variant="secondary">Cancel</Button>
                         </DialogClose>
-                        <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-                            {isDeleting ? 'Removing...' : 'Remove passkey'}
-                        </Button>
+                        <PendingButton type="button" variant="destructive" onClick={handleDelete} pending={isDeleting} pendingLabel="Removing…">
+                            Remove passkey
+                        </PendingButton>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

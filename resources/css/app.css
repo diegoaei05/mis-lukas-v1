@@ -13,6 +13,9 @@
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
+    --radius-control: 8px;
+    --radius-segment: 6px;
+    --radius-surface: 12px;
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -26,10 +29,14 @@
     /* Primary */
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-ring: var(--primary-ring);
 
-    /* Secondary. Gray edit and Ended check use this fill too. */
+    /* Secondary */
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary-hover: color-mix(in srgb, var(--secondary-foreground) 10%, var(--secondary));
+    --color-secondary-active: color-mix(in srgb, var(--secondary-foreground) 15%, var(--secondary));
 
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
@@ -38,15 +45,31 @@
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
 
-    /* Destructive. Red icon uses this fill too. */
+    /* Destructive and soft destructive */
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-hover: var(--destructive-hover);
+    --color-destructive-soft: var(--destructive-soft);
+    --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+    --color-destructive-soft-hover: color-mix(in srgb, var(--destructive-soft-foreground) 16%, var(--destructive-soft));
+    --color-destructive-soft-active: color-mix(in srgb, var(--destructive-soft-foreground) 20%, var(--destructive-soft));
+    --color-destructive-ring: var(--destructive-ring);
 
-    /* Add. Same color in light and dark. */
-    --color-add: var(--add);
-    --color-add-hover: var(--add-hover);
+    /* Success actions and paid status */
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-success-hover: var(--success-hover);
+    --color-success-ring: var(--success-ring);
+    --color-success-status: var(--success-status);
+    --color-success-status-foreground: var(--success-status-foreground);
+    --color-warning-status: var(--warning-status);
+    --color-warning-status-foreground: var(--warning-status-foreground);
 
-    /* Outline. The resting border is input, and focus uses ring. */
+    /* Outline and shared button states */
+    --color-button-border: var(--button-border);
+    --color-button-disabled: var(--button-disabled);
+    --color-button-disabled-foreground: var(--button-disabled-foreground);
+    --color-button-ring: var(--button-ring);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
@@ -106,9 +129,11 @@
     --popover: #ffffff;
     --popover-foreground: #0a0a0a;
     /* Primary */
-    --primary: #171717;
-    --primary-foreground: #fafafa;
-    /* Secondary. Gray edit and Ended check use this fill too. */
+    --primary: #0f766e;
+    --primary-foreground: #ffffff;
+    --primary-hover: #115e59;
+    --primary-ring: #0f766e;
+    /* Secondary */
     --secondary: #f5f5f5;
     --secondary-foreground: #171717;
     --muted: #f5f5f5;
@@ -116,13 +141,27 @@
     /* Ghost, Outline, and Month chip use this on hover. */
     --accent: #f5f5f5;
     --accent-foreground: #171717;
-    /* Destructive. Red icon uses this fill too. */
+    /* Destructive and soft destructive */
     --destructive: #e7000b;
     --destructive-foreground: #e7000b;
-    /* Add. Same color in light and dark. */
-    --add: #064ab9;
-    --add-hover: #053b94;
-    /* Outline. The resting border is input, and focus uses ring. */
+    --destructive-hover: #b91c1c;
+    --destructive-soft: #fef2f2;
+    --destructive-soft-foreground: #b91c1c;
+    --destructive-ring: #b91c1c;
+    /* Success actions and paid status */
+    --success: #047857;
+    --success-foreground: #ffffff;
+    --success-hover: #065f46;
+    --success-ring: #047857;
+    --success-status: #dcfce7;
+    --success-status-foreground: #166534;
+    --warning-status: #fef3c7;
+    --warning-status-foreground: #92400e;
+    /* Outline and shared button states */
+    --button-border: #8a8a8a;
+    --button-disabled: #f0f0f0;
+    --button-disabled-foreground: #595959;
+    --button-ring: #666666;
     --border: #e5e5e5;
     --input: #e5e5e5;
     --ring: #d4d4d4;
@@ -178,9 +217,11 @@
     --popover: #0a0a0a;
     --popover-foreground: #fafafa;
     /* Primary */
-    --primary: #fafafa;
-    --primary-foreground: #171717;
-    /* Secondary. Gray edit and Ended check use this fill too. */
+    --primary: #5eead4;
+    --primary-foreground: #042f2e;
+    --primary-hover: #99f6e4;
+    --primary-ring: #5eead4;
+    /* Secondary */
     --secondary: #262626;
     --secondary-foreground: #fafafa;
     --muted: #262626;
@@ -188,10 +229,27 @@
     /* Ghost, Outline, and Month chip use this on hover. */
     --accent: #262626;
     --accent-foreground: #fafafa;
-    /* Destructive. Red icon uses this fill too. */
+    /* Destructive and soft destructive */
     --destructive: #82181a;
     --destructive-foreground: #fb2c36;
-    /* Outline. The resting border is input, and focus uses ring. */
+    --destructive-hover: #a51d24;
+    --destructive-soft: #3f1114;
+    --destructive-soft-foreground: #fca5a5;
+    --destructive-ring: #fca5a5;
+    /* Success actions and paid status */
+    --success: #86efac;
+    --success-foreground: #052e16;
+    --success-hover: #bbf7d0;
+    --success-ring: #86efac;
+    --success-status: #052e16;
+    --success-status-foreground: #86efac;
+    --warning-status: #713f12;
+    --warning-status-foreground: #fde68a;
+    /* Outline and shared button states */
+    --button-border: #767676;
+    --button-disabled: #262626;
+    --button-disabled-foreground: #a3a3a3;
+    --button-ring: #a3a3a3;
     --border: #262626;
     --input: #262626;
     --ring: #525252;

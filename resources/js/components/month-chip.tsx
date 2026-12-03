@@ -1,18 +1,15 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { Toggle } from '@/components/ui/toggle';
 
 export function MonthChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
     return (
-        <button
+        <Toggle
             type="button"
-            aria-pressed={active}
-            onClick={onClick}
-            className={cn(
-                'rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
-                active ? 'border-primary bg-primary font-medium text-primary-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-            )}
+            pressed={active}
+            onPressedChange={onClick}
+            className="h-auto min-w-0 rounded-full border border-button-border px-2.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-button-ring data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
         >
             {children}
-        </button>
+        </Toggle>
     );
 }

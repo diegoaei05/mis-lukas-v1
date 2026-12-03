@@ -1,15 +1,17 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { Check, Pencil, Plus, Undo2 } from 'lucide-react';
+import { Check, Plus, Undo2 } from 'lucide-react';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import FixedExpenseController from '@/actions/App/Http/Controllers/FixedExpenseController';
 import InputError from '@/components/input-error';
 import { MonthChip } from '@/components/month-chip';
-import { Button } from '@/components/ui/button';
+import { PaidStatusIcon } from '@/components/paid-status-icon';
+import { Button, PendingButton } from '@/components/ui/button';
+import { EditIconButton, IconButton } from '@/components/ui/icon-button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { YearSwitcher } from '@/components/year-switcher';
 import { CategoryPill } from '@/lib/category-colors';
 import { cn } from '@/lib/utils';
 import { index as categoriesIndex } from '@/routes/categories';
@@ -129,7 +131,10 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
         <>
             <td className="px-4 py-3 text-center tabular-nums">
                 {expense.paidAmount ? (
-                    expense.paidAmount
+                    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <PaidStatusIcon />
+                        {expense.paidAmount}
+                    </span>
                 ) : expense.active ? (
                         <Form {...FixedExpenseController.storePayment.form(expense.id)} id={formId} errorBag={`payment-${expense.id}`} disableWhileProcessing onStart={() => setProcessing(true)} onFinish={() => setProcessing(false)} className="mx-auto grid w-full max-w-28 gap-2 text-left">
                         {({ errors }) => (
@@ -153,40 +158,14 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
                                 <>
                                     <input type="hidden" name="month" value={month} />
                                     <input type="hidden" name="year" value={year} />
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <Button type="submit" variant="outline" size="icon" className="shrink-0" disabled={clearing} aria-label={`Clear payment for ${expense.name}`} data-test={`clear-fixed-expense-${expense.id}`}>
-                                                <Undo2 />
-                                                <span className="sr-only">Clear</span>
-                                            </Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Clear</TooltipContent>
-                                    </Tooltip>
+                                    <IconButton icon={Undo2} tooltip="Clear" type="submit" pending={clearing} aria-label={`Clear payment for ${expense.name}`} data-test={`clear-fixed-expense-${expense.id}`} />
                                 </>
                             )}
                         </Form>
                     ) : expense.active ? (
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button type="submit" form={formId} variant="outline" size="icon" className="shrink-0 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600/30" disabled={processing} aria-label={`Mark ${expense.name} paid`} data-test={`pay-fixed-expense-${expense.id}`}>
-                                    <Check />
-                                    <span className="sr-only">Mark paid</span>
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>Mark paid</TooltipContent>
-                        </Tooltip>
+                        <IconButton icon={Check} tooltip="Mark paid" type="submit" form={formId} variant="success" pending={processing} aria-label={`Mark ${expense.name} paid`} data-test={`pay-fixed-expense-${expense.id}`} />
                     ) : (
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <span className="inline-flex">
-                                    <Button type="button" variant="outline" size="icon" disabled className="shrink-0 border-transparent bg-secondary text-secondary-foreground" aria-label={`${expense.name} has ended`} data-test={`pay-fixed-expense-ended-${expense.id}`}>
-                                        <Check />
-                                        <span className="sr-only">Ended</span>
-                                    </Button>
-                                </span>
-                            </TooltipTrigger>
-                            <TooltipContent>Ended</TooltipContent>
-                        </Tooltip>
+                        <IconButton icon={Check} tooltip="Ended" variant="secondary" disabled aria-label={`${expense.name} has ended`} data-test={`pay-fixed-expense-ended-${expense.id}`} />
                     )}
                     {children}
                 </div>
@@ -278,20 +257,12 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                         <p className="text-sm text-muted-foreground">Describe an expense once, then mark it paid for the month you are looking at.</p>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Year">
-                        {years.map((option) => (
-                            <Button key={option} variant={option === year ? 'default' : 'outline'} size="sm" asChild>
-                                <Link href={index({ query: { month, year: option } })} preserveScroll aria-current={option === year ? 'page' : undefined}>
-                                    {option}
-                                </Link>
-                            </Button>
-                        ))}
-                    </div>
+                    <YearSwitcher year={year} years={years} hrefForYear={(option) => index({ query: { month, year: option } })} />
                 </div>
 
-                <section className="rounded-xl border border-border bg-card" aria-labelledby="new-fixed-expense-heading">
+                <section className="rounded-(--radius-surface) border border-border bg-card" aria-labelledby="new-fixed-expense-heading">
                     <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-                        <span className="flex size-6 items-center justify-center rounded-md bg-emerald-600 text-white">
+                        <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
                             <Plus className="size-4" />
                         </span>
                         <h3 id="new-fixed-expense-heading" className="text-sm font-semibold">
@@ -324,9 +295,9 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                         </div>
 
                                         <div className="flex items-end">
-                                            <Button type="submit" variant="add" disabled={processing} data-test="create-fixed-expense-button">
+                                            <PendingButton type="submit" pending={processing} pendingLabel="Adding…" data-test="create-fixed-expense-button">
                                                 Add expense
-                                            </Button>
+                                            </PendingButton>
                                         </div>
 
                                         <div className="grid gap-2 sm:col-start-1 lg:col-start-auto">
@@ -422,7 +393,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                     </div>
                 </section>
 
-                <section className="rounded-xl border border-border bg-card" aria-labelledby="fixed-expense-list-heading">
+                <section className="rounded-(--radius-surface) border border-border bg-card" aria-labelledby="fixed-expense-list-heading">
                     <div className="flex flex-col gap-3 border-b border-border px-4 py-3">
                         <h3 id="fixed-expense-list-heading" className="text-sm font-semibold">
                             {periodLabel} {year} <span className="font-normal text-muted-foreground">· {fixedExpenses.length} {fixedExpenses.length === 1 ? 'expense' : 'expenses'}</span>
@@ -495,15 +466,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     <td className="px-4 py-3 text-center tabular-nums">{!expense.active && expense.soles !== null ? '-' : expense.soles}</td>
                                                     <td className="px-4 py-3 text-center tabular-nums">{!expense.active && expense.dollars !== null ? '-' : expense.dollars}</td>
                                                     <PaymentCells expense={expense} month={month} year={year}>
-                                                            <Tooltip>
-                                                                <TooltipTrigger asChild>
-                                                                    <Button type="button" variant="outline" size="icon" className="shrink-0 border-transparent bg-secondary text-secondary-foreground hover:bg-neutral-600 focus-visible:ring-ring" onClick={() => openEditor(expense)} aria-label={`Edit ${expense.name}`} data-test={`edit-fixed-expense-${expense.id}`}>
-                                                                        <Pencil />
-                                                                        <span className="sr-only">Edit</span>
-                                                                    </Button>
-                                                                </TooltipTrigger>
-                                                                <TooltipContent>Edit</TooltipContent>
-                                                            </Tooltip>
+                                                            <EditIconButton onClick={() => openEditor(expense)} aria-label={`Edit ${expense.name}`} data-test={`edit-fixed-expense-${expense.id}`} />
                                                     </PaymentCells>
                                                 </tr>
                                             ))}
@@ -611,10 +574,16 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                             <Input id="edit-fixed-expense-amount" name="amount" type="text" inputMode="decimal" required defaultValue={editing.amount} />
                                             <InputError message={errors.amount} />
                                         </div>
-                                        <DialogFooter>
-                                            <Button type="submit" disabled={processing}>
+                                        <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                            <DialogClose asChild>
+                                                <Button type="button" variant="secondary" disabled={processing}>
+                                                    Cancel
+                                                </Button>
+                                            </DialogClose>
+                                            <PendingButton type="submit" pending={processing} pendingLabel="Saving…">
+                                                <Check data-icon="inline-start" aria-hidden="true" />
                                                 Save expense
-                                            </Button>
+                                            </PendingButton>
                                         </DialogFooter>
                                     </>
                                 )}
@@ -641,9 +610,9 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                             <input type="hidden" name="month" value={endMonth} />
                                             <InputError message={errors.month ?? errors.year} />
                                         </div>
-                                        <Button type="submit" variant="secondary" disabled={processing} data-test={`end-fixed-expense-${editing.id}`}>
+                                        <PendingButton type="submit" variant="secondary" pending={processing} pendingLabel="Ending…" data-test={`end-fixed-expense-${editing.id}`}>
                                             End expense
-                                        </Button>
+                                        </PendingButton>
                                     </>
                                 )}
                             </Form>
@@ -653,16 +622,16 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                         <>
                                             <input type="hidden" name="view_month" value={month} />
                                             <input type="hidden" name="view_year" value={year} />
-                                            <Button type="submit" variant="secondary" disabled={processing} data-test={`resume-fixed-expense-${editing.id}`}>
+                                            <PendingButton type="submit" variant="secondary" pending={processing} pendingLabel="Resuming…" data-test={`resume-fixed-expense-${editing.id}`}>
                                                 Resume expense
-                                            </Button>
+                                            </PendingButton>
                                         </>
                                     )}
                                 </Form>
                             )}
                             <Dialog>
                                 <DialogTrigger asChild>
-                                    <Button type="button" variant="destructive" data-test={`delete-fixed-expense-${editing.id}`}>
+                                    <Button type="button" variant="destructive-soft" data-test={`delete-fixed-expense-${editing.id}`}>
                                         Delete
                                     </Button>
                                 </DialogTrigger>
@@ -674,15 +643,15 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                             <>
                                                 <input type="hidden" name="view_month" value={month} />
                                                 <input type="hidden" name="view_year" value={year} />
-                                                <DialogFooter className="gap-2">
+                                                <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                     <DialogClose asChild>
                                                         <Button type="button" variant="secondary">
                                                             Cancel
                                                         </Button>
                                                     </DialogClose>
-                                                    <Button type="submit" variant="destructive" disabled={processing} data-test={`confirm-delete-fixed-expense-${editing.id}`}>
+                                                    <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-fixed-expense-${editing.id}`}>
                                                         Delete fixed expense
-                                                    </Button>
+                                                    </PendingButton>
                                                 </DialogFooter>
                                             </>
                                         )}
