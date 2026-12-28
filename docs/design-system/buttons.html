@@ -54,7 +54,7 @@
         h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; letter-spacing: -.035em; }
         .lede { max-width: 68ch; margin: 0; color: var(--muted-foreground); }
         .lede a, footer a { color: var(--primary); }
-        .theme { height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); cursor: pointer; }
+        .theme { flex: none; height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); cursor: pointer; }
         .theme:hover { background: var(--accent); }
         nav.contents { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 24px 0 30px; padding: 13px 0; border-block: 1px solid var(--border); }
         nav a { color: var(--muted-foreground); text-decoration: none; font-size: 12px; }
@@ -72,7 +72,8 @@
         .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 700px; }
         .field { display: grid; gap: 6px; }
         .field label { font-size: 12px; font-weight: 500; }
-        .input { height: 38px; padding: 0 11px; border: 1px solid var(--input); border-radius: var(--radius-control); background: var(--surface); color: var(--muted-foreground); }
+        .input { height: 36px; padding: 0 11px; border: 1px solid var(--input); border-radius: var(--radius-control); background: var(--surface); color: var(--muted-foreground); }
+        div.input { display: flex; align-items: center; }
         .preview-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
         .preview-actions .btn { width: 120px; }
         @media (max-width: 430px) { .preview-actions { display: grid; grid-template-columns: minmax(0, 1fr); } .preview-actions .btn { width: 100%; } .variant-example .btn { white-space: normal; } }
@@ -180,18 +181,23 @@
         @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } aside { display: none; } .variant-row { grid-template-columns: 150px minmax(0, 1fr); } .usage { grid-column: 2; } }
         @media (max-width: 900px) { .shape-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 640px) { main { padding-inline: 16px; } .topline { align-items: flex-start; } .section-head { align-items: flex-start; flex-direction: column; } .form-grid, .size-row, .states, .pattern-grid, .icon-examples, .shape-grid { grid-template-columns: 1fr; } .variant-row { grid-template-columns: 1fr; gap: 9px; } .usage { grid-column: auto; } .preview { padding: 16px; } .dashboard-row { grid-template-columns: 1fr auto; } .dashboard-row .status { grid-column: 1; grid-row: 2; justify-self: start; margin-left: 45px; } .dashboard-row .row-actions { grid-column: 2; grid-row: 1 / span 2; } }
+        @media (max-width: 900px) { .shell { align-content: start; } aside { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--border); } aside .brand { width: 100%; padding: 0 10px 8px; } aside .side-label { display: none; } }
     </style>
 </head>
 <body>
 <div class="shell">
-    <aside aria-label="Dashboard preview navigation">
+    <aside aria-label="Design system pages">
         <div class="brand"><span class="brand-mark">L</span> Lukas</div>
-        <div class="side-label">Workspace</div>
-        <a class="side-item" href="#dashboard">◫ &nbsp; Overview</a>
-        <a class="side-item" href="#dashboard">▤ &nbsp; Expenses</a>
-        <a class="side-item active" href="#variants">◉ &nbsp; Design system</a>
-        <div class="side-label" style="margin-top:20px">Preferences</div>
-        <a class="side-item" href="#patterns">⚙ &nbsp; Settings</a>
+        <div class="side-label">Design system</div>
+        <a class="side-item" href="index.html">Overview</a>
+        <a class="side-item" href="foundations.html">Foundations</a>
+        <a class="side-item active" href="buttons.html" aria-current="page">Buttons</a>
+        <a class="side-item" href="forms.html">Forms</a>
+        <a class="side-item" href="navigation.html">Navigation</a>
+        <a class="side-item" href="data-display.html">Data display</a>
+        <a class="side-item" href="feedback.html">Feedback</a>
+        <a class="side-item" href="overlays.html">Overlays</a>
+        <a class="side-item" href="patterns.html">Patterns</a>
     </aside>
 
     <main>
@@ -362,11 +368,30 @@
 <script>
     const themeButton = document.getElementById("theme");
     const root = document.documentElement;
-    themeButton.addEventListener("click", () => {
-        const isDark = root.dataset.theme !== "dark";
-        root.dataset.theme = isDark ? "dark" : "light";
+    // Same storage key as design-system.js, so the theme carries across pages.
+    const themeKey = "design-system-theme";
+    const applyTheme = (theme) => {
+        const isDark = theme === "dark";
+        root.dataset.theme = theme;
         themeButton.textContent = isDark ? "Light theme" : "Dark theme";
         themeButton.setAttribute("aria-pressed", String(isDark));
+    };
+    const savedTheme = () => {
+        try {
+            return localStorage.getItem(themeKey);
+        } catch {
+            return null;
+        }
+    };
+    applyTheme(savedTheme() === "dark" ? "dark" : "light");
+    themeButton.addEventListener("click", () => {
+        const theme = root.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(theme);
+        try {
+            localStorage.setItem(themeKey, theme);
+        } catch {
+            // The theme still changes for this page when storage is unavailable.
+        }
     });
     document.getElementById("state-variant").addEventListener("change", ({ target }) => {
         const labels = {

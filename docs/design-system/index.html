@@ -1,8 +1,89 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design System — mis-lukas Design System</title><link rel="preconnect" href="https://fonts.bunny.net"><link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet"><style>
-:root{color-scheme:light;--background:#f8f8f8;--foreground:#0a0a0a;--surface:#fff;--primary:#0f766e;--primary-foreground:#fff;--primary-hover:#115e59;--secondary:#f5f5f5;--secondary-foreground:#171717;--muted:#f5f5f5;--muted-foreground:#737373;--accent:#f5f5f5;--border:#e5e5e5;--input:#e5e5e5;--destructive:#e7000b;--destructive-soft:#fef2f2;--destructive-soft-foreground:#b91c1c;--ring:#666;--success:#047857;--success-foreground:#fff;--success-bg:#dcfce7;--success-fg:#166534;--warning-bg:#fef3c7;--warning-fg:#92400e;--disabled:#f0f0f0;--disabled-foreground:#595959;--radius-control:8px;--radius-segment:6px;--radius-surface:12px;--radius-pill:9999px;--shadow:0 1px 2px rgb(0 0 0/.06)}
-:root[data-theme="dark"]{color-scheme:dark;--background:#0a0a0a;--foreground:#fafafa;--surface:#111;--primary:#5eead4;--primary-foreground:#042f2e;--primary-hover:#99f6e4;--secondary:#262626;--secondary-foreground:#fafafa;--muted:#262626;--muted-foreground:#a1a1a1;--accent:#262626;--border:#262626;--input:#404040;--destructive:#82181a;--destructive-soft:#3f1114;--destructive-soft-foreground:#fca5a5;--ring:#a3a3a3;--success:#86efac;--success-foreground:#052e16;--success-bg:#052e16;--success-fg:#86efac;--warning-bg:#713f12;--warning-fg:#fde68a;--disabled:#262626;--disabled-foreground:#a3a3a3;--shadow:0 1px 2px rgb(0 0 0/.3)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--background);color:var(--foreground);font:14px/1.5 "Instrument Sans",ui-sans-serif,system-ui,sans-serif}button{font:inherit}a{color:inherit}.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}aside{padding:28px 18px;border-right:1px solid var(--border);background:var(--surface)}.brand{display:flex;align-items:center;gap:10px;padding:0 10px 28px;font-weight:600}.brand-mark{display:grid;width:28px;height:28px;place-items:center;border-radius:8px;background:var(--primary);color:var(--primary-foreground)}.side-label{padding:10px;color:var(--muted-foreground);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.side-item{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:7px;color:var(--muted-foreground);text-decoration:none}.side-item:hover,.side-item.active{background:var(--muted);color:var(--foreground)}.side-item.active{font-weight:500}main{width:min(1120px,100%);margin:0 auto;padding:34px clamp(20px,4vw,52px) 72px}.topline{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.crumb{margin:0 0 10px;color:var(--muted-foreground);font-size:12px}.eyebrow{margin:0 0 8px;color:var(--primary);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}h1{margin:0 0 8px;font-size:30px;line-height:1.15;letter-spacing:-.035em}.lede{max-width:72ch;margin:0;color:var(--muted-foreground)}.theme{height:34px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface);color:var(--foreground);cursor:pointer}.theme:hover{background:var(--accent)}.theme:focus-visible,.btn:focus-visible,.input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}nav.contents{display:flex;flex-wrap:wrap;gap:8px 18px;margin:24px 0 30px;padding:13px 0;border-block:1px solid var(--border)}nav a{color:var(--muted-foreground);text-decoration:none;font-size:12px}nav a:hover{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}section{margin-top:42px;scroll-margin-top:18px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:14px}h2{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}h3{margin:0 0 5px;font-size:14px}.section-head p,.muted{margin:0;color:var(--muted-foreground);font-size:13px}.card{border:1px solid var(--border);border-radius:var(--radius-surface);background:var(--surface);box-shadow:var(--shadow)}.pad{padding:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tile{display:block;padding:17px;border:1px solid var(--border);border-radius:var(--radius-surface);background:var(--surface);text-decoration:none;box-shadow:var(--shadow)}.tile:hover{border-color:var(--primary)}.tile p{margin:5px 0 0;color:var(--muted-foreground);font-size:12px}.sample{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:18px;border:1px solid var(--border);border-radius:var(--radius-surface);background:var(--surface)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 16px;border:0;border-radius:var(--radius-control);background:var(--primary);color:var(--primary-foreground);font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow)}.btn.secondary{background:var(--secondary);color:var(--secondary-foreground)}.btn.outline{border:1px solid var(--input);background:var(--surface);color:var(--foreground)}.btn.danger{background:var(--destructive);color:#fff}.input{height:38px;padding:0 11px;border:1px solid var(--input);border-radius:var(--radius-control);background:var(--surface);color:var(--foreground)}.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:500}.field small{color:var(--muted-foreground);font-size:12px}.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:var(--radius-pill);background:var(--muted);font-size:11px;font-weight:500}.badge.success{background:var(--success-bg);color:var(--success-fg)}.badge.warning{background:var(--warning-bg);color:var(--warning-fg)}.badge.danger{background:var(--destructive-soft);color:var(--destructive-soft-foreground)}.chip{padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface);color:var(--foreground);font-size:11px}.chip.selected{border-color:var(--primary);background:var(--primary);color:var(--primary-foreground)}.tabs{display:inline-flex;gap:3px;padding:3px;border-radius:var(--radius-control);background:var(--muted)}.tabs button{min-height:30px;padding:0 11px;border:0;border-radius:var(--radius-segment);background:transparent;color:var(--muted-foreground)}.tabs button.active{background:var(--surface);color:var(--foreground);box-shadow:var(--shadow)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{color:var(--muted-foreground);font-size:11px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}.table-wrap{overflow:auto}.callout{margin-top:12px;padding:13px 15px;border:1px solid var(--border);border-radius:var(--radius-control);color:var(--muted-foreground);font-size:12px}.callout strong{color:var(--foreground)}.swatch{width:100%;height:56px;border-radius:var(--radius-control);border:1px solid var(--border)}.token{display:grid;gap:7px}.token code{color:var(--muted-foreground);font-size:11px}.notice{padding:14px 16px;border-left:3px solid var(--primary);border-radius:var(--radius-control);background:var(--muted)}footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted-foreground);font-size:12px}footer a{color:var(--primary)}
-@media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:none}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){main{padding:26px 16px 56px}.topline{align-items:flex-start}.grid,.grid3,.grid4{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.sample{padding:14px}}
-</style></head>
-<body><div class="shell"><aside aria-label="Design system navigation"><div class="brand"><span class="brand-mark">L</span> mis-lukas</div><div class="side-label">Design system</div><a class="side-item active" href="index.html" aria-current=page>Overview</a><a class="side-item " href="foundations.html" >Foundations</a><a class="side-item " href="buttons.html" >Buttons</a><a class="side-item " href="forms.html" >Forms</a><a class="side-item " href="navigation.html" >Navigation</a><a class="side-item " href="data-display.html" >Data display</a><a class="side-item " href="feedback.html" >Feedback</a><a class="side-item " href="overlays.html" >Overlays</a><a class="side-item " href="patterns.html" >Patterns</a></aside><main><header class="topline"><div><p class="crumb"><a href="index.html">Design system</a> / Design System</p><p class="eyebrow">Visual reference</p><h1>Design System</h1><p class="lede">A practical visual reference for the personal expense dashboard. Use these pages to understand the visual foundations, reusable components, and the patterns that bring them together.</p></div><button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button></header><nav class="contents" aria-label="Page contents"><a href="#foundations">Foundations</a><a href="#components">Components</a><a href="#patterns">Patterns</a></nav><section id="foundations"><div class="section-head"><div><h2>Foundations</h2><p>Shared visual decisions for every page.</p></div></div><div class="grid4"><a class="tile" href="foundations.html#color"><h3>Color</h3><p>Brand teal, surfaces, text, success, warning, and destructive roles.</p></a><a class="tile" href="foundations.html#type"><h3>Typography</h3><p>Type hierarchy and numeric formatting for amounts.</p></a><a class="tile" href="foundations.html#shape"><h3>Shape & spacing</h3><p>Radius, spacing, borders, and elevation.</p></a><a class="tile" href="foundations.html#icons"><h3>Icons</h3><p>Lucide size, stroke, and usage conventions.</p></a></div></section><section id="components"><div class="section-head"><div><h2>Components</h2><p>Reusable controls and interface building blocks.</p></div></div><div class="grid3"><a class="tile" href="buttons.html"><h3>Buttons</h3><p>Action hierarchy, icon buttons, sizes, and states.</p></a><a class="tile" href="forms.html"><h3>Forms</h3><p>Fields, inputs, validation, and submission states.</p></a><a class="tile" href="navigation.html"><h3>Navigation</h3><p>Sidebar, tabs, filters, menus, and pagination.</p></a><a class="tile" href="data-display.html"><h3>Data display</h3><p>Cards, tables, money values, categories, and statuses.</p></a><a class="tile" href="feedback.html"><h3>Feedback</h3><p>Errors, success, loading, and empty states.</p></a><a class="tile" href="overlays.html"><h3>Overlays</h3><p>Dialogs, confirmations, menus, and tooltips.</p></a></div></section><section id="patterns"><div class="section-head"><div><h2>Patterns</h2><p>Complete workflows assembled from the shared components.</p></div></div><a class="tile" href="patterns.html"><h3>Expense management patterns →</h3><p>Dashboard overview, expense entry, payment, category management, and reporting examples.</p></a></section><section><div class="notice"><strong>Usage:</strong> these references describe intended UI patterns. Check the individual page notes for app-specific behavior and status semantics. Light and dark themes are available from the control at the top of each page.</div></section><footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a></footer></main></div><script>const t=document.getElementById('theme'),r=document.documentElement;t.addEventListener('click',()=>{const d=r.dataset.theme!=='dark';r.dataset.theme=d?'dark':'light';t.textContent=d?'Light theme':'Dark theme';t.setAttribute('aria-pressed',String(d));});</script></body></html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Design System — mis-lukas</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet">
+    <link href="design-system.css" rel="stylesheet">
+</head>
+<body>
+<div class="shell">
+    <aside aria-label="Design system pages">
+        <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+        <div class="side-label">Design system</div>
+        <a class="side-item active" href="index.html" aria-current="page">Overview</a>
+        <a class="side-item" href="foundations.html">Foundations</a>
+        <a class="side-item" href="buttons.html">Buttons</a>
+        <a class="side-item" href="forms.html">Forms</a>
+        <a class="side-item" href="navigation.html">Navigation</a>
+        <a class="side-item" href="data-display.html">Data display</a>
+        <a class="side-item" href="feedback.html">Feedback</a>
+        <a class="side-item" href="overlays.html">Overlays</a>
+        <a class="side-item" href="patterns.html">Patterns</a>
+    </aside>
+
+    <main>
+        <header class="topline">
+            <div>
+                <p class="crumb">Design system</p>
+                <h1>Design System</h1>
+                <p class="lede">The visual reference for the mis-lukas expense tracker: shared foundations, reusable components, and the screens they build.</p>
+            </div>
+            <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+        </header>
+        <nav class="contents" aria-label="Page contents">
+            <a href="#foundations">Foundations</a><a href="#components">Components</a><a href="#screens">Patterns</a><a href="#rules">Rules that apply everywhere</a>
+        </nav>
+
+        <section id="foundations">
+            <div class="section-head"><div><h2>Foundations</h2><p>Decisions every page shares.</p></div></div>
+            <div class="grid-4">
+                <a class="card tile" href="foundations.html#color"><h3>Color</h3><p>Roles, status colors, and measured contrast.</p></a>
+                <a class="card tile" href="foundations.html#type"><h3>Typography</h3><p>Type scale and tabular numbers for amounts.</p></a>
+                <a class="card tile" href="foundations.html#shape"><h3>Shape and spacing</h3><p>Radius scale, spacing steps, and elevation.</p></a>
+                <a class="card tile" href="foundations.html#icons"><h3>Icons</h3><p>Lucide icons, sizes, and accessible names.</p></a>
+            </div>
+        </section>
+
+        <section id="components">
+            <div class="section-head"><div><h2>Components</h2><p>Controls and building blocks.</p></div></div>
+            <div class="grid-3">
+                <a class="card tile" href="buttons.html"><h3>Buttons</h3><p>Variants, sizes, icon buttons, and states.</p></a>
+                <a class="card tile" href="forms.html"><h3>Forms</h3><p>Fields, selects, search, validation, and states.</p></a>
+                <a class="card tile" href="navigation.html"><h3>Navigation</h3><p>Sidebar, breadcrumbs, year links, month chips, and pagination.</p></a>
+                <a class="card tile" href="data-display.html"><h3>Data display</h3><p>Cards, tables, amounts, categories, and payment status.</p></a>
+                <a class="card tile" href="feedback.html"><h3>Feedback</h3><p>Toasts, alerts, loading, and empty states.</p></a>
+                <a class="card tile" href="overlays.html"><h3>Overlays</h3><p>Dialogs, delete confirmation, menus, and tooltips.</p></a>
+            </div>
+        </section>
+
+        <section id="screens">
+            <div class="section-head"><div><h2>Patterns</h2><p>Components combined into real tasks.</p></div></div>
+            <a class="card tile" href="patterns.html"><h3>Expense patterns</h3><p>Recording an expense, paying a fixed expense, managing categories, and reading the General Report.</p></a>
+        </section>
+
+        <section id="rules">
+            <div class="section-head"><div><h2>Rules that apply everywhere</h2><p>Set by the approved button reference and followed on every page.</p></div></div>
+            <div class="card table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Rule</th><th scope="col">In practice</th></tr></thead>
+                    <tbody>
+                        <tr><td class="row-name">One primary action</td><td>Each related group has one teal button. Cancel is Secondary and the same size.</td></tr>
+                        <tr><td class="row-name">Color has one meaning</td><td>Teal is the main action, green is paid or successful, amber is a different amount, red is delete or error.</td></tr>
+                        <tr><td class="row-name">Status is not an action</td><td>Paid is an icon beside the amount. Mark paid is a button.</td></tr>
+                        <tr><td class="row-name">Never color alone</td><td>Pair color with text, or with an icon that has an accessible name.</td></tr>
+                        <tr><td class="row-name">Visible focus</td><td>Every control shows a 2px outline with a 2px offset.</td></tr>
+                        <tr><td class="row-name">Soft red, then solid red</td><td>Row actions use soft red. Solid red appears only in the confirmation.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
+    </main>
+</div>
+<script src="design-system.js"></script>
+</body>
+</html>
