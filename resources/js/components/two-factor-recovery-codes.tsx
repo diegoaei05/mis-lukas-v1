@@ -5,14 +5,17 @@ import AlertError from '@/components/alert-error';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
+import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/lib/translations/en';
 
 type Props = {
     recoveryCodesList: string[];
     fetchRecoveryCodes: () => Promise<void>;
-    errors: string[];
+    errors: TranslationKey[];
 };
 
 export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecoveryCodes, errors }: Props) {
+    const { t } = useTranslation();
     const [codesAreVisible, setCodesAreVisible] = useState<boolean>(false);
     const codesSectionRef = useRef<HTMLDivElement | null>(null);
     const canRegenerateCodes = recoveryCodesList.length > 0 && codesAreVisible;
@@ -47,22 +50,22 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
             <CardHeader>
                 <CardTitle className="flex gap-3">
                     <LockKeyhole className="size-4" aria-hidden="true" />
-                    2FA recovery codes
+                    {t('twoFactor.recovery.title')}
                 </CardTitle>
-                <CardDescription>Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.</CardDescription>
+                <CardDescription>{t('twoFactor.recovery.description')}</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between">
                     <Button onClick={toggleCodesVisibility} className="w-fit" aria-expanded={codesAreVisible} aria-controls="recovery-codes-section">
                         <RecoveryCodeIconComponent className="size-4" aria-hidden="true" />
-                        {codesAreVisible ? 'Hide' : 'View'} recovery codes
+                        {t(codesAreVisible ? 'twoFactor.recovery.hide' : 'twoFactor.recovery.view')}
                     </Button>
 
                     {canRegenerateCodes && (
                         <Form {...regenerateRecoveryCodes.form()} options={{ preserveScroll: true }} onSuccess={fetchRecoveryCodes}>
                             {({ processing }) => (
                                 <Button variant="secondary" type="submit" disabled={processing} aria-describedby="regenerate-warning">
-                                    <RefreshCw /> Regenerate codes
+                                    <RefreshCw /> {t('twoFactor.recovery.regenerate')}
                                 </Button>
                             )}
                         </Form>
@@ -74,7 +77,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
                             <AlertError errors={errors} />
                         ) : (
                             <>
-                                <div ref={codesSectionRef} className="grid gap-1 rounded-(--radius-surface) bg-muted p-4 font-mono text-sm" role="list" aria-label="Recovery codes">
+                                <div ref={codesSectionRef} className="grid gap-1 rounded-(--radius-surface) bg-muted p-4 font-mono text-sm" role="list" aria-label={t('twoFactor.recovery.list')}>
                                     {recoveryCodesList.length ? (
                                         recoveryCodesList.map((code, index) => (
                                             <div key={index} role="listitem" className="select-text">
@@ -82,7 +85,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
                                             </div>
                                         ))
                                     ) : (
-                                        <div className="space-y-2" aria-label="Loading recovery codes">
+                                        <div className="space-y-2" aria-label={t('twoFactor.recovery.loading')}>
                                             {Array.from({ length: 8 }, (_, index) => (
                                                 <div key={index} className="h-4 animate-pulse rounded bg-muted-foreground/20" aria-hidden="true" />
                                             ))}
@@ -91,9 +94,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
                                 </div>
 
                                 <div className="text-xs text-muted-foreground select-none">
-                                    <p id="regenerate-warning">
-                                        Each recovery code can be used once to access your account and will be removed after use. If you need more, click <span className="font-bold">Regenerate codes</span> above.
-                                    </p>
+                                    <p id="regenerate-warning">{t('twoFactor.recovery.hint')}</p>
                                 </div>
                             </>
                         )}

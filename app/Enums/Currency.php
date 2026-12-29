@@ -14,7 +14,7 @@ enum Currency: string
     {
         return match ($this) {
             self::Pen => 'Soles',
-            self::Usd => 'Dólares',
+            self::Usd => __('Dollars'),
         };
     }
 }

@@ -194,6 +194,6 @@ class StoreFixedExpenseRequest extends FormRequest
      */
     protected function duplicateError(): array
     {
-        return ['name' => 'You already have a fixed expense with this name.'];
+        return ['name' => __('You already have a fixed expense with this name.')];
     }
 }

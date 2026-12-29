@@ -574,13 +574,13 @@ test('ending an expense keeps it and marks later months inactive', function () {
         ->and($expense->usualAmountDuring(2026, 6))->toBe('1000.00')
         ->and($expense->usualAmountDuring(2026, 7))->toBeNull()
         ->and($expense->amountDuring(2026, 8, $expense->payments()->first()))->toBe('1000.00')
-        ->and($expense->statusLabel(2026, 7))->toBe('Ended · Junio 2026');
+        ->and($expense->statusLabel(2026, 7))->toBe('Ended · June 2026');
 
     $this->actingAs($user)
         ->get(route('fixed-expenses.index', ['month' => 7, 'year' => 2026]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('fixedExpenses.0.status', 'Ended · Junio 2026')
+            ->where('fixedExpenses.0.status', 'Ended · June 2026')
             ->where('fixedExpenses.0.active', false)
             ->where('fixedExpenses.0.paidAmount', null),
         );
@@ -793,7 +793,7 @@ test('months before the start are inactive and cannot be paid', function () {
 
     $this->get(route('fixed-expenses.index', ['month' => 2, 'year' => 2026]))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('fixedExpenses.0.status', 'Starts · Marzo 2026')
+            ->where('fixedExpenses.0.status', 'Starts · March 2026')
             ->where('fixedExpenses.0.active', false),
         );
 
@@ -945,7 +945,7 @@ test('an expense that ended while paused shows its end', function () {
         ->create(['ended_year' => 2026, 'ended_month' => 9]);
 
     expect($expense->statusLabel(2026, 8))->toBe('Paused')
-        ->and($expense->statusLabel(2026, 10))->toBe('Ended · Septiembre 2026');
+        ->and($expense->statusLabel(2026, 10))->toBe('Ended · September 2026');
 });
 
 test('deleting a fixed expense deletes its amounts', function () {

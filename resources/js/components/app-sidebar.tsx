@@ -15,32 +15,32 @@ import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'nav.dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
     {
-        title: 'Categories',
+        title: 'nav.categories',
         href: categories(),
         icon: Tags,
     },
     {
-        title: 'Expense Types',
+        title: 'nav.expenseTypes',
         href: expenseTypes(),
         icon: CreditCard,
     },
     {
-        title: 'Expenses',
+        title: 'nav.expenses',
         href: expenses(),
         icon: Receipt,
     },
     {
-        title: 'Fixed expenses',
+        title: 'nav.fixedExpenses',
         href: fixedExpenses(),
         icon: CalendarCheck,
     },
     {
-        title: 'General Report',
+        title: 'nav.generalReport',
         href: generalReport(),
         icon: Table2,
     },
@@ -48,12 +48,12 @@ const mainNavItems: NavItem[] = [
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
+        title: 'nav.repository',
         href: 'https://github.com/laravel/react-starter-kit',
         icon: FolderGit2,
     },
     {
-        title: 'Documentation',
+        title: 'nav.documentation',
         href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },

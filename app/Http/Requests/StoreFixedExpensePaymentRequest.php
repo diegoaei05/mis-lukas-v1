@@ -109,6 +109,6 @@ class StoreFixedExpensePaymentRequest extends FormRequest
      */
     protected function duplicateError(): array
     {
-        return ['amount' => 'This expense is already marked paid for this month.'];
+        return ['amount' => __('This expense is already marked paid for this month.')];
     }
 }

@@ -13,6 +13,8 @@ import { useClipboard } from '@/hooks/use-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { fieldErrorProps } from '@/lib/field-error';
 import { confirm } from '@/routes/two-factor';
+import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/lib/translations/en';
 
 function GridScanIcon() {
     return (
@@ -34,7 +36,8 @@ function GridScanIcon() {
     );
 }
 
-function TwoFactorSetupStep({ qrCodeSvg, manualSetupKey, buttonText, onNextStep, errors }: { qrCodeSvg: string | null; manualSetupKey: string | null; buttonText: string; onNextStep: () => void; errors: string[] }) {
+function TwoFactorSetupStep({ qrCodeSvg, manualSetupKey, buttonText, onNextStep, errors }: { qrCodeSvg: string | null; manualSetupKey: string | null; buttonText: string; onNextStep: () => void; errors: TranslationKey[] }) {
+    const { t } = useTranslation();
     const { resolvedAppearance } = useAppearance();
     const [copiedText, copy] = useClipboard();
     const IconComponent = copiedText === manualSetupKey ? Check : Copy;
@@ -73,7 +76,7 @@ function TwoFactorSetupStep({ qrCodeSvg, manualSetupKey, buttonText, onNextStep,
 
                     <div className="relative flex w-full items-center justify-center">
                         <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
-                        <span className="relative bg-card px-2 py-1">or, enter the code manually</span>
+                        <span className="relative bg-card px-2 py-1">{t('twoFactor.manual')}</span>
                     </div>
 
                     <div className="flex w-full space-x-2">
@@ -99,6 +102,7 @@ function TwoFactorSetupStep({ qrCodeSvg, manualSetupKey, buttonText, onNextStep,
 }
 
 function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; onBack: () => void }) {
+    const { t } = useTranslation();
     const [code, setCode] = useState<string>('');
     const pinInputContainerRef = useRef<HTMLDivElement>(null);
 
@@ -126,10 +130,10 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
 
                         <div className="flex w-full space-x-5">
                             <Button type="button" variant="outline" className="flex-1" onClick={onBack} disabled={processing}>
-                                Back
+                                {t('common.back')}
                             </Button>
                             <Button type="submit" className="flex-1" disabled={processing || code.length < OTP_MAX_LENGTH}>
-                                Confirm
+                                {t('common.confirm')}
                             </Button>
                         </div>
                     </div>
@@ -148,37 +152,38 @@ type Props = {
     manualSetupKey: string | null;
     clearSetupData: () => void;
     fetchSetupData: () => Promise<void>;
-    errors: string[];
+    errors: TranslationKey[];
 };
 
 export default function TwoFactorSetupModal({ isOpen, onClose, requiresConfirmation, twoFactorEnabled, qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors }: Props) {
+    const { t } = useTranslation();
     const [showVerificationStep, setShowVerificationStep] = useState<boolean>(false);
 
     const modalConfig = useMemo<{
-        title: string;
-        description: string;
-        buttonText: string;
+        title: TranslationKey;
+        description: TranslationKey;
+        buttonText: TranslationKey;
     }>(() => {
         if (twoFactorEnabled) {
             return {
-                title: 'Two-factor authentication enabled',
-                description: 'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-                buttonText: 'Close',
+                title: 'twoFactor.setup.enabledTitle',
+                description: 'twoFactor.setup.enabledDescription',
+                buttonText: 'common.close',
             };
         }
 
         if (showVerificationStep) {
             return {
-                title: 'Verify authentication code',
-                description: 'Enter the 6-digit code from your authenticator app',
-                buttonText: 'Continue',
+                title: 'twoFactor.setup.verifyTitle',
+                description: 'twoFactor.setup.verifyDescription',
+                buttonText: 'common.continue',
             };
         }
 
         return {
-            title: 'Enable two-factor authentication',
-            description: 'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-            buttonText: 'Continue',
+            title: 'twoFactor.setup.title',
+            description: 'twoFactor.setup.description',
+            buttonText: 'common.continue',
         };
     }, [twoFactorEnabled, showVerificationStep]);
 
@@ -223,12 +228,12 @@ export default function TwoFactorSetupModal({ isOpen, onClose, requiresConfirmat
             <DialogContent className="sm:max-w-md">
                 <DialogHeader className="flex items-center justify-center">
                     <GridScanIcon />
-                    <DialogTitle>{modalConfig.title}</DialogTitle>
-                    <DialogDescription className="text-center">{modalConfig.description}</DialogDescription>
+                    <DialogTitle>{t(modalConfig.title)}</DialogTitle>
+                    <DialogDescription className="text-center">{t(modalConfig.description)}</DialogDescription>
                 </DialogHeader>
 
                 <div className="flex flex-col items-center space-y-5">
-                    {showVerificationStep ? <TwoFactorVerificationStep onClose={handleClose} onBack={() => setShowVerificationStep(false)} /> : <TwoFactorSetupStep qrCodeSvg={qrCodeSvg} manualSetupKey={manualSetupKey} buttonText={modalConfig.buttonText} onNextStep={handleModalNextStep} errors={errors} />}
+                    {showVerificationStep ? <TwoFactorVerificationStep onClose={handleClose} onBack={() => setShowVerificationStep(false)} /> : <TwoFactorSetupStep qrCodeSvg={qrCodeSvg} manualSetupKey={manualSetupKey} buttonText={t(modalConfig.buttonText)} onNextStep={handleModalNextStep} errors={errors} />}
                 </div>
             </DialogContent>
         </Dialog>

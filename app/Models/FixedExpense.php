@@ -111,18 +111,18 @@ class FixedExpense extends Model
         if ($this->startsAfter($year, $month)) {
             $first = $this->amounts->first();
 
-            return 'Starts · '.$first?->started_month?->name.' '.$first?->started_year;
+            return __('Starts · :month :year', ['month' => $first?->started_month?->label(), 'year' => $first?->started_year]);
         }
 
         if ($this->pausedDuring($year, $month)) {
-            return 'Paused';
+            return __('Paused');
         }
 
         if ($this->ended_year === null || $this->ended_month === null) {
-            return 'Active';
+            return __('Active');
         }
 
-        return 'Ended · '.$this->ended_month->name.' '.$this->ended_year;
+        return __('Ended · :month :year', ['month' => $this->ended_month->label(), 'year' => $this->ended_year]);
     }
 
     /**

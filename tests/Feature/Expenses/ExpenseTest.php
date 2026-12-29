@@ -134,7 +134,7 @@ test('a user sees only their expenses with the type acronym and one currency col
             ->where('year', 2026)
             ->where('years', fn (mixed $years): bool => collect($years)->contains(2026))
             ->has('expenses', 2)
-            ->where('expenses.0.month', 'Enero')
+            ->where('expenses.0.month', 'January')
             ->where('expenses.0.monthValue', 1)
             ->where('expenses.0.year', 2026)
             ->where('expenses.0.type', 'IO')

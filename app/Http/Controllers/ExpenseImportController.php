@@ -19,7 +19,7 @@ class ExpenseImportController extends Controller
         ['rows' => $rows, 'problems' => $problems] = $readExpenseCsv->handle($request->contents());
 
         if ($problems !== []) {
-            throw ValidationException::withMessages(['file' => "Line {$problems[0]['line']}: {$problems[0]['message']}"]);
+            throw ValidationException::withMessages(['file' => __('Line :line: :message', $problems[0])]);
         }
 
         $year = $request->integer('year');

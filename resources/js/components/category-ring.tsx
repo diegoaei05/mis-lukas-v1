@@ -2,6 +2,7 @@ import { ArcElement, Chart as ChartJS, type Chart, Legend, type Plugin, Tooltip 
 import { useMemo } from 'react';
 import { Doughnut } from 'react-chartjs-2';
 import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useTranslation } from '@/hooks/use-translation';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -152,7 +153,8 @@ function sliceColors(slices: RingSlice[], colors: Record<string, string>): strin
     });
 }
 
-export default function CategoryRing({ title, slices, emptyLabel = 'Sin categor√≠a', emptyMessage, onSlice }: { title: string; slices: RingSlice[]; emptyLabel?: string; emptyMessage: string; onSlice?: (slice: RingSlice) => void }) {
+export default function CategoryRing({ title, slices, emptyLabel, emptyMessage, onSlice }: { title: string; slices: RingSlice[]; emptyLabel?: string; emptyMessage: string; onSlice?: (slice: RingSlice) => void }) {
+    const { t } = useTranslation();
     const colors = useThemeColors(ringColorNames);
     const shareText = colors.foreground;
     const line = colors['muted-foreground'];
@@ -176,7 +178,7 @@ export default function CategoryRing({ title, slices, emptyLabel = 'Sin categor√
                 <div className="h-[30rem]">
                     <Doughnut
                         data={{
-                            labels: slices.map((slice) => slice.category ?? emptyLabel),
+                            labels: slices.map((slice) => slice.category ?? emptyLabel ?? t('common.noCategory')),
                             datasets: [
                                 {
                                     data: slices.map((slice) => Number(slice.amount)),
@@ -223,7 +225,7 @@ export default function CategoryRing({ title, slices, emptyLabel = 'Sin categor√
                                 },
                             },
                         }}
-                        aria-label={`${title} by category`}
+                        aria-label={t('dashboard.ringLabel', { name: title })}
                     />
                 </div>
             )}

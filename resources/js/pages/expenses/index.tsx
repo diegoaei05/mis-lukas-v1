@@ -17,6 +17,8 @@ import { fieldErrorProps } from '@/lib/field-error';
 import { cn } from '@/lib/utils';
 import { index as expenseTypesIndex } from '@/routes/expense-types';
 import { index } from '@/routes/expenses';
+import { useTranslation } from '@/hooks/use-translation';
+import type { PageLayout } from '@/types';
 
 const stripeFill = 'bg-table-stripe';
 
@@ -129,7 +131,7 @@ function RowSelect({ id, value, onValueChange, options, disabled = false, error,
         <div className={`grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 ${className}`}>
             <Select value={value === '' ? emptyChoice : value} onValueChange={(next) => onValueChange(next === emptyChoice ? '' : next)} disabled={disabled}>
                 <SelectTrigger id={id} className="h-8 w-full gap-1 px-2" {...fieldErrorProps(`${id}-error`, error)}>
-                    <SelectValue placeholder={emptyLabel ?? 'Select'} />
+                    <SelectValue placeholder={emptyLabel ?? ''} />
                 </SelectTrigger>
                 <SelectContent>
                     {emptyLabel && <SelectItem value={emptyChoice}>{emptyLabel}</SelectItem>}
@@ -177,6 +179,7 @@ export default function ExpensesIndex({
     months: MonthOption[];
     currencies: CurrencyOption[];
 }) {
+    const { t } = useTranslation();
     const [month, setMonth] = useState(String(new Date().getMonth() + 1));
     const [expenseTypeId, setExpenseTypeId] = useState(expenseTypes[0] ? String(expenseTypes[0].id) : '');
     const [categoryId, setCategoryId] = useState('');
@@ -288,13 +291,13 @@ export default function ExpensesIndex({
 
     return (
         <>
-            <Head title="Expenses" />
+            <Head title={t('nav.expenses')} />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
-                        <h2 className="text-xl font-semibold tracking-tight">Expenses</h2>
-                        <p className="text-sm text-muted-foreground">Record a purchase, then review and filter the year below.</p>
+                        <h2 className="text-xl font-semibold tracking-tight">{t('nav.expenses')}</h2>
+                        <p className="text-sm text-muted-foreground">{t('expenses.description')}</p>
                     </div>
 
                     <div className="flex flex-col gap-3 sm:w-1/2 sm:flex-row sm:items-start sm:justify-end">
@@ -309,9 +312,9 @@ export default function ExpensesIndex({
                             <Plus className="size-4" />
                         </span>
                         <h3 id="new-expense-heading" className="text-sm font-semibold">
-                            New expense
+                            {t('expenses.new')}
                         </h3>
-                        <span className="text-xs text-muted-foreground">· saved in {year}</span>
+                        <span className="text-xs text-muted-foreground">· {t('expenses.savedIn', { year })}</span>
                     </div>
                     <div className="p-4">
                         {canRecord ? (
@@ -337,28 +340,28 @@ export default function ExpensesIndex({
                                         <input type="hidden" name="currency" value={currency} />
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 xl:col-span-3">
-                                            <Label htmlFor="expense-concept">Concept</Label>
+                                            <Label htmlFor="expense-concept">{t('common.concept')}</Label>
                                             <Input ref={conceptRef} id="expense-concept" name="concept" required autoFocus maxLength={255} placeholder="Koanna - Rest" data-test="expense-concept" {...fieldErrorProps('expense-concept-error', errors.concept)} />
                                             <InputError id="expense-concept-error" message={errors.concept} />
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 xl:col-span-2">
-                                            <Label htmlFor="expense-amount">Amount</Label>
+                                            <Label htmlFor="expense-amount">{t('common.amount')}</Label>
                                             <Input id="expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="47.00" data-test="expense-amount" {...fieldErrorProps('expense-amount-error', errors.amount)} />
                                             <InputError id="expense-amount-error" message={errors.amount} />
                                         </div>
 
                                         <div className="flex items-start sm:pt-5.5">
-                                            <PendingButton type="submit" pending={processing} pendingLabel="Adding…" data-test="create-expense-button">
-                                                Add expense
+                                            <PendingButton type="submit" pending={processing} pendingLabel={t('common.adding')} data-test="create-expense-button">
+                                                {t('expenses.add')}
                                             </PendingButton>
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="expense-month">Month</Label>
+                                            <Label htmlFor="expense-month">{t('common.month')}</Label>
                                             <Select value={month} onValueChange={setMonth}>
                                                 <SelectTrigger id="expense-month" className="w-full" {...fieldErrorProps('expense-month-error', errors.month)}>
-                                                    <SelectValue placeholder="Month" />
+                                                    <SelectValue placeholder={t('common.month')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {months.map((option) => (
@@ -372,10 +375,10 @@ export default function ExpensesIndex({
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="expense-type">Type</Label>
+                                            <Label htmlFor="expense-type">{t('common.type')}</Label>
                                             <Select value={expenseTypeId} onValueChange={setExpenseTypeId}>
                                                 <SelectTrigger id="expense-type" className="w-full" {...fieldErrorProps('expense-type-error', errors.expense_type_id)}>
-                                                    <SelectValue placeholder="Type" />
+                                                    <SelectValue placeholder={t('common.type')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {expenseTypes.map((expenseType) => (
@@ -389,10 +392,10 @@ export default function ExpensesIndex({
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="expense-currency">Currency</Label>
+                                            <Label htmlFor="expense-currency">{t('common.currency')}</Label>
                                             <Select value={currency} onValueChange={setCurrency}>
                                                 <SelectTrigger id="expense-currency" className="w-full" {...fieldErrorProps('expense-currency-error', errors.currency)}>
-                                                    <SelectValue placeholder="Currency" />
+                                                    <SelectValue placeholder={t('common.currency')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {currencies.map((option) => (
@@ -406,10 +409,7 @@ export default function ExpensesIndex({
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 xl:col-start-auto">
-                                            <Label htmlFor="expense-category">
-                                                Category
-                                                <span className="font-normal text-muted-foreground"> (optional)</span>
-                                            </Label>
+                                            <Label htmlFor="expense-category">{t('common.category')}</Label>
                                             <Select
                                                 value={categoryId === '' ? emptyChoice : categoryId}
                                                 onValueChange={(value) => {
@@ -417,10 +417,10 @@ export default function ExpensesIndex({
                                                 }}
                                             >
                                                 <SelectTrigger id="expense-category" className="w-full" {...fieldErrorProps('expense-category-error', errors.category_id)}>
-                                                    <SelectValue placeholder="Optional" />
+                                                    <SelectValue placeholder={t('common.optional')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    <SelectItem value={emptyChoice}>Optional</SelectItem>
+                                                    <SelectItem value={emptyChoice}>{t('common.optional')}</SelectItem>
                                                     {categories.map((category) => (
                                                         <SelectItem key={category.id} value={String(category.id)}>
                                                             {category.name}
@@ -432,10 +432,7 @@ export default function ExpensesIndex({
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="expense-subcategory">
-                                                Subcategory
-                                                <span className="font-normal text-muted-foreground"> (optional)</span>
-                                            </Label>
+                                            <Label htmlFor="expense-subcategory">{t('common.subcategory')}</Label>
                                             <Select
                                                 value={subcategoryId === '' ? emptyChoice : subcategoryId}
                                                 onValueChange={(value) => {
@@ -444,10 +441,10 @@ export default function ExpensesIndex({
                                                 disabled={categoryId === ''}
                                             >
                                                 <SelectTrigger id="expense-subcategory" className="w-full" {...fieldErrorProps('expense-subcategory-error', errors.subcategory_id)}>
-                                                    <SelectValue placeholder="Optional" />
+                                                    <SelectValue placeholder={t('common.optional')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    <SelectItem value={emptyChoice}>Optional</SelectItem>
+                                                    <SelectItem value={emptyChoice}>{t('common.optional')}</SelectItem>
                                                     {subcategories.map((subcategory) => (
                                                         <SelectItem key={subcategory.id} value={String(subcategory.id)}>
                                                             {subcategory.name}
@@ -463,9 +460,9 @@ export default function ExpensesIndex({
                         ) : (
                             <p className="text-sm text-muted-foreground">
                                 <Link href={expenseTypesIndex()} className="font-medium text-foreground underline-offset-4 hover:underline">
-                                    Create an expense type
+                                    {t('expenses.createType')}
                                 </Link>{' '}
-                                before recording an expense.
+                                {t('expenses.before')}
                             </p>
                         )}
                     </div>
@@ -475,18 +472,18 @@ export default function ExpensesIndex({
                     <div className="flex flex-col gap-3 border-b border-border px-4 py-3">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <h3 id="expense-list-heading" className="text-sm font-semibold">
-                                {year} expenses <span className="font-normal text-muted-foreground">· {pagination.total} shown</span>
+                                {t('expenses.yearHeading', { year })} <span className="font-normal text-muted-foreground">· {t('expenses.shown', { count: pagination.total })}</span>
                             </h3>
                             <div className="relative w-full sm:w-80">
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input id="expense-search" value={conceptDraft} onChange={(event) => setConceptDraft(event.target.value)} placeholder="Search concepto" aria-label="Search concepto" className="px-9" data-test="expense-search" />
-                                {conceptDraft !== '' && <IconButton icon={X} tooltip="Clear search" size="icon-sm" onClick={() => setConceptDraft('')} className="absolute top-1/2 right-1 -translate-y-1/2" />}
+                                <Input id="expense-search" value={conceptDraft} onChange={(event) => setConceptDraft(event.target.value)} placeholder={t('expenses.search')} aria-label={t('expenses.search')} className="px-9" data-test="expense-search" />
+                                {conceptDraft !== '' && <IconButton icon={X} tooltip={t('expenses.clearSearch')} size="icon-sm" onClick={() => setConceptDraft('')} className="absolute top-1/2 right-1 -translate-y-1/2" />}
                             </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Months">
-                            <span className="mr-1 text-xs text-muted-foreground">Months</span>
+                        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('common.months')}>
+                            <span className="mr-1 text-xs text-muted-foreground">{t('common.months')}</span>
                             <MonthChip active={filters.months.length === 0} onClick={() => visit({ months: [] })}>
-                                All
+                                {t('common.all')}
                             </MonthChip>
                             {months.map((option) => (
                                 <MonthChip key={option.value} active={filters.months.includes(option.value)} onClick={() => visit({ months: filters.months.includes(option.value) ? filters.months.filter((month) => month !== option.value) : [...filters.months, option.value].sort((left, right) => left - right) })}>
@@ -503,7 +500,7 @@ export default function ExpensesIndex({
                                     className="ml-auto text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
                                     data-test="clear-expense-filters"
                                 >
-                                    Clear filters
+                                    {t('expenses.clearFilters')}
                                 </button>
                             )}
                         </div>
@@ -511,7 +508,7 @@ export default function ExpensesIndex({
 
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[60rem] table-fixed text-sm [&_td]:break-words [&_th]:break-words">
-                            <caption className="sr-only">Your expenses</caption>
+                            <caption className="sr-only">{t('expenses.caption')}</caption>
                             <colgroup>
                                 <col className="w-[12%]" />
                                 <col className="w-[9%]" />
@@ -524,21 +521,21 @@ export default function ExpensesIndex({
                             </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>
-                                    <th className="px-4 py-2 font-medium">Mes</th>
-                                    <th className="px-2 py-2 font-medium">Tipo</th>
-                                    <th className="px-4 py-2 font-medium">Concepto</th>
-                                    <th className="px-4 py-2 font-medium">Categoría</th>
-                                    <th className="px-4 py-2 font-medium">Subcategoría</th>
-                                    <th className="px-4 py-2 text-right font-medium">Soles</th>
-                                    <th className="px-4 py-2 text-right font-medium">Dólares</th>
-                                    <th className="px-4 py-2 text-right font-medium">Acciones</th>
+                                    <th className="px-4 py-2 font-medium">{t('common.month')}</th>
+                                    <th className="px-2 py-2 font-medium">{t('common.type')}</th>
+                                    <th className="px-4 py-2 font-medium">{t('common.concept')}</th>
+                                    <th className="px-4 py-2 font-medium">{t('common.category')}</th>
+                                    <th className="px-4 py-2 font-medium">{t('common.subcategory')}</th>
+                                    <th className="px-4 py-2 text-right font-medium">{t('common.soles')}</th>
+                                    <th className="px-4 py-2 text-right font-medium">{t('common.dollars')}</th>
+                                    <th className="px-4 py-2 text-right font-medium">{t('common.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {expenses.length === 0 ? (
                                     <tr>
                                         <td colSpan={8} className="px-4 py-6 text-muted-foreground">
-                                            {hasFilters ? 'No expenses match these filters.' : 'You have not recorded any expenses for this year.'}
+                                            {hasFilters ? t('expenses.emptyFiltered') : t('expenses.empty')}
                                         </td>
                                     </tr>
                                 ) : (
@@ -602,7 +599,7 @@ export default function ExpensesIndex({
                                                                 value: String(category.id),
                                                                 label: category.name,
                                                             }))}
-                                                            emptyLabel="Optional"
+                                                            emptyLabel={t('common.optional')}
                                                             error={filing.errors.category_id}
                                                         />
                                                     ) : (
@@ -619,7 +616,7 @@ export default function ExpensesIndex({
                                                                 value: String(subcategory.id),
                                                                 label: subcategory.name,
                                                             }))}
-                                                            emptyLabel="Optional"
+                                                            emptyLabel={t('common.optional')}
                                                             disabled={filing.data.category_id === ''}
                                                             error={filing.errors.subcategory_id}
                                                         />
@@ -668,29 +665,29 @@ export default function ExpensesIndex({
                                                 <td className="px-3 py-2 text-right whitespace-nowrap">
                                                     {editing ? (
                                                         <div className="flex justify-end gap-2">
-                                                            <IconButton icon={Check} tooltip="Save" variant="default" aria-label={`Save ${expense.concept}`} pending={filing.processing} onClick={() => saveFiling(expense.id)} data-test={`save-expense-${expense.id}`} />
-                                                            <IconButton icon={X} tooltip="Cancel editing" type="button" variant="secondary" onClick={cancelFiling} aria-label={`Cancel editing ${expense.concept}`} data-test={`cancel-expense-${expense.id}`} />
+                                                            <IconButton icon={Check} tooltip={t('common.save')} variant="default" aria-label={t('common.saveNamed', { name: expense.concept })} pending={filing.processing} onClick={() => saveFiling(expense.id)} data-test={`save-expense-${expense.id}`} />
+                                                            <IconButton icon={X} tooltip={t('expenses.cancelEditing')} type="button" variant="secondary" onClick={cancelFiling} aria-label={t('expenses.cancelEditingNamed', { name: expense.concept })} data-test={`cancel-expense-${expense.id}`} />
                                                         </div>
                                                     ) : (
                                                         <div className="flex justify-end gap-2">
-                                                            <EditIconButton onClick={() => openRowEditor(expense)} aria-label={`Edit ${expense.concept}`} data-test={`edit-expense-${expense.id}`} />
+                                                            <EditIconButton onClick={() => openRowEditor(expense)} aria-label={t('common.editNamed', { name: expense.concept })} data-test={`edit-expense-${expense.id}`} />
                                                             <Dialog>
                                                                 <DialogTrigger asChild>
-                                                                    <IconButton icon={Trash2} tooltip="Delete" type="button" variant="destructive-soft" aria-label={`Delete ${expense.concept}`} data-test={`delete-expense-${expense.id}`} />
+                                                                    <IconButton icon={Trash2} tooltip={t('common.delete')} type="button" variant="destructive-soft" aria-label={t('common.deleteNamed', { name: expense.concept })} data-test={`delete-expense-${expense.id}`} />
                                                                 </DialogTrigger>
                                                                 <DialogContent>
-                                                                    <DialogTitle>Delete {expense.concept}?</DialogTitle>
-                                                                    <DialogDescription>This removes the expense. You cannot undo this.</DialogDescription>
+                                                                    <DialogTitle>{t('common.deleteQuestion', { name: expense.concept })}</DialogTitle>
+                                                                    <DialogDescription>{t('expenses.deleteWarning')}</DialogDescription>
                                                                     <Form {...ExpenseController.destroy.form(expense.id)} disableWhileProcessing>
                                                                         {({ processing }) => (
                                                                             <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                                                 <DialogClose asChild>
                                                                                     <Button type="button" variant="secondary">
-                                                                                        Cancel
+                                                                                        {t('common.cancel')}
                                                                                     </Button>
                                                                                 </DialogClose>
-                                                                                <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-expense-${expense.id}`}>
-                                                                                    Delete expense
+                                                                                <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel={t('common.deleting')} data-test={`confirm-delete-expense-${expense.id}`}>
+                                                                                    {t('expenses.delete')}
                                                                                 </PendingButton>
                                                                             </DialogFooter>
                                                                         )}
@@ -708,10 +705,10 @@ export default function ExpensesIndex({
                         </table>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm">
-                        <p className="text-muted-foreground">{pagination.total === 0 ? '0 expenses' : `${pagination.from}–${pagination.to} of ${pagination.total}`}</p>
+                        <p className="text-muted-foreground">{pagination.total === 0 ? t('expenses.none') : t('expenses.range', { from: pagination.from ?? 0, to: pagination.to ?? 0, total: pagination.total })}</p>
                         <div className="flex flex-wrap items-center gap-2">
                             <Label htmlFor="expense-per-page" className="font-normal text-muted-foreground">
-                                Rows per page
+                                {t('expenses.rowsPerPage')}
                             </Label>
                             <Select value={String(filters.perPage)} onValueChange={(value) => visit({ per_page: Number(value) })}>
                                 <SelectTrigger id="expense-per-page" size="sm" className="w-20" data-test="expense-per-page">
@@ -726,10 +723,10 @@ export default function ExpensesIndex({
                                 </SelectContent>
                             </Select>
                             <Button type="button" size="sm" variant="outline" disabled={pagination.currentPage <= 1} onClick={() => visit({ page: pagination.currentPage - 1 })}>
-                                Previous
+                                {t('common.previous')}
                             </Button>
                             <Button type="button" size="sm" variant="outline" disabled={pagination.currentPage >= pagination.lastPage} onClick={() => visit({ page: pagination.currentPage + 1 })}>
-                                Next
+                                {t('common.next')}
                             </Button>
                         </div>
                     </div>
@@ -742,8 +739,8 @@ export default function ExpensesIndex({
 ExpensesIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Expenses',
+            title: 'nav.expenses',
             href: index(),
         },
     ],
-};
+} satisfies PageLayout;

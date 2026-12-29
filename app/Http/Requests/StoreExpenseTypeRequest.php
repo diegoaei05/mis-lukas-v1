@@ -80,6 +80,6 @@ class StoreExpenseTypeRequest extends FormRequest
      */
     protected function duplicateError(): array
     {
-        return ['acronym' => 'You already have an expense type with this acronym.'];
+        return ['acronym' => __('You already have an expense type with this acronym.')];
     }
 }

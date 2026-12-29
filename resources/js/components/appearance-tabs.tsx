@@ -5,16 +5,18 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Appearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/hooks/use-translation';
 
 type AppearanceTabsProps = Omit<Extract<ComponentProps<typeof ToggleGroup>, { type: 'single' }>, 'type' | 'value' | 'defaultValue' | 'onValueChange'>;
 
 export default function AppearanceToggleTab({ className = '', ...props }: AppearanceTabsProps) {
+    const { t } = useTranslation();
     const { appearance, updateAppearance } = useAppearance();
 
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
-        { value: 'light', icon: Sun, label: 'Light' },
-        { value: 'dark', icon: Moon, label: 'Dark' },
-        { value: 'system', icon: Monitor, label: 'System' },
+        { value: 'light', icon: Sun, label: t('settings.appearance.light') },
+        { value: 'dark', icon: Moon, label: t('settings.appearance.dark') },
+        { value: 'system', icon: Monitor, label: t('settings.appearance.system') },
     ];
 
     return (
@@ -27,7 +29,7 @@ export default function AppearanceToggleTab({ className = '', ...props }: Appear
                     updateAppearance(value);
                 }
             }}
-            aria-label="Appearance"
+            aria-label={t('settings.appearance.title')}
             className={cn('inline-flex flex-wrap gap-1 rounded-(--radius-control) bg-muted p-1', className)}
         >
             {tabs.map(({ value, icon: Icon, label }) => (

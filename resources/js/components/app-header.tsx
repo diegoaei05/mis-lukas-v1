@@ -20,6 +20,7 @@ import { index as expenses } from '@/routes/expenses';
 import { index as fixedExpenses } from '@/routes/fixed-expenses';
 import { index as generalReport } from '@/routes/general-report';
 import type { BreadcrumbItem, NavItem } from '@/types';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -27,32 +28,32 @@ type Props = {
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'nav.dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
     {
-        title: 'Categories',
+        title: 'nav.categories',
         href: categories(),
         icon: Tags,
     },
     {
-        title: 'Expense Types',
+        title: 'nav.expenseTypes',
         href: expenseTypes(),
         icon: CreditCard,
     },
     {
-        title: 'Expenses',
+        title: 'nav.expenses',
         href: expenses(),
         icon: Receipt,
     },
     {
-        title: 'Fixed expenses',
+        title: 'nav.fixedExpenses',
         href: fixedExpenses(),
         icon: CalendarCheck,
     },
     {
-        title: 'General Report',
+        title: 'nav.generalReport',
         href: generalReport(),
         icon: Table2,
     },
@@ -60,12 +61,12 @@ const mainNavItems: NavItem[] = [
 
 const rightNavItems: NavItem[] = [
     {
-        title: 'Repository',
+        title: 'nav.repository',
         href: 'https://github.com/laravel/react-starter-kit',
         icon: Folder,
     },
     {
-        title: 'Documentation',
+        title: 'nav.documentation',
         href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },
@@ -74,6 +75,7 @@ const rightNavItems: NavItem[] = [
 const activeItemStyles = 'bg-accent text-accent-foreground';
 
 export function AppHeader({ breadcrumbs = [] }: Props) {
+    const { t } = useTranslation();
     const page = usePage();
     const { auth } = page.props;
     const getInitials = useInitials();
@@ -92,7 +94,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 </Button>
                             </SheetTrigger>
                             <SheetContent side="left" className="flex h-full w-64 flex-col items-stretch justify-between bg-sidebar">
-                                <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+                                <SheetTitle className="sr-only">{t('nav.menu')}</SheetTitle>
                                 <SheetHeader className="flex justify-start text-left">
                                     <AppLogoIcon className="h-6 w-6 fill-current text-foreground" />
                                 </SheetHeader>
@@ -102,7 +104,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                             {mainNavItems.map((item) => (
                                                 <Link key={item.title} href={item.href} className="flex items-center space-x-2 font-medium">
                                                     {item.icon && <item.icon className="h-5 w-5" />}
-                                                    <span>{item.title}</span>
+                                                    <span>{t(item.title)}</span>
                                                 </Link>
                                             ))}
                                         </div>
@@ -111,7 +113,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                             {rightNavItems.map((item) => (
                                                 <a key={item.title} href={toUrl(item.href)} target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2 font-medium">
                                                     {item.icon && <item.icon className="h-5 w-5" />}
-                                                    <span>{item.title}</span>
+                                                    <span>{t(item.title)}</span>
                                                 </a>
                                             ))}
                                         </div>
@@ -133,7 +135,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                     <NavigationMenuItem key={index} className="relative flex h-full items-center">
                                         <Link href={item.href} className={cn(navigationMenuTriggerStyle(), whenCurrentUrl(item.href, activeItemStyles), 'h-9 cursor-pointer px-3')}>
                                             {item.icon && <item.icon className="mr-2 h-4 w-4" />}
-                                            {item.title}
+                                            {t(item.title)}
                                         </Link>
                                         {isCurrentUrl(item.href) && <div className="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-foreground"></div>}
                                     </NavigationMenuItem>
@@ -157,12 +159,12 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                                 rel="noopener noreferrer"
                                                 className="group inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-button-ring disabled:pointer-events-none disabled:opacity-50"
                                             >
-                                                <span className="sr-only">{item.title}</span>
+                                                <span className="sr-only">{t(item.title)}</span>
                                                 {item.icon && <item.icon className="size-5 opacity-80 group-hover:opacity-100" />}
                                             </a>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>{item.title}</p>
+                                            <p>{t(item.title)}</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 ))}

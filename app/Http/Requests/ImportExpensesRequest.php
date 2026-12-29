@@ -33,8 +33,8 @@ class ImportExpensesRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'file.extensions' => 'Choose a CSV file. In Google Sheets, use File → Download → Comma-separated values.',
-            'file.max' => 'The file is larger than 1 MB.',
+            'file.extensions' => __('Choose a CSV file. In Google Sheets, use File → Download → Comma-separated values.'),
+            'file.max' => __('The file is larger than 1 MB.'),
         ];
     }
 

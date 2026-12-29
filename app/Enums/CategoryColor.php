@@ -23,18 +23,18 @@ enum CategoryColor: string
     public function label(): string
     {
         return match ($this) {
-            self::Green => 'Green',
-            self::Purple => 'Purple',
-            self::Blue => 'Blue',
-            self::Gold => 'Gold',
-            self::Red => 'Red',
-            self::Orange => 'Orange',
-            self::Teal => 'Teal',
-            self::Pink => 'Pink',
-            self::Indigo => 'Indigo',
-            self::Coral => 'Coral',
-            self::Cyan => 'Cyan',
-            self::Magenta => 'Magenta',
+            self::Green => __('Green'),
+            self::Purple => __('Purple'),
+            self::Blue => __('Blue'),
+            self::Gold => __('Gold'),
+            self::Red => __('Red'),
+            self::Orange => __('Orange'),
+            self::Teal => __('Teal'),
+            self::Pink => __('Pink'),
+            self::Indigo => __('Indigo'),
+            self::Coral => __('Coral'),
+            self::Cyan => __('Cyan'),
+            self::Magenta => __('Magenta'),
         };
     }
 

@@ -8,28 +8,31 @@ import { fieldErrorProps } from '@/lib/field-error';
 import { store } from '@/routes/password/confirm';
 import { index as confirmOptions, store as confirmStore } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 import PasskeyVerify from '@/components/passkey-verify';
+import { useTranslation } from '@/hooks/use-translation';
+import type { AuthPageLayout } from '@/types';
 
 export default function ConfirmPassword() {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title={t('auth.confirm.title')} />
 
             <PasskeyVerify
                 routes={{
                     options: confirmOptions(),
                     submit: confirmStore(),
                 }}
-                label="Confirm with passkey"
-                loadingLabel="Confirming..."
-                separator="Or confirm with password"
+                label={t('auth.confirm.passkey')}
+                loadingLabel={t('auth.confirm.pending')}
+                separator={t('auth.confirm.separator')}
             />
 
             <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <PasswordInput id="password" name="password" placeholder="Password" autoComplete="current-password" autoFocus {...fieldErrorProps('password-error', errors.password)} />
+                            <Label htmlFor="password">{t('auth.password')}</Label>
+                            <PasswordInput id="password" name="password" placeholder={t('auth.password')} autoComplete="current-password" autoFocus {...fieldErrorProps('password-error', errors.password)} />
 
                             <InputError id="password-error" message={errors.password} />
                         </div>
@@ -37,7 +40,7 @@ export default function ConfirmPassword() {
                         <div className="flex items-center">
                             <Button className="w-full" disabled={processing} data-test="confirm-password-button">
                                 {processing && <Spinner />}
-                                Confirm password
+                                {t('auth.confirm.title')}
                             </Button>
                         </div>
                     </div>
@@ -48,6 +51,6 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm password',
-    description: 'This is a secure area of the application. Please confirm your password before continuing.',
-};
+    title: 'auth.confirm.title',
+    description: 'auth.confirm.description',
+} satisfies AuthPageLayout;
