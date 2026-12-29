@@ -70,7 +70,7 @@ class ExpenseController extends Controller
         $expenses = $paginator->getCollection()
             ->map(fn (Expense $expense): array => [
                 'id' => $expense->id,
-                'month' => $expense->month->name,
+                'month' => $expense->month->label(),
                 'monthValue' => $expense->month->value,
                 'year' => $expense->year,
                 'type' => $expense->expenseType->acronym,
@@ -140,7 +140,7 @@ class ExpenseController extends Controller
             'categories' => $categories,
             'months' => array_map(fn (Month $month): array => [
                 'value' => $month->value,
-                'label' => $month->name,
+                'label' => $month->label(),
                 'short' => $month->short(),
             ], Month::cases()),
             'currencies' => array_map(fn (Currency $currency): array => [

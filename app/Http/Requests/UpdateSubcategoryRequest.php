@@ -93,6 +93,6 @@ class UpdateSubcategoryRequest extends FormRequest
      */
     protected function duplicateError(): array
     {
-        return ['name' => 'This category already has a subcategory with this name.'];
+        return ['name' => __('This category already has a subcategory with this name.')];
     }
 }

@@ -95,9 +95,9 @@ class UpdateFixedExpenseRequest extends StoreFixedExpenseRequest
     public function attributes(): array
     {
         return [
-            'amounts.*.amount' => 'amount',
-            'amounts.*.started_month' => 'month',
-            'amounts.*.started_year' => 'year',
+            'amounts.*.amount' => __('amount'),
+            'amounts.*.started_month' => __('month'),
+            'amounts.*.started_year' => __('year'),
         ];
     }
 

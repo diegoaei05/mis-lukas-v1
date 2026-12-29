@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTranslation } from '@/hooks/use-translation';
 
 type IconButtonProps = Omit<ComponentProps<typeof Button>, 'asChild' | 'children' | 'size'> & {
     icon: LucideIcon;
@@ -39,7 +40,8 @@ type EditIconButtonProps = Omit<IconButtonProps, 'icon' | 'tooltip' | 'variant' 
 };
 
 function EditIconButton(props: EditIconButtonProps) {
-    return <IconButton {...props} icon={Pencil} tooltip="Edit" variant="secondary" />;
+  const { t } = useTranslation();
+    return <IconButton {...props} icon={Pencil} tooltip={t('common.edit')} variant="secondary" />;
 }
 
 export { EditIconButton, IconButton };

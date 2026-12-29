@@ -12,6 +12,8 @@ import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys'
 import ManagePasskeys from '@/components/manage-passkeys';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
+import { useTranslation } from '@/hooks/use-translation';
+import type { PageLayout } from '@/types';
 
 // oxfmt-ignore
 type Props = {
@@ -20,17 +22,18 @@ type Props = {
     ManageTwoFactorProps;
 
 export default function Security(props: Props) {
+    const { t } = useTranslation();
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
     return (
         <>
-            <Head title="Security settings" />
+            <Head title={t('settings.security.head')} />
 
-            <h1 className="sr-only">Security settings</h1>
+            <h1 className="sr-only">{t('settings.security.head')}</h1>
 
             <div className="space-y-6">
-                <Heading variant="small" title="Update password" description="Ensure your account is using a long, random password to stay secure" />
+                <Heading variant="small" title={t('settings.security.update')} description={t('settings.security.description')} />
 
                 <Form
                     {...SecurityController.update.form()}
@@ -53,32 +56,32 @@ export default function Security(props: Props) {
                     {({ errors, processing }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="current_password">Current password</Label>
+                                <Label htmlFor="current_password">{t('settings.security.current')}</Label>
 
-                                <PasswordInput id="current_password" ref={currentPasswordInput} name="current_password" className="mt-1 block w-full" autoComplete="current-password" placeholder="Current password" {...fieldErrorProps('current_password-error', errors.current_password)} />
+                                <PasswordInput id="current_password" ref={currentPasswordInput} name="current_password" className="mt-1 block w-full" autoComplete="current-password" placeholder={t('settings.security.current')} {...fieldErrorProps('current_password-error', errors.current_password)} />
 
                                 <InputError id="current_password-error" message={errors.current_password} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">New password</Label>
+                                <Label htmlFor="password">{t('settings.security.new')}</Label>
 
-                                <PasswordInput id="password" ref={passwordInput} name="password" className="mt-1 block w-full" autoComplete="new-password" placeholder="New password" passwordrules={props.passwordRules} {...fieldErrorProps('password-error', errors.password)} />
+                                <PasswordInput id="password" ref={passwordInput} name="password" className="mt-1 block w-full" autoComplete="new-password" placeholder={t('settings.security.new')} passwordrules={props.passwordRules} {...fieldErrorProps('password-error', errors.password)} />
 
                                 <InputError id="password-error" message={errors.password} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">Confirm password</Label>
+                                <Label htmlFor="password_confirmation">{t('auth.confirm.title')}</Label>
 
-                                <PasswordInput id="password_confirmation" name="password_confirmation" className="mt-1 block w-full" autoComplete="new-password" placeholder="Confirm password" passwordrules={props.passwordRules} {...fieldErrorProps('password_confirmation-error', errors.password_confirmation)} />
+                                <PasswordInput id="password_confirmation" name="password_confirmation" className="mt-1 block w-full" autoComplete="new-password" placeholder={t('auth.confirm.title')} passwordrules={props.passwordRules} {...fieldErrorProps('password_confirmation-error', errors.password_confirmation)} />
 
                                 <InputError id="password_confirmation-error" message={errors.password_confirmation} />
                             </div>
 
                             <div className="flex items-center gap-4">
                                 <Button disabled={processing} data-test="update-password-button">
-                                    Save
+                                    {t('common.save')}
                                 </Button>
                             </div>
                         </>
@@ -96,8 +99,8 @@ export default function Security(props: Props) {
 Security.layout = {
     breadcrumbs: [
         {
-            title: 'Security settings',
+            title: 'settings.security.head',
             href: edit(),
         },
     ],
-};
+} satisfies PageLayout;

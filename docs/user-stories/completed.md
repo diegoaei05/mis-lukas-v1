@@ -172,3 +172,23 @@ The year view of fixed expenses, with variable expenses underneath. Recording an
 - An expense from another year is left out.
 - A guest who opens General Report is redirected to login.
 - Another user's expenses and variable expenses are not included.
+
+## Module: Languages
+
+The app in Spanish or in English.
+
+<a id="us-lan-01"></a>
+
+### US-LAN-01 — Use the app in Spanish or English
+
+**Status:** Done
+
+**Story:** As a user, I want to switch between Spanish and English, so that the app is in one language at a time.
+
+**Acceptance:**
+
+- The app starts in Spanish.
+- An ES | EN switch is in the top right corner of every page, and on the sign-in pages. The choice is remembered in that browser.
+- Switching keeps the user on the same page and keeps what they typed.
+- Menus, titles, buttons, table headings, months, messages, and account emails are in the chosen language.
+- Concepts, fixed expenses, categories, subcategories, and expense types stay as the user typed them.

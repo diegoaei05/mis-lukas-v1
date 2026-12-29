@@ -22,6 +22,8 @@ import { cn } from '@/lib/utils';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as expenseTypesIndex } from '@/routes/expense-types';
 import { index } from '@/routes/fixed-expenses';
+import { useTranslation } from '@/hooks/use-translation';
+import type { PageLayout } from '@/types';
 
 type FixedExpenseRow = {
     id: number;
@@ -94,6 +96,7 @@ type CurrencyOption = {
 };
 
 function PaymentCells({ expense, month, year, children }: { expense: FixedExpenseRow; month: number; year: number; children: ReactNode }) {
+    const { t } = useTranslation();
     const [processing, setProcessing] = useState(false);
     const formId = `pay-fixed-expense-${expense.id}`;
 
@@ -126,7 +129,7 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
                                     inputMode="decimal"
                                     required
                                     defaultValue={expense.amount ?? ''}
-                                    aria-label={`Paid amount for ${expense.name}`}
+                                    aria-label={t('fixed.paidAmount', { name: expense.name })}
                                     className="w-full text-center"
                                     data-test={`pay-fixed-expense-amount-${expense.id}`}
                                     {...fieldErrorProps(`pay-fixed-expense-${expense.id}-error`, errors.amount ?? errors.month)}
@@ -147,14 +150,14 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
                                 <>
                                     <input type="hidden" name="month" value={month} />
                                     <input type="hidden" name="year" value={year} />
-                                    <IconButton icon={Undo2} tooltip="Clear" type="submit" pending={clearing} aria-label={`Clear payment for ${expense.name}`} data-test={`clear-fixed-expense-${expense.id}`} />
+                                    <IconButton icon={Undo2} tooltip={t('common.clear')} type="submit" pending={clearing} aria-label={t('fixed.clearPayment', { name: expense.name })} data-test={`clear-fixed-expense-${expense.id}`} />
                                 </>
                             )}
                         </Form>
                     ) : expense.active ? (
-                        <IconButton icon={Check} tooltip="Mark paid" type="submit" form={formId} variant="success" pending={processing} aria-label={`Mark ${expense.name} paid`} data-test={`pay-fixed-expense-${expense.id}`} />
+                        <IconButton icon={Check} tooltip={t('fixed.markPaid')} type="submit" form={formId} variant="success" pending={processing} aria-label={t('fixed.markPaidNamed', { name: expense.name })} data-test={`pay-fixed-expense-${expense.id}`} />
                     ) : (
-                        <IconButton icon={Check} tooltip="Does not apply this month" variant="secondary" disabled aria-label={`${expense.name} does not apply this month`} data-test={`pay-fixed-expense-ended-${expense.id}`} />
+                        <IconButton icon={Check} tooltip={t('fixed.notThisMonth')} variant="secondary" disabled aria-label={t('fixed.notThisMonthNamed', { name: expense.name })} data-test={`pay-fixed-expense-ended-${expense.id}`} />
                     )}
                     {children}
                 </div>
@@ -164,16 +167,17 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
 }
 
 function StartFields({ months, month, year, error }: { months: MonthOption[]; month: number; year: number; error?: string }) {
+    const { t } = useTranslation();
     const [selectedMonth, setSelectedMonth] = useState(String(month));
 
     return (
         <fieldset className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 xl:col-span-2">
-            <Label htmlFor="fixed-expense-start-month">First month</Label>
+            <Label htmlFor="fixed-expense-start-month">{t('fixed.firstMonth')}</Label>
             <input type="hidden" name="started_month" value={selectedMonth} />
             <div className="grid grid-cols-2 gap-2">
                 <Select value={selectedMonth} onValueChange={setSelectedMonth}>
                     <SelectTrigger id="fixed-expense-start-month" className="w-full" {...fieldErrorProps('fixed-expense-start-error', error)}>
-                        <SelectValue placeholder="Month" />
+                        <SelectValue placeholder={t('common.month')} />
                     </SelectTrigger>
                     <SelectContent>
                         {months.map((option) => (
@@ -183,7 +187,7 @@ function StartFields({ months, month, year, error }: { months: MonthOption[]; mo
                         ))}
                     </SelectContent>
                 </Select>
-                <Input name="started_year" type="number" required min={2000} max={2100} defaultValue={year} aria-label="First month, year" {...fieldErrorProps('fixed-expense-start-error', error)} />
+                <Input name="started_year" type="number" required min={2000} max={2100} defaultValue={year} aria-label={t('fixed.firstMonthYear')} {...fieldErrorProps('fixed-expense-start-error', error)} />
             </div>
             <InputError id="fixed-expense-start-error" message={error} />
         </fieldset>
@@ -225,6 +229,7 @@ export default function FixedExpensesIndex({
     months: MonthOption[];
     currencies: CurrencyOption[];
 }) {
+    const { t } = useTranslation();
     const [expenseTypeId, setExpenseTypeId] = useState(expenseTypes[0] ? String(expenseTypes[0].id) : '');
     const [categoryId, setCategoryId] = useState(categories[0] ? String(categories[0].id) : '');
     const [subcategoryId, setSubcategoryId] = useState(categories[0]?.subcategories[0] ? String(categories[0].subcategories[0].id) : '');
@@ -278,13 +283,13 @@ export default function FixedExpensesIndex({
 
     return (
         <>
-            <Head title="Fixed expenses" />
+            <Head title={t('nav.fixedExpenses')} />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
-                        <h2 className="text-xl font-semibold tracking-tight">Fixed expenses</h2>
-                        <p className="text-sm text-muted-foreground">Describe an expense once, then mark it paid for the month you are looking at.</p>
+                        <h2 className="text-xl font-semibold tracking-tight">{t('nav.fixedExpenses')}</h2>
+                        <p className="text-sm text-muted-foreground">{t('fixed.description')}</p>
                     </div>
 
                     <YearSwitcher year={year} years={years} hrefForYear={(option) => index({ query: { month, year: option } })} />
@@ -296,9 +301,9 @@ export default function FixedExpensesIndex({
                             <Plus className="size-4" />
                         </span>
                         <h3 id="new-fixed-expense-heading" className="text-sm font-semibold">
-                            New fixed expense
+                            {t('fixed.new')}
                         </h3>
-                        <span className="text-xs text-muted-foreground">· applies from its first month on</span>
+                        <span className="text-xs text-muted-foreground">· {t('fixed.appliesFrom')}</span>
                     </div>
                     <div className="p-4">
                         {canRecord ? (
@@ -313,28 +318,28 @@ export default function FixedExpensesIndex({
                                         <input type="hidden" name="view_year" value={year} />
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 xl:col-span-3">
-                                            <Label htmlFor="fixed-expense-name">Name</Label>
+                                            <Label htmlFor="fixed-expense-name">{t('common.name')}</Label>
                                             <Input id="fixed-expense-name" name="name" required maxLength={255} placeholder="Netflix" data-test="fixed-expense-name" {...fieldErrorProps('fixed-expense-name-error', errors.name)} />
                                             <InputError id="fixed-expense-name-error" message={errors.name} />
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 xl:col-span-2">
-                                            <Label htmlFor="fixed-expense-amount">Usual amount</Label>
+                                            <Label htmlFor="fixed-expense-amount">{t('fixed.usualAmount')}</Label>
                                             <Input id="fixed-expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="45.00" data-test="fixed-expense-amount" {...fieldErrorProps('fixed-expense-amount-error', errors.amount)} />
                                             <InputError id="fixed-expense-amount-error" message={errors.amount} />
                                         </div>
 
                                         <div className="flex items-start sm:pt-5.5">
-                                            <PendingButton type="submit" pending={processing} pendingLabel="Adding…" data-test="create-fixed-expense-button">
-                                                Add expense
+                                            <PendingButton type="submit" pending={processing} pendingLabel={t('common.adding')} data-test="create-fixed-expense-button">
+                                                {t('expenses.add')}
                                             </PendingButton>
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 xl:col-start-auto">
-                                            <Label htmlFor="fixed-expense-type">Type</Label>
+                                            <Label htmlFor="fixed-expense-type">{t('common.type')}</Label>
                                             <Select value={expenseTypeId} onValueChange={setExpenseTypeId}>
                                                 <SelectTrigger id="fixed-expense-type" className="w-full" {...fieldErrorProps('fixed-expense-type-error', errors.expense_type_id)}>
-                                                    <SelectValue placeholder="Type" />
+                                                    <SelectValue placeholder={t('common.type')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {expenseTypes.map((expenseType) => (
@@ -348,10 +353,10 @@ export default function FixedExpensesIndex({
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="fixed-expense-currency">Currency</Label>
+                                            <Label htmlFor="fixed-expense-currency">{t('common.currency')}</Label>
                                             <Select value={currency} onValueChange={setCurrency}>
                                                 <SelectTrigger id="fixed-expense-currency" className="w-full" {...fieldErrorProps('fixed-expense-currency-error', errors.currency)}>
-                                                    <SelectValue placeholder="Currency" />
+                                                    <SelectValue placeholder={t('common.currency')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {currencies.map((option) => (
@@ -365,10 +370,10 @@ export default function FixedExpensesIndex({
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="fixed-expense-category">Category</Label>
+                                            <Label htmlFor="fixed-expense-category">{t('common.category')}</Label>
                                             <Select value={categoryId} onValueChange={setCategoryId}>
                                                 <SelectTrigger id="fixed-expense-category" className="w-full" {...fieldErrorProps('fixed-expense-category-error', errors.category_id)}>
-                                                    <SelectValue placeholder="Category" />
+                                                    <SelectValue placeholder={t('common.category')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {categories.map((category) => (
@@ -382,10 +387,10 @@ export default function FixedExpensesIndex({
                                         </div>
 
                                         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="fixed-expense-subcategory">Subcategory</Label>
+                                            <Label htmlFor="fixed-expense-subcategory">{t('common.subcategory')}</Label>
                                             <Select value={subcategoryId === '' ? undefined : subcategoryId} onValueChange={setSubcategoryId} disabled={subcategories.length === 0}>
                                                 <SelectTrigger id="fixed-expense-subcategory" className="w-full" {...fieldErrorProps('fixed-expense-subcategory-error', errors.subcategory_id)}>
-                                                    <SelectValue placeholder="Subcategory" />
+                                                    <SelectValue placeholder={t('common.subcategory')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {subcategories.map((subcategory) => (
@@ -407,19 +412,19 @@ export default function FixedExpensesIndex({
                                 {expenseTypes.length === 0 && (
                                     <>
                                         <Link href={expenseTypesIndex()} className="font-medium text-foreground underline-offset-4 hover:underline">
-                                            Create an expense type
+                                            {t('expenses.createType')}
                                         </Link>{' '}
                                     </>
                                 )}
-                                {expenseTypes.length === 0 && categories.length === 0 && 'and '}
+                                {expenseTypes.length === 0 && categories.length === 0 && `${t('fixed.and')} `}
                                 {categories.length === 0 && (
                                     <>
                                         <Link href={categoriesIndex()} className="font-medium text-foreground underline-offset-4 hover:underline">
-                                            create a category
+                                            {t('fixed.createCategory')}
                                         </Link>{' '}
                                     </>
                                 )}
-                                before recording a fixed expense.
+                                {t('fixed.before')}
                             </p>
                         )}
                     </div>
@@ -428,13 +433,10 @@ export default function FixedExpensesIndex({
                 <section className="rounded-(--radius-surface) border border-border bg-card" aria-labelledby="fixed-expense-list-heading">
                     <div className="flex flex-col gap-3 border-b border-border px-4 py-3">
                         <h3 id="fixed-expense-list-heading" className="text-sm font-semibold">
-                            {periodLabel} {year}{' '}
-                            <span className="font-normal text-muted-foreground">
-                                · {fixedExpenses.length} {fixedExpenses.length === 1 ? 'expense' : 'expenses'}
-                            </span>
+                            {periodLabel} {year} <span className="font-normal text-muted-foreground">· {t(fixedExpenses.length === 1 ? 'fixed.count.one' : 'fixed.count.other', { count: fixedExpenses.length })}</span>
                         </h3>
-                        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Month">
-                            <span className="mr-1 text-xs text-muted-foreground">Month</span>
+                        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('common.month')}>
+                            <span className="mr-1 text-xs text-muted-foreground">{t('common.month')}</span>
                             {months.map((option) => (
                                 <MonthChip key={option.value} active={option.value === month} onClick={() => showPeriod(String(option.value), String(year))}>
                                     {option.short}
@@ -445,9 +447,7 @@ export default function FixedExpensesIndex({
 
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[60rem] table-fixed text-sm">
-                            <caption className="sr-only">
-                                Fixed expenses for {periodLabel} {year}
-                            </caption>
+                            <caption className="sr-only">{t('fixed.caption', { period: `${periodLabel} ${year}` })}</caption>
                             <colgroup>
                                 <col className="w-[13%]" />
                                 <col className="w-[6%]" />
@@ -460,15 +460,15 @@ export default function FixedExpensesIndex({
                             </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>
-                                    <th className="px-4 py-3 font-medium">Name</th>
-                                    <th className="px-4 py-3 font-medium">Tipo</th>
-                                    <th className="px-4 py-3 font-medium">Subcategoría</th>
-                                    <th className="px-4 py-3 font-medium">Status</th>
-                                    <th className="px-4 py-3 text-center font-medium">Soles</th>
-                                    <th className="px-4 py-3 text-center font-medium">Dólares</th>
-                                    <th className="px-4 py-3 text-center font-medium">Paid</th>
+                                    <th className="px-4 py-3 font-medium">{t('common.name')}</th>
+                                    <th className="px-4 py-3 font-medium">{t('common.type')}</th>
+                                    <th className="px-4 py-3 font-medium">{t('common.subcategory')}</th>
+                                    <th className="px-4 py-3 font-medium">{t('common.status')}</th>
+                                    <th className="px-4 py-3 text-center font-medium">{t('common.soles')}</th>
+                                    <th className="px-4 py-3 text-center font-medium">{t('common.dollars')}</th>
+                                    <th className="px-4 py-3 text-center font-medium">{t('common.paid')}</th>
                                     <th className="px-4 py-3 font-medium">
-                                        <span className="sr-only">Payment</span>
+                                        <span className="sr-only">{t('fixed.payment')}</span>
                                     </th>
                                 </tr>
                             </thead>
@@ -476,7 +476,7 @@ export default function FixedExpensesIndex({
                                 {billGroups.length === 0 ? (
                                     <tr>
                                         <td colSpan={8} className="px-4 py-6 text-muted-foreground">
-                                            No fixed expenses apply to this month.
+                                            {t('fixed.empty')}
                                         </td>
                                     </tr>
                                 ) : (
@@ -502,7 +502,7 @@ export default function FixedExpensesIndex({
                                                     <td className="px-4 py-3 text-center tabular-nums">{!expense.active && expense.currency === 'usd' ? '-' : expense.dollars}</td>
                                                     <PaymentCells expense={expense} month={month} year={year}>
                                                         <MoveButtons form={FixedExpensePositionController.update.form(expense.id)} name={expense.name} isFirst={position === 0} isLast={position === group.expenses.length - 1} size="icon" testId={`fixed-expense-${expense.id}`} />
-                                                        <EditIconButton onClick={() => openEditor(expense)} aria-label={`Edit ${expense.name}`} data-test={`edit-fixed-expense-${expense.id}`} />
+                                                        <EditIconButton onClick={() => openEditor(expense)} aria-label={t('common.editNamed', { name: expense.name })} data-test={`edit-fixed-expense-${expense.id}`} />
                                                     </PaymentCells>
                                                 </tr>
                                             ))}
@@ -529,8 +529,8 @@ export default function FixedExpensesIndex({
                                     {({ errors, processing }) => (
                                         <>
                                             <DialogHeader>
-                                                <DialogTitle>Edit {editing.name}</DialogTitle>
-                                                <DialogDescription>Change the expense. A month already marked paid keeps its own amount.</DialogDescription>
+                                                <DialogTitle>{t('common.editNamed', { name: editing.name })}</DialogTitle>
+                                                <DialogDescription>{t('fixed.editDescription')}</DialogDescription>
                                             </DialogHeader>
                                             <input type="hidden" name="expense_type_id" value={editExpenseTypeId} />
                                             <input type="hidden" name="category_id" value={editCategoryId} />
@@ -539,16 +539,16 @@ export default function FixedExpensesIndex({
                                             <input type="hidden" name="view_month" value={month} />
                                             <input type="hidden" name="view_year" value={year} />
                                             <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                                <Label htmlFor="edit-fixed-expense-name">Name</Label>
+                                                <Label htmlFor="edit-fixed-expense-name">{t('common.name')}</Label>
                                                 <Input id="edit-fixed-expense-name" name="name" required maxLength={255} defaultValue={editing.name} {...fieldErrorProps('edit-fixed-expense-name-error', errors.name)} />
                                                 <InputError id="edit-fixed-expense-name-error" message={errors.name} />
                                             </div>
                                             <div className="grid gap-4 sm:grid-cols-2">
                                                 <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                                    <Label htmlFor="edit-fixed-expense-type">Type</Label>
+                                                    <Label htmlFor="edit-fixed-expense-type">{t('common.type')}</Label>
                                                     <Select value={editExpenseTypeId} onValueChange={setEditExpenseTypeId}>
                                                         <SelectTrigger id="edit-fixed-expense-type" className="w-full" {...fieldErrorProps('edit-fixed-expense-type-error', errors.expense_type_id)}>
-                                                            <SelectValue placeholder="Type" />
+                                                            <SelectValue placeholder={t('common.type')} />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             {expenseTypes.map((expenseType) => (
@@ -561,10 +561,10 @@ export default function FixedExpensesIndex({
                                                     <InputError id="edit-fixed-expense-type-error" message={errors.expense_type_id} />
                                                 </div>
                                                 <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                                    <Label htmlFor="edit-fixed-expense-currency">Currency</Label>
+                                                    <Label htmlFor="edit-fixed-expense-currency">{t('common.currency')}</Label>
                                                     <Select value={editCurrency} onValueChange={setEditCurrency}>
                                                         <SelectTrigger id="edit-fixed-expense-currency" className="w-full" {...fieldErrorProps('edit-fixed-expense-currency-error', errors.currency)}>
-                                                            <SelectValue placeholder="Currency" />
+                                                            <SelectValue placeholder={t('common.currency')} />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             {currencies.map((option) => (
@@ -579,10 +579,10 @@ export default function FixedExpensesIndex({
                                             </div>
                                             <div className="grid gap-4 sm:grid-cols-2">
                                                 <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                                    <Label htmlFor="edit-fixed-expense-category">Category</Label>
+                                                    <Label htmlFor="edit-fixed-expense-category">{t('common.category')}</Label>
                                                     <Select value={editCategoryId} onValueChange={setEditCategoryId}>
                                                         <SelectTrigger id="edit-fixed-expense-category" className="w-full" {...fieldErrorProps('edit-fixed-expense-category-error', errors.category_id)}>
-                                                            <SelectValue placeholder="Category" />
+                                                            <SelectValue placeholder={t('common.category')} />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             {categories.map((category) => (
@@ -595,10 +595,10 @@ export default function FixedExpensesIndex({
                                                     <InputError id="edit-fixed-expense-category-error" message={errors.category_id} />
                                                 </div>
                                                 <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                                    <Label htmlFor="edit-fixed-expense-subcategory">Subcategory</Label>
+                                                    <Label htmlFor="edit-fixed-expense-subcategory">{t('common.subcategory')}</Label>
                                                     <Select value={editSubcategoryId === '' ? undefined : editSubcategoryId} onValueChange={setEditSubcategoryId} disabled={editSubcategories.length === 0}>
                                                         <SelectTrigger id="edit-fixed-expense-subcategory" className="w-full" {...fieldErrorProps('edit-fixed-expense-subcategory-error', errors.subcategory_id)}>
-                                                            <SelectValue placeholder="Subcategory" />
+                                                            <SelectValue placeholder={t('common.subcategory')} />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             {editSubcategories.map((subcategory) => (
@@ -615,12 +615,12 @@ export default function FixedExpensesIndex({
                                             <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                 <DialogClose asChild>
                                                     <Button type="button" variant="secondary" disabled={processing}>
-                                                        Cancel
+                                                        {t('common.cancel')}
                                                     </Button>
                                                 </DialogClose>
-                                                <PendingButton type="submit" pending={processing} pendingLabel="Saving…">
+                                                <PendingButton type="submit" pending={processing} pendingLabel={t('common.saving')}>
                                                     <Check data-icon="inline-start" aria-hidden="true" />
-                                                    Save expense
+                                                    {t('fixed.save')}
                                                 </PendingButton>
                                             </DialogFooter>
                                         </>
@@ -629,12 +629,12 @@ export default function FixedExpensesIndex({
                                 <Dialog>
                                     <DialogTrigger asChild>
                                         <Button type="button" variant="destructive-soft" data-test={`delete-fixed-expense-${editing.id}`}>
-                                            Delete
+                                            {t('common.delete')}
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent>
-                                        <DialogTitle>Delete {editing.name}?</DialogTitle>
-                                        <DialogDescription>This removes {editing.name} and every month already marked paid. You cannot undo this.</DialogDescription>
+                                        <DialogTitle>{t('common.deleteQuestion', { name: editing.name })}</DialogTitle>
+                                        <DialogDescription>{t('fixed.deleteWarning', { name: editing.name })}</DialogDescription>
                                         <Form {...FixedExpenseController.destroy.form(editing.id)} disableWhileProcessing>
                                             {({ processing }) => (
                                                 <>
@@ -643,11 +643,11 @@ export default function FixedExpensesIndex({
                                                     <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                         <DialogClose asChild>
                                                             <Button type="button" variant="secondary">
-                                                                Cancel
+                                                                {t('common.cancel')}
                                                             </Button>
                                                         </DialogClose>
-                                                        <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-fixed-expense-${editing.id}`}>
-                                                            Delete fixed expense
+                                                        <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel={t('common.deleting')} data-test={`confirm-delete-fixed-expense-${editing.id}`}>
+                                                            {t('fixed.delete')}
                                                         </PendingButton>
                                                     </DialogFooter>
                                                 </>
@@ -667,8 +667,8 @@ export default function FixedExpensesIndex({
 FixedExpensesIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Fixed expenses',
+            title: 'nav.fixedExpenses',
             href: index(),
         },
     ],
-};
+} satisfies PageLayout;

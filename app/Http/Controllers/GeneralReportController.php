@@ -77,7 +77,7 @@ class GeneralReportController extends Controller
             'years' => $years,
             'months' => array_map(fn (Month $month): array => [
                 'value' => $month->value,
-                'label' => $month->name,
+                'label' => $month->label(),
             ], Month::cases()),
         ]);
     }
@@ -156,7 +156,7 @@ class GeneralReportController extends Controller
             if ($expensesByCategoryOnly->has($category->id)) {
                 $rows[] = [
                     'id' => 0,
-                    'name' => 'Sin subcategoría',
+                    'name' => __('No subcategory'),
                     'months' => $this->subcategoryMonths($expensesByCategoryOnly->get($category->id, collect())),
                 ];
             }
@@ -177,9 +177,9 @@ class GeneralReportController extends Controller
             $months = $this->subcategoryMonths($unassigned);
 
             $groups[] = [
-                'category' => 'Sin categoría',
+                'category' => __('No category'),
                 'color' => null,
-                'subcategories' => [['id' => 0, 'name' => 'Sin subcategoría', 'months' => $months]],
+                'subcategories' => [['id' => 0, 'name' => __('No subcategory'), 'months' => $months]],
                 'totals' => $this->sumMonths([$months]),
             ];
         }

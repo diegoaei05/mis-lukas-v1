@@ -72,7 +72,11 @@ class DashboardController extends Controller
         return Inertia::render('dashboard/month', [
             'year' => $year,
             'month' => $monthEnum->slug(),
-            'monthLabel' => $monthEnum->name,
+            'monthLabel' => $monthEnum->label(),
+            'months' => array_map(fn (Month $option): array => [
+                'value' => $option->slug(),
+                'label' => $option->short(),
+            ], Month::cases()),
             'soles' => [
                 'fixed' => $this->fixedCategories($request, $year, $monthEnum, Currency::Pen),
                 'variable' => $this->variableCategories($request, $year, $monthEnum, Currency::Pen),
@@ -98,7 +102,7 @@ class DashboardController extends Controller
         return Inertia::render('dashboard/subcategories', [
             'year' => $year,
             'month' => $monthEnum->slug(),
-            'monthLabel' => $monthEnum->name,
+            'monthLabel' => $monthEnum->label(),
             'categoryId' => $category->id,
             'category' => $category->name,
             'categories' => $request->user()
@@ -152,7 +156,7 @@ class DashboardController extends Controller
         foreach (Month::cases() as $month) {
             $months[$month->value] = [
                 'month' => $month->value,
-                'label' => $month->name,
+                'label' => $month->label(),
                 'soles' => '0.00',
                 'dollars' => '0.00',
             ];
@@ -185,7 +189,7 @@ class DashboardController extends Controller
         foreach (Month::cases() as $month) {
             $months[$month->value] = [
                 'month' => $month->value,
-                'label' => $month->name,
+                'label' => $month->label(),
                 'soles' => '0.00',
                 'dollars' => '0.00',
             ];

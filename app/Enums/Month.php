@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use Illuminate\Support\Str;
+
 enum Month: int
 {
     case Enero = 1;
@@ -39,24 +41,24 @@ enum Month: int
     }
 
     /**
-     * The short name shown on a month filter, such as Ene.
+     * The name in the current language, such as Enero or January.
+     */
+    public function label(): string
+    {
+        return $this->translated('F');
+    }
+
+    /**
+     * The short name shown on a month filter, such as Ene or Jan.
      */
     public function short(): string
     {
-        return match ($this) {
-            self::Enero => 'Ene',
-            self::Febrero => 'Feb',
-            self::Marzo => 'Mar',
-            self::Abril => 'Abr',
-            self::Mayo => 'May',
-            self::Junio => 'Jun',
-            self::Julio => 'Jul',
-            self::Agosto => 'Ago',
-            self::Septiembre => 'Sep',
-            self::Octubre => 'Oct',
-            self::Noviembre => 'Nov',
-            self::Diciembre => 'Dic',
-        };
+        return $this->translated('M');
+    }
+
+    private function translated(string $format): string
+    {
+        return Str::ucfirst(rtrim(now()->setDate(2000, $this->value, 1)->translatedFormat($format), '.'));
     }
 
     /**

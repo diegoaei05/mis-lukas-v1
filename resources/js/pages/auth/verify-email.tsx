@@ -5,24 +5,27 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
+import { useTranslation } from '@/hooks/use-translation';
+import type { AuthPageLayout } from '@/types';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Email verification" />
+            <Head title={t('auth.verify.title')} />
 
-            {status === 'verification-link-sent' && <div className="mb-4 text-center text-sm font-medium text-success">A new verification link has been sent to the email address you provided during registration.</div>}
+            {status === 'verification-link-sent' && <div className="mb-4 text-center text-sm font-medium text-success">{t('auth.verify.sent')}</div>}
 
             <Form {...send.form()} className="space-y-6 text-center">
                 {({ processing }) => (
                     <>
                         <Button disabled={processing} variant="secondary">
                             {processing && <Spinner />}
-                            Resend verification email
+                            {t('auth.verify.resend')}
                         </Button>
 
                         <TextLink href={logout()} className="mx-auto block text-sm">
-                            Log out
+                            {t('nav.logOut')}
                         </TextLink>
                     </>
                 )}
@@ -32,6 +35,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: 'Email verification',
-    description: 'Please verify your email address by clicking on the link we just emailed to you.',
-};
+    title: 'auth.verify.title',
+    description: 'auth.verify.description',
+} satisfies AuthPageLayout;

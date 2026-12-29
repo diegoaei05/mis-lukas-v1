@@ -5,6 +5,8 @@ import { YearSwitcher } from '@/components/year-switcher';
 import { CategoryPill } from '@/lib/category-colors';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/general-report';
+import { useTranslation } from '@/hooks/use-translation';
+import type { PageLayout } from '@/types';
 
 type MonthAmount = {
     month: number;
@@ -141,6 +143,7 @@ export default function GeneralReportIndex({
     years: number[];
     months: MonthOption[];
 }) {
+    const { t } = useTranslation();
     const columnCount = 1 + months.length * 2;
     const headerScroll = useRef<HTMLDivElement>(null);
     const bodyScroll = useRef<HTMLDivElement>(null);
@@ -148,13 +151,13 @@ export default function GeneralReportIndex({
 
     return (
         <>
-            <Head title="General Report" />
+            <Head title={t('nav.generalReport')} />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
-                        <h2 className="text-xl font-semibold tracking-tight">General Report</h2>
-                        <p className="text-sm text-muted-foreground">Fixed expenses for the year, then each category with its subcategories underneath. A check marks a payment that matches the expected amount. An exclamation mark means the paid amount differs.</p>
+                        <h2 className="text-xl font-semibold tracking-tight">{t('nav.generalReport')}</h2>
+                        <p className="text-sm text-muted-foreground">{t('report.description')}</p>
                     </div>
 
                     <YearSwitcher year={year} years={years} hrefForYear={(option) => index({ query: { year: option } })} />
@@ -168,7 +171,7 @@ export default function GeneralReportIndex({
                                 <thead>
                                     <tr>
                                         <th rowSpan={2} className={cn('sticky left-0 z-40 w-64 border-r border-b border-border px-3 py-2', headerFill)}>
-                                            <span className="sr-only">Name</span>
+                                            <span className="sr-only">{t('common.name')}</span>
                                         </th>
                                         {months.map((option) => (
                                             <th key={option.value} colSpan={2} className={cn(headerMonth, option.value !== 12 && monthEdge)}>
@@ -179,8 +182,8 @@ export default function GeneralReportIndex({
                                     <tr>
                                         {months.map((option) => (
                                             <Fragment key={option.value}>
-                                                <th className={headerCurrency}>Soles</th>
-                                                <th className={cn(headerCurrency, option.value !== 12 && monthEdge)}>Dólares</th>
+                                                <th className={headerCurrency}>{t('common.soles')}</th>
+                                                <th className={cn(headerCurrency, option.value !== 12 && monthEdge)}>{t('common.dollars')}</th>
                                             </Fragment>
                                         ))}
                                     </tr>
@@ -191,17 +194,17 @@ export default function GeneralReportIndex({
 
                     <div ref={bodyScroll} onScroll={(event) => syncScroll(event.currentTarget, headerScroll.current)} className="overflow-x-auto rounded-b-(--radius-surface) border border-border bg-card">
                         <table className={tableClass}>
-                            <caption className="sr-only">Fixed and variable expenses for {year}</caption>
+                            <caption className="sr-only">{t('report.caption', { year })}</caption>
                             <ReportColumns months={months} />
                             <tbody>
                                 <tr>
-                                    <th className={cn(headingName, sectionFill)}>Fijos</th>
+                                    <th className={cn(headingName, sectionFill)}>{t('common.fixed')}</th>
                                     <td colSpan={columnCount - 1} className={sectionFill} />
                                 </tr>
                                 {groups.length === 0 ? (
                                     <tr>
                                         <td colSpan={columnCount} className={cn(rowRule, 'px-4 py-6 text-muted-foreground')}>
-                                            No fixed expenses for this year.
+                                            {t('report.emptyFixed')}
                                         </td>
                                     </tr>
                                 ) : (
@@ -233,7 +236,7 @@ export default function GeneralReportIndex({
                                                 );
                                             })}
                                             <tr>
-                                                <th className={cn(stickyName, rowRule, group.expenses.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
+                                                <th className={cn(stickyName, rowRule, group.expenses.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>{t('common.subtotal', { name: group.category })}</th>
                                                 {group.totals.map((cell) => (
                                                     <Fragment key={cell.month}>
                                                         <td className={cn(amountClass('expense', false, group.expenses.length % 2 === 1), subtotalText)}>
@@ -250,7 +253,7 @@ export default function GeneralReportIndex({
                                 )}
                                 {groups.length > 0 && (
                                     <tr>
-                                        <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Fijos</th>
+                                        <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>{t('common.subtotal', { name: t('common.fixed') })}</th>
                                         {totals.map((cell) => (
                                             <Fragment key={cell.month}>
                                                 <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
@@ -260,13 +263,13 @@ export default function GeneralReportIndex({
                                     </tr>
                                 )}
                                 <tr>
-                                    <th className={cn(headingName, sectionFill)}>Variables</th>
+                                    <th className={cn(headingName, sectionFill)}>{t('common.variable')}</th>
                                     <td colSpan={columnCount - 1} className={sectionFill} />
                                 </tr>
                                 {variableGroups.length === 0 ? (
                                     <tr>
                                         <td colSpan={columnCount} className={cn(rowRule, 'px-4 py-6 text-muted-foreground')}>
-                                            No variable expenses for this year.
+                                            {t('report.emptyVariable')}
                                         </td>
                                     </tr>
                                 ) : (
@@ -298,7 +301,7 @@ export default function GeneralReportIndex({
                                                 );
                                             })}
                                             <tr>
-                                                <th className={cn(stickyName, rowRule, group.subcategories.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
+                                                <th className={cn(stickyName, rowRule, group.subcategories.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>{t('common.subtotal', { name: group.category })}</th>
                                                 {group.totals.map((cell) => (
                                                     <Fragment key={cell.month}>
                                                         <td className={cn(amountClass('expense', false, group.subcategories.length % 2 === 1), subtotalText)}>
@@ -315,7 +318,7 @@ export default function GeneralReportIndex({
                                 )}
                                 {variableGroups.length > 0 && (
                                     <tr>
-                                        <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Variables</th>
+                                        <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>{t('common.subtotal', { name: t('common.variable') })}</th>
                                         {variableTotals.map((cell) => (
                                             <Fragment key={cell.month}>
                                                 <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
@@ -325,7 +328,7 @@ export default function GeneralReportIndex({
                                     </tr>
                                 )}
                                 <tr>
-                                    <th className={cn(stickyName, rowRule, 'bg-combined-total font-bold text-combined-total-foreground')}>Total</th>
+                                    <th className={cn(stickyName, rowRule, 'bg-combined-total font-bold text-combined-total-foreground')}>{t('common.total')}</th>
                                     {combinedTotals.map((cell) => (
                                         <Fragment key={cell.month}>
                                             <td className={amountClass('total')}>{formatAmount(cell.soles)}</td>
@@ -345,8 +348,8 @@ export default function GeneralReportIndex({
 GeneralReportIndex.layout = {
     breadcrumbs: [
         {
-            title: 'General Report',
+            title: 'nav.generalReport',
             href: index(),
         },
     ],
-};
+} satisfies PageLayout;

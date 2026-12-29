@@ -26,9 +26,9 @@ test('authenticated users can visit the dashboard', function () {
             ->where('year', 2026)
             ->has('fixedMonths', 12)
             ->has('variableMonths', 12)
-            ->where('fixedMonths.0.label', 'Enero')
+            ->where('fixedMonths.0.label', 'January')
             ->where('fixedMonths.0.soles', '0.00')
-            ->where('variableMonths.11.label', 'Diciembre'),
+            ->where('variableMonths.11.label', 'December'),
         );
 });
 
@@ -266,7 +266,7 @@ test('a month page groups fixed expenses by category and uses a paid amount', fu
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('dashboard/month')
-            ->where('monthLabel', 'Febrero')
+            ->where('monthLabel', 'February')
             ->has('soles.fixed', 1)
             ->where('soles.fixed.0.id', $vivienda->id)
             ->where('soles.fixed.0.category', 'Vivienda')

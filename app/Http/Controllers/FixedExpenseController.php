@@ -124,7 +124,7 @@ class FixedExpenseController extends Controller
             'years' => $years,
             'months' => array_map(fn (Month $monthOption): array => [
                 'value' => $monthOption->value,
-                'label' => $monthOption->name,
+                'label' => $monthOption->label(),
                 'short' => $monthOption->short(),
             ], Month::cases()),
             'currencies' => array_map(fn (Currency $currency): array => [

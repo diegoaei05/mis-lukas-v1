@@ -6,6 +6,8 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
+import { passkeyErrorMessage } from '@/lib/passkey-error';
 
 type Props = {
     routes?: {
@@ -18,7 +20,8 @@ type Props = {
 };
 
 export default function PasskeyVerify({ routes, label, loadingLabel, separator }: Props = {}) {
-    const { verify, isLoading, error, isSupported } = usePasskeyVerify({
+    const { t } = useTranslation();
+    const { verify, isLoading, errorInstance, isSupported } = usePasskeyVerify({
         ...(routes && {
             routes: {
                 options: routes.options.url,
@@ -39,9 +42,9 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator }
             <div className="grid gap-2">
                 <Button type="button" variant="outline" className="w-full" onClick={verify} disabled={isLoading}>
                     {isLoading ? <Spinner /> : <KeyRound className="h-4 w-4" />}
-                    {isLoading ? (loadingLabel ?? 'Authenticating...') : (label ?? 'Sign in with a passkey')}
+                    {isLoading ? (loadingLabel ?? t('passkeys.authenticating')) : (label ?? t('passkeys.signIn'))}
                 </Button>
-                {error && <InputError message={error} className="text-center" />}
+                {errorInstance && <InputError message={passkeyErrorMessage(errorInstance, t)} className="text-center" />}
             </div>
 
             <div className="relative my-6">
@@ -49,7 +52,7 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator }
                     <Separator className="w-full" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">{separator ?? 'Or continue with email'}</span>
+                    <span className="bg-background px-2 text-muted-foreground">{separator ?? t('passkeys.separator')}</span>
                 </div>
             </div>
         </>

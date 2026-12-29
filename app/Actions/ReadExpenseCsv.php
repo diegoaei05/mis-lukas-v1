@@ -49,7 +49,7 @@ class ReadExpenseCsv
         if ($missing !== []) {
             return ['rows' => [], 'problems' => [[
                 'line' => 1,
-                'message' => 'The first line must name every column. Missing: '.implode(', ', $missing).'.',
+                'message' => __('The first line must name every column. Missing: :columns.', ['columns' => implode(', ', $missing)]),
             ]]];
         }
 
@@ -73,7 +73,7 @@ class ReadExpenseCsv
         }
 
         if ($rows === [] && $problems === []) {
-            $problems[] = ['line' => 1, 'message' => 'The file has no expenses.'];
+            $problems[] = ['line' => 1, 'message' => __('The file has no expenses.')];
         }
 
         return ['rows' => $rows, 'problems' => $problems];
@@ -90,44 +90,44 @@ class ReadExpenseCsv
         $month = $this->month($values['mes']);
 
         if ($month === null) {
-            return $values['mes'] === '' ? 'The month is missing.' : "\"{$values['mes']}\" is not a month.";
+            return $values['mes'] === '' ? __('The month is missing.') : __('":value" is not a month.', ['value' => $values['mes']]);
         }
 
         if ($values['tipo'] === '') {
-            return 'The type is missing.';
+            return __('The type is missing.');
         }
 
         if (mb_strlen($values['tipo']) > self::MAX_TYPE_LENGTH) {
-            return 'The type is longer than '.self::MAX_TYPE_LENGTH.' characters.';
+            return __('The type is longer than :max characters.', ['max' => self::MAX_TYPE_LENGTH]);
         }
 
         if ($values['concepto'] === '') {
-            return 'The concept is missing.';
+            return __('The concept is missing.');
         }
 
         if (max(array_map(mb_strlen(...), [$values['concepto'], $values['categoria'], $values['subcategoria']])) > self::MAX_TEXT_LENGTH) {
-            return 'The concept, category, or subcategory is longer than '.self::MAX_TEXT_LENGTH.' characters.';
+            return __('The concept, category, or subcategory is longer than :max characters.', ['max' => self::MAX_TEXT_LENGTH]);
         }
 
         if ($values['categoria'] === '' && $values['subcategoria'] !== '') {
-            return "The subcategory \"{$values['subcategoria']}\" has no category.";
+            return __('The subcategory ":name" has no category.', ['name' => $values['subcategoria']]);
         }
 
         $soles = $this->amount($values['soles'], $separator);
         $dollars = $this->amount($values['dolares'], $separator);
 
         if ($soles === false || $dollars === false) {
-            return '"'.($soles === false ? $values['soles'] : $values['dolares']).'" is not a valid amount.';
+            return __('":value" is not a valid amount.', ['value' => $soles === false ? $values['soles'] : $values['dolares']]);
         }
 
         if ($soles !== null && $dollars !== null) {
-            return 'The row has an amount in both Soles and Dólares.';
+            return __('The row has an amount in both Soles and Dólares.');
         }
 
         $amount = $soles ?? $dollars;
 
         if ($amount === null) {
-            return 'The amount is missing.';
+            return __('The amount is missing.');
         }
 
         return [

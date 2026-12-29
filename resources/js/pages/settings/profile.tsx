@@ -9,24 +9,26 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { fieldErrorProps } from '@/lib/field-error';
 import { edit } from '@/routes/profile';
-import type { Auth } from '@/types';
+import type { Auth, PageLayout } from '@/types';
 import { send } from '@/routes/verification';
+import { useTranslation } from '@/hooks/use-translation';
 
 type PageProps = {
     auth: Auth;
 };
 
 export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
+    const { t } = useTranslation();
     const { auth } = usePage<PageProps>().props;
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('settings.profile.head')} />
 
-            <h1 className="sr-only">Profile settings</h1>
+            <h1 className="sr-only">{t('settings.profile.head')}</h1>
 
             <div className="space-y-6">
-                <Heading variant="small" title="Profile" description="Update your name and email address" />
+                <Heading variant="small" title={t('settings.profile.title')} description={t('settings.profile.description')} />
 
                 <Form
                     {...ProfileController.update.form()}
@@ -38,17 +40,17 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">{t('common.name')}</Label>
 
-                                <Input id="name" className="mt-1 block w-full" defaultValue={auth.user.name} name="name" required autoComplete="name" placeholder="Full name" {...fieldErrorProps('name-error', errors.name)} />
+                                <Input id="name" className="mt-1 block w-full" defaultValue={auth.user.name} name="name" required autoComplete="name" placeholder={t('auth.fullName')} {...fieldErrorProps('name-error', errors.name)} />
 
                                 <InputError id="name-error" className="mt-2" message={errors.name} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">{t('auth.email')}</Label>
 
-                                <Input id="email" type="email" className="mt-1 block w-full" defaultValue={auth.user.email} name="email" required autoComplete="username" placeholder="Email address" {...fieldErrorProps('email-error', errors.email)} />
+                                <Input id="email" type="email" className="mt-1 block w-full" defaultValue={auth.user.email} name="email" required autoComplete="username" placeholder={t('auth.email')} {...fieldErrorProps('email-error', errors.email)} />
 
                                 <InputError id="email-error" className="mt-2" message={errors.email} />
                             </div>
@@ -56,19 +58,19 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                             {mustVerifyEmail && auth.user.email_verified_at === null && (
                                 <div>
                                     <p className="-mt-4 text-sm text-muted-foreground">
-                                        Your email address is unverified.{' '}
+                                        {t('settings.profile.unverified')}{' '}
                                         <Link href={send()} as="button" className="text-foreground underline decoration-link-underline underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!">
-                                            Click here to re-send the verification email.
+                                            {t('settings.profile.resend')}
                                         </Link>
                                     </p>
 
-                                    {status === 'verification-link-sent' && <div className="mt-2 text-sm font-medium text-success">A new verification link has been sent to your email address.</div>}
+                                    {status === 'verification-link-sent' && <div className="mt-2 text-sm font-medium text-success">{t('settings.profile.sent')}</div>}
                                 </div>
                             )}
 
                             <div className="flex items-center gap-4">
                                 <Button disabled={processing} data-test="update-profile-button">
-                                    Save
+                                    {t('common.save')}
                                 </Button>
                             </div>
                         </>
@@ -84,8 +86,8 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
 Profile.layout = {
     breadcrumbs: [
         {
-            title: 'Profile settings',
+            title: 'settings.profile.head',
             href: edit(),
         },
     ],
-};
+} satisfies PageLayout;

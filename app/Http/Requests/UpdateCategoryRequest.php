@@ -90,6 +90,6 @@ class UpdateCategoryRequest extends FormRequest
      */
     protected function duplicateError(): array
     {
-        return ['name' => 'You already have a category with this name.'];
+        return ['name' => __('You already have a category with this name.')];
     }
 }

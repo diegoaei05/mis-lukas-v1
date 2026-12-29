@@ -5,6 +5,7 @@ import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
 import type { Passkey } from '@/types/auth';
+import { useTranslation } from '@/hooks/use-translation';
 
 export type Props = {
     canManagePasskeys?: boolean;
@@ -12,18 +13,20 @@ export type Props = {
 };
 
 const EmptyState = () => {
+    const { t } = useTranslation();
     return (
         <div className="p-8 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
                 <KeyRound className="h-7 w-7 text-muted-foreground" />
             </div>
-            <p className="font-medium">No passkeys yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">Add a passkey to sign in without a password</p>
+            <p className="font-medium">{t('passkeys.empty')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t('passkeys.emptyHint')}</p>
         </div>
     );
 };
 
 export default function ManagePasskeys(props: Props) {
+    const { t } = useTranslation();
     const passkeys = props.passkeys ?? [];
 
     const handleDelete = (id: number, onError: () => void) => {
@@ -43,7 +46,7 @@ export default function ManagePasskeys(props: Props) {
 
     return (
         <div className="space-y-6">
-            <Heading variant="small" title="Passkeys" description="Manage your passkeys for passwordless sign-in" />
+            <Heading variant="small" title={t('passkeys.title')} description={t('passkeys.description')} />
 
             <div className="overflow-hidden rounded-(--radius-surface) border border-border">{passkeys.length > 0 ? passkeys.map((passkey) => <PasskeyItem key={passkey.id} passkey={passkey} onDelete={handleDelete} />) : <EmptyState />}</div>
 

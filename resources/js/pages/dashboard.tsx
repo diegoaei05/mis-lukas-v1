@@ -5,6 +5,8 @@ import { show } from '@/actions/App/Http/Controllers/DashboardController';
 import { YearSwitcher } from '@/components/year-switcher';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { dashboard } from '@/routes';
+import { useTranslation } from '@/hooks/use-translation';
+import type { PageLayout } from '@/types';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -25,6 +27,7 @@ function formatAmount(amount: number): string {
 const chartColorNames = ['chart-fixed', 'chart-variable', 'chart-text', 'chart-grid'] as const;
 
 function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMonths }: { title: string; year: number; currency: 'soles' | 'dollars'; fixedMonths: MonthTotal[]; variableMonths: MonthTotal[] }) {
+    const { t } = useTranslation();
     const colors = useThemeColors(chartColorNames);
     const fixed = fixedMonths.map((month) => Number(month[currency]));
     const variables = variableMonths.map((month) => Number(month[currency]));
@@ -34,7 +37,7 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
         <section className="rounded-(--radius-surface) border border-border bg-card p-4">
             <h3 className="mb-4 text-base font-semibold">{title}</h3>
 
-            {!hasExpenses && <p className="mb-4 text-sm text-muted-foreground">No {title.toLowerCase()} for this year.</p>}
+            {!hasExpenses && <p className="mb-4 text-sm text-muted-foreground">{t('dashboard.emptyYear', { currency: title })}</p>}
 
             <div className="h-80">
                 <Bar
@@ -42,12 +45,12 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
                         labels: fixedMonths.map((month) => month.label.slice(0, 3)),
                         datasets: [
                             {
-                                label: 'Fijos',
+                                label: t('common.fixed'),
                                 data: fixed,
                                 backgroundColor: colors['chart-fixed'],
                             },
                             {
-                                label: 'Variables',
+                                label: t('common.variable'),
                                 data: variables,
                                 backgroundColor: colors['chart-variable'],
                             },
@@ -107,7 +110,7 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
                             },
                         },
                     }}
-                    aria-label={`${title} for ${year}, stacked by fixed and variable expenses`}
+                    aria-label={t('dashboard.chartLabel', { currency: title, year })}
                 />
             </div>
         </section>
@@ -115,22 +118,23 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
 }
 
 export default function Dashboard({ year, years, fixedMonths, variableMonths }: { year: number; years: number[]; fixedMonths: MonthTotal[]; variableMonths: MonthTotal[] }) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Dashboard" />
+            <Head title={t('nav.dashboard')} />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex w-full flex-col gap-0.5 sm:w-1/2">
-                        <h2 className="text-xl font-semibold tracking-tight">Dashboard</h2>
-                        <p className="text-sm text-muted-foreground">Each month is one bar. Fixed expenses sit on the bottom and variable expenses sit on top. Click a month to see its categories.</p>
+                        <h2 className="text-xl font-semibold tracking-tight">{t('nav.dashboard')}</h2>
+                        <p className="text-sm text-muted-foreground">{t('dashboard.description')}</p>
                     </div>
 
                     <YearSwitcher year={year} years={years} hrefForYear={(option) => dashboard({ query: { year: option } })} />
                 </div>
 
-                <StackedCurrencyChart title="Soles" year={year} currency="soles" fixedMonths={fixedMonths} variableMonths={variableMonths} />
-                <StackedCurrencyChart title="Dólares" year={year} currency="dollars" fixedMonths={fixedMonths} variableMonths={variableMonths} />
+                <StackedCurrencyChart title={t('common.soles')} year={year} currency="soles" fixedMonths={fixedMonths} variableMonths={variableMonths} />
+                <StackedCurrencyChart title={t('common.dollars')} year={year} currency="dollars" fixedMonths={fixedMonths} variableMonths={variableMonths} />
             </div>
         </>
     );
@@ -139,8 +143,8 @@ export default function Dashboard({ year, years, fixedMonths, variableMonths }: 
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: 'nav.dashboard',
             href: dashboard(),
         },
     ],
-};
+} satisfies PageLayout;
