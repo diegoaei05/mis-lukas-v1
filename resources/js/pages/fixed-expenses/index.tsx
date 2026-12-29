@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { YearSwitcher } from '@/components/year-switcher';
 import { CategoryPill } from '@/lib/category-colors';
+import { fieldErrorProps } from '@/lib/field-error';
 import { cn } from '@/lib/utils';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as expenseTypesIndex } from '@/routes/expense-types';
@@ -141,8 +142,8 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
                             <>
                                 <input type="hidden" name="month" value={month} />
                                 <input type="hidden" name="year" value={year} />
-                                <Input name="amount" type="text" inputMode="decimal" required defaultValue={expense.amount} aria-label={`Paid amount for ${expense.name}`} className="w-full text-center" data-test={`pay-fixed-expense-amount-${expense.id}`} />
-                                <InputError message={errors.amount ?? errors.month} />
+                                <Input name="amount" type="text" inputMode="decimal" required defaultValue={expense.amount} aria-label={`Paid amount for ${expense.name}`} className="w-full text-center" data-test={`pay-fixed-expense-amount-${expense.id}`} {...fieldErrorProps(`pay-fixed-expense-${expense.id}-error`, errors.amount ?? errors.month)} />
+                                <InputError id={`pay-fixed-expense-${expense.id}-error`} message={errors.amount ?? errors.month} />
                             </>
                         )}
                     </Form>
@@ -282,28 +283,28 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                         <input type="hidden" name="view_month" value={month} />
                                         <input type="hidden" name="view_year" value={year} />
 
-                                        <div className="grid gap-2 sm:col-span-2 lg:col-span-3">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 lg:col-span-3">
                                             <Label htmlFor="fixed-expense-name">Name</Label>
-                                            <Input id="fixed-expense-name" name="name" required maxLength={255} placeholder="Netflix" data-test="fixed-expense-name" />
-                                            <InputError message={errors.name} />
+                                            <Input id="fixed-expense-name" name="name" required maxLength={255} placeholder="Netflix" data-test="fixed-expense-name" {...fieldErrorProps('fixed-expense-name-error', errors.name)} />
+                                            <InputError id="fixed-expense-name-error" message={errors.name} />
                                         </div>
 
-                                        <div className="grid gap-2 lg:col-span-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 lg:col-span-2">
                                             <Label htmlFor="fixed-expense-amount">Usual amount</Label>
-                                            <Input id="fixed-expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="45.00" data-test="fixed-expense-amount" />
-                                            <InputError message={errors.amount} />
+                                            <Input id="fixed-expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="45.00" data-test="fixed-expense-amount" {...fieldErrorProps('fixed-expense-amount-error', errors.amount)} />
+                                            <InputError id="fixed-expense-amount-error" message={errors.amount} />
                                         </div>
 
-                                        <div className="flex items-end">
+                                        <div className="flex items-start sm:pt-5.5">
                                             <PendingButton type="submit" pending={processing} pendingLabel="Adding…" data-test="create-fixed-expense-button">
                                                 Add expense
                                             </PendingButton>
                                         </div>
 
-                                        <div className="grid gap-2 sm:col-start-1 lg:col-start-auto">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 lg:col-start-auto">
                                             <Label htmlFor="fixed-expense-type">Type</Label>
                                             <Select value={expenseTypeId} onValueChange={setExpenseTypeId}>
-                                                <SelectTrigger id="fixed-expense-type" className="w-full">
+                                                <SelectTrigger id="fixed-expense-type" className="w-full" {...fieldErrorProps('fixed-expense-type-error', errors.expense_type_id)}>
                                                     <SelectValue placeholder="Type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -314,13 +315,13 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.expense_type_id} />
+                                            <InputError id="fixed-expense-type-error" message={errors.expense_type_id} />
                                         </div>
 
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="fixed-expense-currency">Currency</Label>
                                             <Select value={currency} onValueChange={setCurrency}>
-                                                <SelectTrigger id="fixed-expense-currency" className="w-full">
+                                                <SelectTrigger id="fixed-expense-currency" className="w-full" {...fieldErrorProps('fixed-expense-currency-error', errors.currency)}>
                                                     <SelectValue placeholder="Currency" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -331,13 +332,13 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.currency} />
+                                            <InputError id="fixed-expense-currency-error" message={errors.currency} />
                                         </div>
 
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="fixed-expense-category">Category</Label>
                                             <Select value={categoryId} onValueChange={setCategoryId}>
-                                                <SelectTrigger id="fixed-expense-category" className="w-full">
+                                                <SelectTrigger id="fixed-expense-category" className="w-full" {...fieldErrorProps('fixed-expense-category-error', errors.category_id)}>
                                                     <SelectValue placeholder="Category" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -348,13 +349,13 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.category_id} />
+                                            <InputError id="fixed-expense-category-error" message={errors.category_id} />
                                         </div>
 
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="fixed-expense-subcategory">Subcategory</Label>
                                             <Select value={subcategoryId === '' ? undefined : subcategoryId} onValueChange={setSubcategoryId} disabled={subcategories.length === 0}>
-                                                <SelectTrigger id="fixed-expense-subcategory" className="w-full">
+                                                <SelectTrigger id="fixed-expense-subcategory" className="w-full" {...fieldErrorProps('fixed-expense-subcategory-error', errors.subcategory_id)}>
                                                     <SelectValue placeholder="Subcategory" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -365,7 +366,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.subcategory_id} />
+                                            <InputError id="fixed-expense-subcategory-error" message={errors.subcategory_id} />
                                         </div>
                                     </>
                                 )}
@@ -409,19 +410,19 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[64rem] table-fixed text-sm">
+                        <table className="w-full min-w-[60rem] table-fixed text-sm">
                             <caption className="sr-only">
                                 Fixed expenses for {periodLabel} {year}
                             </caption>
                             <colgroup>
-                                <col className="w-[16%]" />
+                                <col className="w-[15%]" />
                                 <col className="w-[7%]" />
-                                <col className="w-[18%]" />
-                                <col className="w-[14%]" />
+                                <col className="w-[17%]" />
+                                <col className="w-[13%]" />
                                 <col className="w-[10%]" />
                                 <col className="w-[10%]" />
-                                <col className="w-[14%]" />
-                                <col className="w-[11%]" />
+                                <col className="w-[15%]" />
+                                <col className="w-[13%]" />
                             </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>
@@ -459,7 +460,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     <td className="px-4 py-3">{expense.subcategory}</td>
                                                     <td className="px-4 py-3 whitespace-nowrap">
                                                         <span className="inline-flex items-center gap-2">
-                                                            <span className={cn('size-3 shrink-0 rounded-full', expense.endedYear === null ? 'bg-emerald-500' : 'bg-red-500')} aria-hidden />
+                                                            <span className={cn('size-3 shrink-0 rounded-full', expense.endedYear === null ? 'bg-success' : 'bg-muted-foreground')} aria-hidden />
                                                             {expense.status}
                                                         </span>
                                                     </td>
@@ -500,15 +501,15 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                         <input type="hidden" name="currency" value={editCurrency} />
                                         <input type="hidden" name="view_month" value={month} />
                                         <input type="hidden" name="view_year" value={year} />
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="edit-fixed-expense-name">Name</Label>
-                                            <Input id="edit-fixed-expense-name" name="name" required maxLength={255} defaultValue={editing.name} />
-                                            <InputError message={errors.name} />
+                                            <Input id="edit-fixed-expense-name" name="name" required maxLength={255} defaultValue={editing.name} {...fieldErrorProps('edit-fixed-expense-name-error', errors.name)} />
+                                            <InputError id="edit-fixed-expense-name-error" message={errors.name} />
                                         </div>
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="edit-fixed-expense-type">Type</Label>
                                             <Select value={editExpenseTypeId} onValueChange={setEditExpenseTypeId}>
-                                                <SelectTrigger id="edit-fixed-expense-type" className="w-full">
+                                                <SelectTrigger id="edit-fixed-expense-type" className="w-full" {...fieldErrorProps('edit-fixed-expense-type-error', errors.expense_type_id)}>
                                                     <SelectValue placeholder="Type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -519,12 +520,12 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.expense_type_id} />
+                                            <InputError id="edit-fixed-expense-type-error" message={errors.expense_type_id} />
                                         </div>
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="edit-fixed-expense-currency">Currency</Label>
                                             <Select value={editCurrency} onValueChange={setEditCurrency}>
-                                                <SelectTrigger id="edit-fixed-expense-currency" className="w-full">
+                                                <SelectTrigger id="edit-fixed-expense-currency" className="w-full" {...fieldErrorProps('edit-fixed-expense-currency-error', errors.currency)}>
                                                     <SelectValue placeholder="Currency" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -535,12 +536,12 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.currency} />
+                                            <InputError id="edit-fixed-expense-currency-error" message={errors.currency} />
                                         </div>
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="edit-fixed-expense-category">Category</Label>
                                             <Select value={editCategoryId} onValueChange={setEditCategoryId}>
-                                                <SelectTrigger id="edit-fixed-expense-category" className="w-full">
+                                                <SelectTrigger id="edit-fixed-expense-category" className="w-full" {...fieldErrorProps('edit-fixed-expense-category-error', errors.category_id)}>
                                                     <SelectValue placeholder="Category" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -551,12 +552,12 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.category_id} />
+                                            <InputError id="edit-fixed-expense-category-error" message={errors.category_id} />
                                         </div>
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="edit-fixed-expense-subcategory">Subcategory</Label>
                                             <Select value={editSubcategoryId === '' ? undefined : editSubcategoryId} onValueChange={setEditSubcategoryId} disabled={editSubcategories.length === 0}>
-                                                <SelectTrigger id="edit-fixed-expense-subcategory" className="w-full">
+                                                <SelectTrigger id="edit-fixed-expense-subcategory" className="w-full" {...fieldErrorProps('edit-fixed-expense-subcategory-error', errors.subcategory_id)}>
                                                     <SelectValue placeholder="Subcategory" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -567,12 +568,12 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.subcategory_id} />
+                                            <InputError id="edit-fixed-expense-subcategory-error" message={errors.subcategory_id} />
                                         </div>
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="edit-fixed-expense-amount">Usual amount</Label>
-                                            <Input id="edit-fixed-expense-amount" name="amount" type="text" inputMode="decimal" required defaultValue={editing.amount} />
-                                            <InputError message={errors.amount} />
+                                            <Input id="edit-fixed-expense-amount" name="amount" type="text" inputMode="decimal" required defaultValue={editing.amount} {...fieldErrorProps('edit-fixed-expense-amount-error', errors.amount)} />
+                                            <InputError id="edit-fixed-expense-amount-error" message={errors.amount} />
                                         </div>
                                         <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                             <DialogClose asChild>
@@ -591,11 +592,11 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                             <Form {...FixedExpenseController.end.form(editing.id)} errorBag={`endFixedExpense-${editing.id}`} disableWhileProcessing className="grid gap-3 border-t border-border pt-4">
                                 {({ errors, processing }) => (
                                     <>
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="end-fixed-expense-month">Last month</Label>
                                             <p className="text-sm text-muted-foreground">The expense applies through this month. Later months show a dash, unless that month was already paid.</p>
                                             <Select value={endMonth} onValueChange={setEndMonth}>
-                                                <SelectTrigger id="end-fixed-expense-month" className="w-full">
+                                                <SelectTrigger id="end-fixed-expense-month" {...fieldErrorProps('end-fixed-expense-year-error', errors.month)} className="w-full">
                                                     <SelectValue placeholder="Month" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -606,9 +607,9 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <Input id="end-fixed-expense-year" name="year" type="number" required min={2000} max={2100} value={endYear} onChange={(event) => setEndYear(event.target.value)} />
+                                            <Input id="end-fixed-expense-year" name="year" type="number" required min={2000} max={2100} value={endYear} onChange={(event) => setEndYear(event.target.value)} {...fieldErrorProps('end-fixed-expense-year-error', errors.year)} />
                                             <input type="hidden" name="month" value={endMonth} />
-                                            <InputError message={errors.month ?? errors.year} />
+                                            <InputError id="end-fixed-expense-year-error" message={errors.month ?? errors.year} />
                                         </div>
                                         <PendingButton type="submit" variant="secondary" pending={processing} pendingLabel="Ending…" data-test={`end-fixed-expense-${editing.id}`}>
                                             End expense

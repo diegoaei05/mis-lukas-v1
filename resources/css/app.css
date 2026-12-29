@@ -74,6 +74,19 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
 
+    /* Page parts: links, avatars, dialog backdrop, sign-in panel, QR code */
+    --color-link-underline: var(--link-underline);
+    --color-avatar: var(--avatar);
+    --color-avatar-foreground: var(--avatar-foreground);
+    --color-overlay: var(--overlay);
+    --color-auth-panel: var(--auth-panel);
+    --color-auth-panel-foreground: var(--auth-panel-foreground);
+    --color-qr-background: var(--qr-background);
+
+    /* Tables */
+    --color-table-header: color-mix(in srgb, var(--muted) 40%, var(--card));
+    --color-table-stripe: color-mix(in srgb, var(--muted) 26%, var(--card));
+
     /* Charts */
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -94,6 +107,10 @@
     /* General report. Subtotal uses grand-total. Total uses combined-total. */
     --color-total: var(--total);
     --color-total-foreground: var(--total-foreground);
+    --color-report-section: var(--report-section);
+    --color-report-category: var(--report-category);
+    --color-report-heading-foreground: var(--report-heading-foreground);
+    --color-subtotal-foreground: var(--subtotal-foreground);
     --color-grand-total: var(--grand-total);
     --color-combined-total: var(--combined-total);
     --color-combined-total-foreground: var(--combined-total-foreground);
@@ -143,7 +160,7 @@
     --accent-foreground: #171717;
     /* Destructive and soft destructive */
     --destructive: #e7000b;
-    --destructive-foreground: #e7000b;
+    --destructive-foreground: #ffffff;
     --destructive-hover: #b91c1c;
     --destructive-soft: #fef2f2;
     --destructive-soft-foreground: #b91c1c;
@@ -171,6 +188,25 @@
     --chart-3: #104e64;
     --chart-4: #ffb900;
     --chart-5: #fe9a00;
+    /* Dashboard charts read these through useThemeColors. */
+    --chart-fixed: #4c78a8;
+    --chart-variable: #59a14f;
+    --chart-text: #3f3f46;
+    --chart-grid: rgb(0 0 0 / 0.08);
+    --category-fallback-1: #8f7628;
+    --category-fallback-2: #737373;
+    --category-fallback-3: #4c78a8;
+    --category-fallback-4: #d4d4d4;
+    --category-fallback-5: #a1a1a1;
+    --category-fallback-6: #6f5b1e;
+    /* Page parts */
+    --link-underline: #d4d4d4;
+    --avatar: #e5e5e5;
+    --avatar-foreground: #0a0a0a;
+    --overlay: rgb(0 0 0 / 0.8);
+    --auth-panel: #18181b;
+    --auth-panel-foreground: #ffffff;
+    --qr-background: #ffffff;
     --radius: 0.625rem;
     /* Sidebar item */
     --sidebar: #fafafa;
@@ -184,6 +220,10 @@
     /* General report. Subtotal uses grand-total. Total uses combined-total. */
     --total: #f2efe5;
     --total-foreground: #0a0a0a;
+    --report-section: #242f41;
+    --report-category: #20252e;
+    --report-heading-foreground: #fafafa;
+    --subtotal-foreground: #1d4ed8;
     --grand-total: #ebe6d8;
     --combined-total: #f6d34d;
     --combined-total-foreground: #1f1f1f;
@@ -231,7 +271,7 @@
     --accent-foreground: #fafafa;
     /* Destructive and soft destructive */
     --destructive: #82181a;
-    --destructive-foreground: #fb2c36;
+    --destructive-foreground: #ffffff;
     --destructive-hover: #a51d24;
     --destructive-soft: #3f1114;
     --destructive-soft-foreground: #fca5a5;
@@ -259,11 +299,17 @@
     --chart-3: #fe9a00;
     --chart-4: #ad46ff;
     --chart-5: #ff2056;
+    --chart-text: #e4e4e7;
+    --chart-grid: rgb(255 255 255 / 0.08);
+    /* Page parts */
+    --link-underline: #737373;
+    --avatar: #404040;
+    --avatar-foreground: #fafafa;
     /* Sidebar item */
     --sidebar: #171717;
     --sidebar-foreground: #fafafa;
     --sidebar-primary: #fafafa;
-    --sidebar-primary-foreground: #fafafa;
+    --sidebar-primary-foreground: #0a0a0a;
     --sidebar-accent: #262626;
     --sidebar-accent-foreground: #fafafa;
     --sidebar-border: #262626;
@@ -271,6 +317,7 @@
     /* General report. Subtotal uses grand-total. Total uses combined-total. */
     --total: #1f1b0f;
     --total-foreground: #fafafa;
+    --subtotal-foreground: #9dbdff;
     --grand-total: #2a2411;
     --combined-total: #e2b227;
     --combined-total-foreground: #1f1f1f;

@@ -4,6 +4,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { fieldErrorProps } from '@/lib/field-error';
 import { store } from '@/routes/password/confirm';
 import { index as confirmOptions, store as confirmStore } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 import PasskeyVerify from '@/components/passkey-verify';
@@ -28,9 +29,9 @@ export default function ConfirmPassword() {
                     <div className="space-y-6">
                         <div className="grid gap-2">
                             <Label htmlFor="password">Password</Label>
-                            <PasswordInput id="password" name="password" placeholder="Password" autoComplete="current-password" autoFocus />
+                            <PasswordInput id="password" name="password" placeholder="Password" autoComplete="current-password" autoFocus {...fieldErrorProps('password-error', errors.password)} />
 
-                            <InputError message={errors.password} />
+                            <InputError id="password-error" message={errors.password} />
                         </div>
 
                         <div className="flex items-center">

@@ -45,7 +45,7 @@ export default function ManagePasskeys(props: Props) {
         <div className="space-y-6">
             <Heading variant="small" title="Passkeys" description="Manage your passkeys for passwordless sign-in" />
 
-            <div className="overflow-hidden rounded-lg border border-border">{passkeys.length > 0 ? passkeys.map((passkey) => <PasskeyItem key={passkey.id} passkey={passkey} onDelete={handleDelete} />) : <EmptyState />}</div>
+            <div className="overflow-hidden rounded-(--radius-surface) border border-border">{passkeys.length > 0 ? passkeys.map((passkey) => <PasskeyItem key={passkey.id} passkey={passkey} onDelete={handleDelete} />) : <EmptyState />}</div>
 
             <PasskeyRegistration onSuccess={handleRegisterSuccess} />
         </div>

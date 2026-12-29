@@ -1,8 +1,8 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { show, subcategories } from '@/actions/App/Http/Controllers/DashboardController';
 import CategoryRing, { type RingSlice } from '@/components/category-ring';
+import { SegmentedLinks } from '@/components/segmented-links';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 
 const months = [
@@ -55,15 +55,7 @@ export default function DashboardMonth({ year, month, monthLabel, soles, dollars
                     Back to {year}
                 </TextLink>
 
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Month">
-                    {months.map((option) => (
-                        <Button key={option.value} variant={option.value === month ? 'default' : 'outline'} size="sm" asChild>
-                            <Link href={show.url({ year, month: option.value })} preserveScroll aria-current={option.value === month ? 'page' : undefined}>
-                                {option.label}
-                            </Link>
-                        </Button>
-                    ))}
-                </div>
+                <SegmentedLinks label="Month" links={months.map((option) => ({ key: option.value, label: option.label, href: show.url({ year, month: option.value }), current: option.value === month }))} />
 
                 <div className="flex flex-col gap-2">
                     <h2 className="text-xl font-semibold tracking-tight">

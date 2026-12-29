@@ -12,11 +12,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { YearSwitcher } from '@/components/year-switcher';
 import { CategoryPill } from '@/lib/category-colors';
+import { fieldErrorProps } from '@/lib/field-error';
 import { cn } from '@/lib/utils';
 import { index as expenseTypesIndex } from '@/routes/expense-types';
 import { index } from '@/routes/expenses';
 
-const stripeFill = 'bg-[color-mix(in_srgb,var(--muted)_26%,var(--card))]';
+const stripeFill = 'bg-table-stripe';
 
 type ExpenseRow = {
     id: number;
@@ -124,9 +125,9 @@ function AmountPill({ amount }: { amount: string | null }) {
 
 function RowSelect({ id, value, onValueChange, options, disabled = false, error, emptyLabel, className = 'w-full min-w-0' }: { id: string; value: string; onValueChange: (value: string) => void; options: { value: string; label: string }[]; disabled?: boolean; error?: string; emptyLabel?: string; className?: string }) {
     return (
-        <div className={`grid min-w-0 gap-1 overflow-hidden ${className}`}>
+        <div className={`grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 ${className}`}>
             <Select value={value === '' ? emptyChoice : value} onValueChange={(next) => onValueChange(next === emptyChoice ? '' : next)} disabled={disabled}>
-                <SelectTrigger id={id} className="h-8 w-full">
+                <SelectTrigger id={id} className="h-8 w-full" {...fieldErrorProps(`${id}-error`, error)}>
                     <SelectValue placeholder={emptyLabel ?? 'Select'} />
                 </SelectTrigger>
                 <SelectContent>
@@ -138,7 +139,7 @@ function RowSelect({ id, value, onValueChange, options, disabled = false, error,
                     ))}
                 </SelectContent>
             </Select>
-            <InputError message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </div>
     );
 }
@@ -146,8 +147,8 @@ function RowSelect({ id, value, onValueChange, options, disabled = false, error,
 function AmountEditor({ id, amount, error, onAmount }: { id: string; amount: string; error?: string; onAmount: (amount: string) => void }) {
     return (
         <div className="grid w-full min-w-0 gap-1">
-            <Input id={id} value={amount} inputMode="decimal" onChange={(event) => onAmount(event.target.value)} className="h-8 text-right" />
-            <InputError message={error} />
+            <Input id={id} value={amount} inputMode="decimal" onChange={(event) => onAmount(event.target.value)} className="h-8 text-right" {...fieldErrorProps(`${id}-error`, error)} />
+            <InputError id={`${id}-error`} message={error} />
         </div>
     );
 }
@@ -309,28 +310,28 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                         <input type="hidden" name="subcategory_id" value={subcategoryId} />
                                         <input type="hidden" name="currency" value={currency} />
 
-                                        <div className="grid gap-2 sm:col-span-2 lg:col-span-3">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 lg:col-span-3">
                                             <Label htmlFor="expense-concept">Concept</Label>
-                                            <Input ref={conceptRef} id="expense-concept" name="concept" required autoFocus maxLength={255} placeholder="Koanna - Rest" data-test="expense-concept" />
-                                            <InputError message={errors.concept} />
+                                            <Input ref={conceptRef} id="expense-concept" name="concept" required autoFocus maxLength={255} placeholder="Koanna - Rest" data-test="expense-concept" {...fieldErrorProps('expense-concept-error', errors.concept)} />
+                                            <InputError id="expense-concept-error" message={errors.concept} />
                                         </div>
 
-                                        <div className="grid gap-2 lg:col-span-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 lg:col-span-2">
                                             <Label htmlFor="expense-amount">Amount</Label>
-                                            <Input id="expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="47.00" data-test="expense-amount" />
-                                            <InputError message={errors.amount} />
+                                            <Input id="expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="47.00" data-test="expense-amount" {...fieldErrorProps('expense-amount-error', errors.amount)} />
+                                            <InputError id="expense-amount-error" message={errors.amount} />
                                         </div>
 
-                                        <div className="flex items-end">
+                                        <div className="flex items-start sm:pt-5.5">
                                             <PendingButton type="submit" pending={processing} pendingLabel="Adding…" data-test="create-expense-button">
                                                 Add expense
                                             </PendingButton>
                                         </div>
 
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="expense-month">Month</Label>
                                             <Select value={month} onValueChange={setMonth}>
-                                                <SelectTrigger id="expense-month" className="w-full">
+                                                <SelectTrigger id="expense-month" className="w-full" {...fieldErrorProps('expense-month-error', errors.month)}>
                                                     <SelectValue placeholder="Month" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -341,13 +342,13 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.month} />
+                                            <InputError id="expense-month-error" message={errors.month} />
                                         </div>
 
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="expense-type">Type</Label>
                                             <Select value={expenseTypeId} onValueChange={setExpenseTypeId}>
-                                                <SelectTrigger id="expense-type" className="w-full">
+                                                <SelectTrigger id="expense-type" className="w-full" {...fieldErrorProps('expense-type-error', errors.expense_type_id)}>
                                                     <SelectValue placeholder="Type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -358,13 +359,13 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.expense_type_id} />
+                                            <InputError id="expense-type-error" message={errors.expense_type_id} />
                                         </div>
 
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="expense-currency">Currency</Label>
                                             <Select value={currency} onValueChange={setCurrency}>
-                                                <SelectTrigger id="expense-currency" className="w-full">
+                                                <SelectTrigger id="expense-currency" className="w-full" {...fieldErrorProps('expense-currency-error', errors.currency)}>
                                                     <SelectValue placeholder="Currency" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -375,10 +376,10 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.currency} />
+                                            <InputError id="expense-currency-error" message={errors.currency} />
                                         </div>
 
-                                        <div className="grid gap-2 sm:col-start-1 lg:col-start-auto">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 lg:col-start-auto">
                                             <Label htmlFor="expense-category">
                                                 Category
                                                 <span className="font-normal text-muted-foreground"> (optional)</span>
@@ -389,7 +390,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                     setCategoryId(value === emptyChoice ? '' : value);
                                                 }}
                                             >
-                                                <SelectTrigger id="expense-category" className="w-full">
+                                                <SelectTrigger id="expense-category" className="w-full" {...fieldErrorProps('expense-category-error', errors.category_id)}>
                                                     <SelectValue placeholder="Optional" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -401,10 +402,10 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.category_id} />
+                                            <InputError id="expense-category-error" message={errors.category_id} />
                                         </div>
 
-                                        <div className="grid gap-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
                                             <Label htmlFor="expense-subcategory">
                                                 Subcategory
                                                 <span className="font-normal text-muted-foreground"> (optional)</span>
@@ -416,7 +417,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                 }}
                                                 disabled={categoryId === ''}
                                             >
-                                                <SelectTrigger id="expense-subcategory" className="w-full">
+                                                <SelectTrigger id="expense-subcategory" className="w-full" {...fieldErrorProps('expense-subcategory-error', errors.subcategory_id)}>
                                                     <SelectValue placeholder="Optional" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -428,7 +429,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <InputError message={errors.subcategory_id} />
+                                            <InputError id="expense-subcategory-error" message={errors.subcategory_id} />
                                         </div>
                                     </>
                                 )}
@@ -485,16 +486,16 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full table-fixed text-sm [&_td]:break-words [&_th]:break-words">
+                        <table className="w-full min-w-[60rem] table-fixed text-sm [&_td]:break-words [&_th]:break-words">
                             <caption className="sr-only">Your expenses</caption>
                             <colgroup>
                                 <col className="w-[12%]" />
                                 <col className="w-[7%]" />
-                                <col className="w-[24%]" />
-                                <col className="w-[12%]" />
-                                <col className="w-[17%]" />
-                                <col className="w-[8%]" />
-                                <col className="w-[8%]" />
+                                <col className="w-[20%]" />
+                                <col className="w-[13%]" />
+                                <col className="w-[14%]" />
+                                <col className="w-[11%]" />
+                                <col className="w-[11%]" />
                                 <col className="w-[12%]" />
                             </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
@@ -559,9 +560,9 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                 </td>
                                                 <td className="px-4 py-2">
                                                     {editing ? (
-                                                        <div className="grid w-full min-w-0 gap-1 overflow-hidden">
-                                                            <Input id={`expense-${expense.id}-concept`} value={filing.data.concept} maxLength={255} onChange={(event) => filing.setData('concept', event.target.value)} className="h-8" />
-                                                            <InputError message={filing.errors.concept} />
+                                                        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
+                                                            <Input id={`expense-${expense.id}-concept`} value={filing.data.concept} maxLength={255} onChange={(event) => filing.setData('concept', event.target.value)} className="h-8" {...fieldErrorProps(`expense-${expense.id}-concept-error`, filing.errors.concept)} />
+                                                            <InputError id={`expense-${expense.id}-concept-error`} message={filing.errors.concept} />
                                                         </div>
                                                     ) : (
                                                         expense.concept
@@ -599,7 +600,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                             error={filing.errors.subcategory_id}
                                                         />
                                                     ) : expense.subcategory === null || expense.subcategory === '' ? (
-                                                        <span className="font-medium text-white">-</span>
+                                                        <span className="font-medium">-</span>
                                                     ) : (
                                                         <span className="break-words">{expense.subcategory}</span>
                                                     )}

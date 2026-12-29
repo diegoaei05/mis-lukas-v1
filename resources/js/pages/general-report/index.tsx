@@ -63,15 +63,15 @@ function formatAmount(amount: string | null): string {
 
 const monthEdge = 'border-r border-border';
 
-const headerFill = 'bg-[color-mix(in_srgb,var(--muted)_40%,var(--card))]';
+const headerFill = 'bg-table-header';
 
-const stripeFill = 'bg-[color-mix(in_srgb,var(--muted)_26%,var(--card))]';
+const stripeFill = 'bg-table-stripe';
 
-const categoryFill = 'bg-[#20252e] text-[#fafafa]';
+const categoryFill = 'bg-report-category text-report-heading-foreground';
 
-const sectionFill = 'bg-[#242f41] text-[#fafafa]';
+const sectionFill = 'bg-report-section text-report-heading-foreground';
 
-const subtotalText = 'text-[#9dbdff]';
+const subtotalText = 'text-subtotal-foreground';
 
 const headerMonth = cn('border-b border-border px-2 py-2 text-center font-semibold text-foreground', headerFill);
 
@@ -154,7 +154,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                     <div
                         ref={headerScroll}
                         onScroll={(event) => syncScroll(event.currentTarget, bodyScroll.current)}
-                        className="overflow-x-auto rounded-t-xl border border-b-0 border-border bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        className="overflow-x-auto rounded-t-(--radius-surface) border border-b-0 border-border bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
                         <table className={tableClass}>
                             <ReportColumns months={months} />
@@ -182,7 +182,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                     </div>
                 </div>
 
-                <div ref={bodyScroll} onScroll={(event) => syncScroll(event.currentTarget, headerScroll.current)} className="overflow-x-auto rounded-b-xl border border-border bg-card">
+                <div ref={bodyScroll} onScroll={(event) => syncScroll(event.currentTarget, headerScroll.current)} className="overflow-x-auto rounded-b-(--radius-surface) border border-border bg-card">
                     <table className={tableClass}>
                         <caption className="sr-only">Fixed and variable expenses for {year}</caption>
                         <ReportColumns months={months} />

@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { categoryFillClass } from '@/lib/category-colors';
+import { fieldErrorProps } from '@/lib/field-error';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/categories';
 
@@ -37,7 +38,7 @@ function ColorSelect({ id, colors, value, onValueChange, testPrefix, error }: { 
         <div className="grid w-full gap-2 sm:w-44">
             <Label htmlFor={id}>Color</Label>
             <Select value={value === '' ? undefined : value} onValueChange={onValueChange}>
-                <SelectTrigger id={id} className="w-full" data-test={`${testPrefix}-color`}>
+                <SelectTrigger id={id} className="w-full" data-test={`${testPrefix}-color`} {...fieldErrorProps(`${id}-error`, error)}>
                     <SelectValue placeholder="Color" />
                 </SelectTrigger>
                 <SelectContent>
@@ -52,7 +53,7 @@ function ColorSelect({ id, colors, value, onValueChange, testPrefix, error }: { 
                 </SelectContent>
             </Select>
             <input type="hidden" name="color" value={value} required data-test={`${testPrefix}-color-value`} />
-            <InputError message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </div>
     );
 }
@@ -78,8 +79,8 @@ function NewCategoryFields({ colors, color, onColorChange, errors, processing, w
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor="category-name">New category</Label>
-                <Input id="category-name" name="name" required placeholder="New category" data-test="category-name" />
-                <InputError message={errors.name} />
+                <Input id="category-name" name="name" required placeholder="New category" data-test="category-name" {...fieldErrorProps('category-name-error', errors.name)} />
+                <InputError id="category-name-error" message={errors.name} />
             </div>
             <ColorSelect id="category-color" colors={colors} value={color} onValueChange={onColorChange} testPrefix="category" error={errors.color} />
             <PendingButton type="submit" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test="create-category-button">
@@ -112,8 +113,8 @@ function SubcategoryNameFields({ subcategoryId, name, colors, color, onColorChan
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor={`update-subcategory-name-${subcategoryId}`}>Subcategory</Label>
-                <Input id={`update-subcategory-name-${subcategoryId}`} name="name" required defaultValue={name} data-test={`update-subcategory-name-${subcategoryId}`} />
-                <InputError message={errors.name} />
+                <Input id={`update-subcategory-name-${subcategoryId}`} name="name" required defaultValue={name} data-test={`update-subcategory-name-${subcategoryId}`} {...fieldErrorProps(`update-subcategory-name-${subcategoryId}-error`, errors.name)} />
+                <InputError id={`update-subcategory-name-${subcategoryId}-error`} message={errors.name} />
             </div>
             <ColorSelect id={`update-subcategory-color-${subcategoryId}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`update-subcategory-${subcategoryId}`} error={errors.color} />
             <IconButton icon={Check} tooltip="Save" type="submit" variant="default" size="icon-sm" pending={processing} className="sm:mt-6" aria-label={`Save ${name}`} data-test={`update-subcategory-button-${subcategoryId}`} />
@@ -142,8 +143,8 @@ function NewSubcategoryFields({ categoryId, categoryName, colors, color, onColor
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor={`subcategory-name-${categoryId}`}>Subcategory</Label>
-                <Input id={`subcategory-name-${categoryId}`} name="name" required placeholder={`Add a subcategory to ${categoryName}`} data-test={`subcategory-name-${categoryId}`} />
-                <InputError message={errors.name} />
+                <Input id={`subcategory-name-${categoryId}`} name="name" required placeholder={`Add a subcategory to ${categoryName}`} data-test={`subcategory-name-${categoryId}`} {...fieldErrorProps(`subcategory-name-${categoryId}-error`, errors.name)} />
+                <InputError id={`subcategory-name-${categoryId}-error`} message={errors.name} />
             </div>
             <ColorSelect id={`subcategory-color-${categoryId}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`subcategory-${categoryId}`} error={errors.color} />
             <PendingButton type="submit" variant="outline" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test={`create-subcategory-button-${categoryId}`}>
@@ -174,8 +175,8 @@ function UpdateCategoryFields({ category, colors, color, onColorChange, errors, 
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor={`update-category-name-${category.id}`}>Category name</Label>
-                <Input id={`update-category-name-${category.id}`} name="name" required defaultValue={category.name} data-test={`update-category-name-${category.id}`} />
-                <InputError message={errors.name} />
+                <Input id={`update-category-name-${category.id}`} name="name" required defaultValue={category.name} data-test={`update-category-name-${category.id}`} {...fieldErrorProps(`update-category-name-${category.id}-error`, errors.name)} />
+                <InputError id={`update-category-name-${category.id}-error`} message={errors.name} />
             </div>
             <ColorSelect id={`update-category-color-${category.id}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`update-category-${category.id}`} error={errors.color} />
             <PendingButton type="submit" pending={processing} pendingLabel="Saving…" className="sm:mt-6" data-test={`update-category-button-${category.id}`}>

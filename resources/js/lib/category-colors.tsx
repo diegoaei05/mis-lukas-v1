@@ -25,7 +25,7 @@ export function categoryFillClass(color: string | null): string {
 
 export function CategoryPill({ label, color }: { label: string | null; color: string | null }) {
     if (label === null || label === '') {
-        return <span className="font-medium text-white">-</span>;
+        return <span className="font-medium">-</span>;
     }
 
     const fill = categoryFillClass(color);

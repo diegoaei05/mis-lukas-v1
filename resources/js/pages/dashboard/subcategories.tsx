@@ -1,8 +1,8 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { show, subcategories } from '@/actions/App/Http/Controllers/DashboardController';
 import CategoryRing, { type RingSlice } from '@/components/category-ring';
+import { SegmentedLinks } from '@/components/segmented-links';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 
 type CategoryOption = {
@@ -37,15 +37,7 @@ export default function DashboardSubcategories({ year, month, monthLabel, catego
                     Back to {monthLabel}
                 </TextLink>
 
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
-                    {categories.map((option) => (
-                        <Button key={option.id} variant={option.id === categoryId ? 'default' : 'outline'} size="sm" asChild>
-                            <Link href={subcategories.url({ year, month, category: option.id })} preserveScroll aria-current={option.id === categoryId ? 'page' : undefined}>
-                                {option.name}
-                            </Link>
-                        </Button>
-                    ))}
-                </div>
+                <SegmentedLinks label="Category" links={categories.map((option) => ({ key: option.id, label: option.name, href: subcategories.url({ year, month, category: option.id }), current: option.id === categoryId }))} />
 
                 <div className="flex flex-col gap-2">
                     <h2 className="text-xl font-semibold tracking-tight">{category}</h2>
