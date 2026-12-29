@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('currency', 3);
             $table->decimal('amount', 12, 2);
+            $table->unsignedSmallInteger('ended_year')->nullable();
+            $table->unsignedTinyInteger('ended_month')->nullable();
             $table->timestamps();
 
             $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
