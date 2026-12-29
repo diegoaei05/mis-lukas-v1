@@ -70,6 +70,28 @@ DELETE /expenses/{expense}
 
 A successful delete redirects to `expenses.index` for that year and flashes a toast.
 
+```text
+POST /expenses/import/preview
+POST /expenses/import
+  ImportExpensesRequest
+    a .csv file of at most 1 MB, and a year from 2000 through 2100
+  ReadExpenseCsv
+    the first line names Mes, Tipo, Concepto, Categoría, Subcategoría, Soles, and Dólares, in any order
+    commas or semicolons separate the columns, and the Windows encoding is accepted
+    amounts such as 45,00 and 1,828.00 are accepted
+    a row with a mistake is reported with its line number
+  ImportExpenses
+    rows already saved in that year are left out
+    preview: counts, totals, and new names as JSON; nothing is saved
+    import: one transaction that creates the missing types, categories, and subcategories, then the expenses
+```
+
+Import CSV sits beside the year buttons and opens a dialog with the file and the year, which starts as the selected year. Choosing a file shows the preview. Import stays disabled while the file has a problem or has nothing new. The file is read and checked again on import, and a file with any problem saves nothing.
+
+A row is already saved when an expense in that year has the same month, type, concept, category, subcategory, currency, and amount. Capital letters and extra spaces are ignored. Repeats are counted: three equal rows with two saved add one. A row whose expense was edited in the app counts as new.
+
+A type created by an import uses its acronym as its description. A category created by an import has no color until one is chosen. Fixed expenses are not imported.
+
 `month`, `year`, `concept`, `currency`, and `amount` are the only fillable attributes. `user_id`, `expense_type_id`, `category_id`, and `subcategory_id` are set from the signed-in user and the chosen type, category, and subcategory, so a submitted `user_id` is ignored. When a subcategory is chosen, its category is stored as well. Two rows may share a concept.
 
 Deleting the user deletes their expenses first, and then their expense types and categories. An expense type or a subcategory that still has expenses cannot be deleted.
