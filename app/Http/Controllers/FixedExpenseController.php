@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\HasYearRange;
 use App\Enums\Currency;
 use App\Enums\Month;
 use App\Http\Requests\EndFixedExpenseRequest;
@@ -20,6 +21,8 @@ use Inertia\Response;
 
 class FixedExpenseController extends Controller
 {
+    use HasYearRange;
+
     /**
      * Show the signed-in user's fixed expenses for one month.
      */
@@ -34,13 +37,7 @@ class FixedExpenseController extends Controller
             ->pluck('year')
             ->map(fn (mixed $paidYear): int => (int) $paidYear);
 
-        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
-            ->merge($paidYears)
-            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
+        $years = $this->yearOptions($year, $paidYears);
 
         $fixedExpenses = $request->user()
             ->fixedExpenses()
@@ -134,7 +131,7 @@ class FixedExpenseController extends Controller
         $fixedExpense = new FixedExpense($request->safe()->only(['name', 'currency', 'amount']));
         $fixedExpense->expenseType()->associate($request->expenseType());
         $fixedExpense->subcategory()->associate($request->subcategory());
-        $request->user()->fixedExpenses()->save($fixedExpense);
+        $request->saveUnique(fn () => $request->user()->fixedExpenses()->save($fixedExpense));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense created.')]);
 
@@ -151,7 +148,7 @@ class FixedExpenseController extends Controller
         $fixedExpense->fill($request->safe()->only(['name', 'currency', 'amount']));
         $fixedExpense->expenseType()->associate($request->expenseType());
         $fixedExpense->subcategory()->associate($request->subcategory());
-        $fixedExpense->save();
+        $request->saveUnique(fn (): bool => $fixedExpense->save());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense updated.')]);
 
@@ -222,10 +219,6 @@ class FixedExpenseController extends Controller
             $month = (int) now()->month;
         }
 
-        if ($year < 2000 || $year > 2100) {
-            $year = (int) now()->year;
-        }
-
-        return [$month, $year];
+        return [$month, $this->yearOrCurrent($year)];
     }
 }

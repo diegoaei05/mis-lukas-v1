@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\HasYearRange;
 use App\Enums\Currency;
 use App\Enums\Month;
 use App\Models\Category;
@@ -16,6 +17,8 @@ use Inertia\Response;
 
 class GeneralReportController extends Controller
 {
+    use HasYearRange;
+
     /**
      * Category bands, in the order of the fixed-expenses sheet.
      *
@@ -71,7 +74,7 @@ class GeneralReportController extends Controller
      */
     public function index(Request $request): Response
     {
-        $year = $this->year($request->integer('year'));
+        $year = $this->yearOrCurrent($request->integer('year'));
 
         $recordedYears = $request->user()
             ->expenses()
@@ -86,14 +89,7 @@ class GeneralReportController extends Controller
             ->pluck('year')
             ->map(fn (mixed $paidYear): int => (int) $paidYear);
 
-        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
-            ->merge($recordedYears)
-            ->merge($paidYears)
-            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
+        $years = $this->yearOptions($year, $recordedYears->merge($paidYears));
 
         $groups = $request->user()
             ->fixedExpenses()
@@ -159,7 +155,7 @@ class GeneralReportController extends Controller
      *
      * @param  Collection<int, Category>  $categories
      * @param  Collection<int, Expense>  $expenses
-     * @return list<array{category: string, color: string|null, subcategories: list<array{id: int, name: string, months: array<int, array{month: int, soles: string|null, dollars: string|null}>}>, totals: array<int, array{month: int, soles: string|null, dollars: string|null}>}>
+     * @return list<array{category: string, color: string|null, subcategories: list<array{id: int, name: string, months: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>}>, totals: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>}>
      */
     private function variableGroups(Collection $categories, Collection $expenses): array
     {
@@ -228,7 +224,7 @@ class GeneralReportController extends Controller
             ]);
         }
 
-        return $groups->all();
+        return array_values($groups->all());
     }
 
     /**
@@ -255,24 +251,12 @@ class GeneralReportController extends Controller
     }
 
     /**
-     * Keep a requested year inside the range the form allows.
-     */
-    private function year(int $year): int
-    {
-        if ($year < 2000 || $year > 2100) {
-            return (int) now()->year;
-        }
-
-        return $year;
-    }
-
-    /**
      * Build the twelve month cells for one expense.
      *
      * A recorded payment replaces the usual amount for that month.
      * A month after the expense ended, with no payment, is a dash and is left out of the totals.
      *
-     * @return array<int, array{month: int, soles: string|null, dollars: string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
+     * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
      */
     private function expenseMonths(FixedExpense $fixedExpense, int $year): array
     {
@@ -281,7 +265,7 @@ class GeneralReportController extends Controller
         return array_map(function (Month $month) use ($fixedExpense, $payments, $year): array {
             $payment = $payments->get($month->value);
             $amount = $fixedExpense->amountDuring($year, $month->value, $payment);
-            $changed = $payment !== null && bccomp((string) $payment->amount, (string) $fixedExpense->amount, 2) !== 0;
+            $changed = $payment !== null && bccomp($payment->amount, $fixedExpense->amount, 2) !== 0;
             $dash = $amount === null && ! $fixedExpense->appliesDuring($year, $month->value);
 
             return [
@@ -302,7 +286,7 @@ class GeneralReportController extends Controller
      * A month with no purchase stays empty.
      *
      * @param  Collection<int, Expense>  $expenses
-     * @return array<int, array{month: int, soles: string|null, dollars: string|null}>
+     * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>
      */
     private function subcategoryMonths(Collection $expenses): array
     {
@@ -331,33 +315,36 @@ class GeneralReportController extends Controller
     /**
      * Add Soles and Dólares down a set of month rows.
      *
-     * @param  array<int, array<int, array{month: int, soles: string|null, dollars: string|null}>>  $monthRows
-     * @return array<int, array{month: int, soles: string|null, dollars: string|null}>
+     * @param  array<int, array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>>  $monthRows
+     * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>
      */
     private function sumMonths(array $monthRows): array
     {
-        $totals = [];
+        return array_map(function (Month $month) use ($monthRows): array {
+            $soles = null;
+            $dollars = null;
 
-        foreach (Month::cases() as $month) {
-            $totals[$month->value] = [
-                'month' => $month->value,
-                'soles' => null,
-                'dollars' => null,
-            ];
-        }
+            foreach ($monthRows as $row) {
+                foreach ($row as $cell) {
+                    if ($cell['month'] !== $month->value) {
+                        continue;
+                    }
 
-        foreach ($monthRows as $row) {
-            foreach ($row as $cell) {
-                $totals[$cell['month']]['soles'] = $this->addMoney($totals[$cell['month']]['soles'], $cell['soles']);
-                $totals[$cell['month']]['dollars'] = $this->addMoney($totals[$cell['month']]['dollars'], $cell['dollars']);
+                    $soles = $this->addMoney($soles, $cell['soles']);
+                    $dollars = $this->addMoney($dollars, $cell['dollars']);
+                }
             }
-        }
 
-        return array_values($totals);
+            return ['month' => $month->value, 'soles' => $soles, 'dollars' => $dollars];
+        }, Month::cases());
     }
 
     /**
      * Add two money strings. An empty side leaves the other side unchanged.
+     *
+     * @param  numeric-string|null  $left
+     * @param  numeric-string|null  $right
+     * @return numeric-string|null
      */
     private function addMoney(?string $left, ?string $right): ?string
     {

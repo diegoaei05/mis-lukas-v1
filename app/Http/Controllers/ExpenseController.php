@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\HasYearRange;
 use App\Enums\Currency;
 use App\Enums\Month;
 use App\Http\Requests\StoreExpenseRequest;
@@ -18,6 +19,8 @@ use Inertia\Response;
 
 class ExpenseController extends Controller
 {
+    use HasYearRange;
+
     /**
      * Page sizes the expenses table accepts.
      *
@@ -30,7 +33,7 @@ class ExpenseController extends Controller
      */
     public function index(Request $request): Response
     {
-        $year = $this->year($request->integer('year'));
+        $year = $this->yearOrCurrent($request->integer('year'));
 
         $recordedYears = $request->user()
             ->expenses()
@@ -39,13 +42,7 @@ class ExpenseController extends Controller
             ->pluck('year')
             ->map(fn (mixed $recordedYear): int => (int) $recordedYear);
 
-        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
-            ->merge($recordedYears)
-            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
+        $years = $this->yearOptions($year, $recordedYears);
 
         $concept = $this->concept($request);
         $months = $this->months($request);
@@ -79,7 +76,7 @@ class ExpenseController extends Controller
                 'type' => $expense->expenseType->acronym,
                 'typeId' => $expense->expense_type_id,
                 'concept' => $expense->concept,
-                'category' => $expense->category?->name ?? $expense->subcategory?->category?->name,
+                'category' => ($expense->category ?? $expense->subcategory?->category)?->name,
                 'categoryId' => $expense->category_id ?? $expense->subcategory?->category_id,
                 'categoryColor' => ($expense->category ?? $expense->subcategory?->category)?->color?->value,
                 'subcategory' => $expense->subcategory?->name,
@@ -226,18 +223,6 @@ class ExpenseController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Expense deleted.')]);
 
         return to_route('expenses.index', ['year' => $year]);
-    }
-
-    /**
-     * Keep a requested year inside the range an expense allows.
-     */
-    private function year(int $year): int
-    {
-        if ($year < 2000 || $year > 2100) {
-            return (int) now()->year;
-        }
-
-        return $year;
     }
 
     /**

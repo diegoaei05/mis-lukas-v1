@@ -3,21 +3,21 @@
 namespace App\Models;
 
 use App\Enums\CategoryColor;
+use Carbon\CarbonImmutable;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $user_id
  * @property string $name
  * @property CategoryColor|null $color
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['name', 'color'])]
 class Category extends Model
@@ -39,6 +39,8 @@ class Category extends Model
 
     /**
      * Get the user who owns the category.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -47,6 +49,8 @@ class Category extends Model
 
     /**
      * Get the subcategories that belong to the category.
+     *
+     * @return HasMany<Subcategory, $this>
      */
     public function subcategories(): HasMany
     {
@@ -55,6 +59,8 @@ class Category extends Model
 
     /**
      * Get the expenses filed under this category.
+     *
+     * @return HasMany<Expense, $this>
      */
     public function expenses(): HasMany
     {

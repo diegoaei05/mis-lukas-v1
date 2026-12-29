@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DestroyFixedExpensePaymentRequest;
 use App\Http\Requests\StoreFixedExpensePaymentRequest;
 use App\Models\FixedExpense;
+use App\Models\FixedExpensePayment;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
@@ -15,7 +16,7 @@ class FixedExpensePaymentController extends Controller
      */
     public function store(StoreFixedExpensePaymentRequest $request, FixedExpense $fixedExpense): RedirectResponse
     {
-        $fixedExpense->payments()->create($request->safe()->only(['year', 'month', 'amount']));
+        $request->saveUnique(fn (): FixedExpensePayment => $fixedExpense->payments()->create($request->safe()->only(['year', 'month', 'amount'])));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense marked paid.')]);
 

@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\AmountValidationRules;
+use App\Concerns\HasYearRange;
+use App\Concerns\SavesUniqueRecords;
 use App\Enums\Month;
 use App\Models\FixedExpense;
 use Illuminate\Auth\Access\Response;
@@ -13,6 +16,8 @@ use Illuminate\Validation\Validator;
 
 class StoreFixedExpensePaymentRequest extends FormRequest
 {
+    use AmountValidationRules, HasYearRange, SavesUniqueRecords;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -35,14 +40,7 @@ class StoreFixedExpensePaymentRequest extends FormRequest
         $fixedExpense = $this->route('fixedExpense');
 
         $this->errorBag = 'payment-'.($fixedExpense instanceof FixedExpense ? $fixedExpense->id : 'unknown');
-
-        $amount = $this->input('amount');
-
-        if (is_string($amount) && str_contains($amount, ',') && ! str_contains($amount, '.')) {
-            $this->merge([
-                'amount' => str_replace(',', '.', trim($amount)),
-            ]);
-        }
+        $this->normalizeAmount();
     }
 
     /**
@@ -54,8 +52,8 @@ class StoreFixedExpensePaymentRequest extends FormRequest
     {
         return [
             'month' => ['required', Rule::enum(Month::class)],
-            'year' => ['required', 'integer', 'between:2000,2100'],
-            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
+            'year' => $this->yearRules(),
+            'amount' => $this->amountRules(),
         ];
     }
 
@@ -84,7 +82,7 @@ class StoreFixedExpensePaymentRequest extends FormRequest
                     ->exists();
 
                 if ($alreadyPaid) {
-                    $validator->errors()->add('amount', 'This expense is already marked paid for this month.');
+                    $validator->errors()->add('amount', $this->duplicateError()['amount']);
 
                     return;
                 }
@@ -94,5 +92,15 @@ class StoreFixedExpensePaymentRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /**
+     * The field and message to show when the record already exists.
+     *
+     * @return array{amount: string}
+     */
+    protected function duplicateError(): array
+    {
+        return ['amount' => 'This expense is already marked paid for this month.'];
     }
 }

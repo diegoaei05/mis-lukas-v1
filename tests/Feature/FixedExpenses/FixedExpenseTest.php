@@ -10,6 +10,7 @@ use App\Models\Subcategory;
 use App\Models\User;
 use Database\Seeders\FixedExpenseSeeder;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -732,3 +733,24 @@ test('guests cannot change a fixed expense', function (string $method, string $r
     'mark paid' => ['post', 'fixed-expenses.payments.store'],
     'clear payment' => ['delete', 'fixed-expenses.payments.destroy'],
 ]);
+
+test('a month paid twice at the same moment shows the already paid message', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $expense = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+    FixedExpensePayment::creating(function (FixedExpensePayment $payment): void {
+        DB::table('fixed_expense_payments')->insert([
+            'fixed_expense_id' => $payment->fixed_expense_id,
+            'year' => $payment->year,
+            'month' => $payment->month->value,
+            'amount' => $payment->amount,
+        ]);
+    });
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.payments.store', $expense), ['month' => 1, 'year' => 2026, 'amount' => '45.00'])
+        ->assertInvalid(['amount' => 'This expense is already marked paid for this month.'], 'payment-'.$expense->id);
+});

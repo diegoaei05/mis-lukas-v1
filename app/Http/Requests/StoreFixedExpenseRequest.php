@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\AmountValidationRules;
+use App\Concerns\SavesUniqueRecords;
 use App\Enums\Currency;
 use App\Models\ExpenseType;
 use App\Models\FixedExpense;
 use App\Models\Subcategory;
 use Closure;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,6 +17,8 @@ use Illuminate\Validation\Validator;
 
 class StoreFixedExpenseRequest extends FormRequest
 {
+    use AmountValidationRules, SavesUniqueRecords;
+
     private ?ExpenseType $resolvedExpenseType = null;
 
     private ?Subcategory $resolvedSubcategory = null;
@@ -21,9 +26,25 @@ class StoreFixedExpenseRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
         return true;
+    }
+
+    /**
+     * The error bag the form reads its messages from.
+     */
+    protected function errorBagName(): string
+    {
+        return 'createFixedExpense';
+    }
+
+    /**
+     * The expense being edited. A new expense has none.
+     */
+    protected function fixedExpense(): ?FixedExpense
+    {
+        return null;
     }
 
     /**
@@ -31,7 +52,8 @@ class StoreFixedExpenseRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $this->errorBag = 'createFixedExpense';
+        $this->errorBag = $this->errorBagName();
+        $this->normalizeAmount();
 
         $fields = [];
 
@@ -39,12 +61,6 @@ class StoreFixedExpenseRequest extends FormRequest
 
         if (is_string($name)) {
             $fields['name'] = trim($name);
-        }
-
-        $amount = $this->input('amount');
-
-        if (is_string($amount) && str_contains($amount, ',') && ! str_contains($amount, '.')) {
-            $fields['amount'] = str_replace(',', '.', trim($amount));
         }
 
         if ($fields !== []) {
@@ -71,11 +87,12 @@ class StoreFixedExpenseRequest extends FormRequest
 
                     $taken = FixedExpense::query()
                         ->where('user_id', $this->user()->id)
+                        ->whereKeyNot($this->fixedExpense()?->id)
                         ->whereRaw('LOWER(name) = ?', [mb_strtolower($value)])
                         ->exists();
 
                     if ($taken) {
-                        $fail('You already have a fixed expense with this name.');
+                        $fail($this->duplicateError()[$attribute]);
                     }
                 },
             ],
@@ -83,7 +100,7 @@ class StoreFixedExpenseRequest extends FormRequest
             'category_id' => ['required', 'integer'],
             'subcategory_id' => ['required', 'integer'],
             'currency' => ['required', 'string', Rule::enum(Currency::class)],
-            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
+            'amount' => $this->amountRules(),
             'view_month' => ['nullable', 'integer'],
             'view_year' => ['nullable', 'integer'],
         ];
@@ -128,11 +145,11 @@ class StoreFixedExpenseRequest extends FormRequest
 
                 $user = $this->user();
 
-                $expenseType = $user?->expenseTypes()->find($this->integer('expense_type_id'));
-                $category = $user?->categories()->find($this->integer('category_id'));
+                $expenseType = $user->expenseTypes()->find($this->integer('expense_type_id'));
+                $category = $user->categories()->find($this->integer('category_id'));
                 $subcategory = Subcategory::query()
                     ->whereKey($this->integer('subcategory_id'))
-                    ->whereHas('category', fn ($query) => $query->where('user_id', $user?->id))
+                    ->whereHas('category', fn ($query) => $query->where('user_id', $user->id))
                     ->first();
 
                 if (! $expenseType instanceof ExpenseType || $category === null || $subcategory === null) {
@@ -152,5 +169,15 @@ class StoreFixedExpenseRequest extends FormRequest
                 $this->resolvedSubcategory = $subcategory;
             },
         ];
+    }
+
+    /**
+     * The field and message to show when the record already exists.
+     *
+     * @return array{name: string}
+     */
+    protected function duplicateError(): array
+    {
+        return ['name' => 'You already have a fixed expense with this name.'];
     }
 }

@@ -4,13 +4,13 @@ namespace App\Models;
 
 use App\Enums\Currency;
 use App\Enums\Month;
+use Carbon\CarbonImmutable;
 use Database\Factories\FixedExpenseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -19,11 +19,11 @@ use Illuminate\Support\Carbon;
  * @property int $subcategory_id
  * @property string $name
  * @property Currency $currency
- * @property string $amount
+ * @property numeric-string $amount
  * @property int|null $ended_year
  * @property Month|null $ended_month
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['name', 'currency', 'amount'])]
 class FixedExpense extends Model
@@ -64,18 +64,20 @@ class FixedExpense extends Model
      * Resolve the amount counted for one month.
      *
      * A recorded payment wins. A month after the end, with no payment, counts as nothing.
+     *
+     * @return numeric-string|null
      */
     public function amountDuring(int $year, int $month, ?FixedExpensePayment $payment): ?string
     {
         if ($payment !== null) {
-            return (string) $payment->amount;
+            return $payment->amount;
         }
 
         if (! $this->appliesDuring($year, $month)) {
             return null;
         }
 
-        return (string) $this->amount;
+        return $this->amount;
     }
 
     /**
@@ -92,6 +94,8 @@ class FixedExpense extends Model
 
     /**
      * Get the user who owns the expense.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -100,6 +104,8 @@ class FixedExpense extends Model
 
     /**
      * Get the expense type used as Tipo.
+     *
+     * @return BelongsTo<ExpenseType, $this>
      */
     public function expenseType(): BelongsTo
     {
@@ -108,6 +114,8 @@ class FixedExpense extends Model
 
     /**
      * Get the subcategory the expense is filed under.
+     *
+     * @return BelongsTo<Subcategory, $this>
      */
     public function subcategory(): BelongsTo
     {
@@ -116,6 +124,8 @@ class FixedExpense extends Model
 
     /**
      * Get the months this expense has been marked paid.
+     *
+     * @return HasMany<FixedExpensePayment, $this>
      */
     public function payments(): HasMany
     {
