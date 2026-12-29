@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CategoryPositionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FixedExpenseController;
 use App\Http\Controllers\FixedExpensePaymentController;
+use App\Http\Controllers\FixedExpensePositionController;
 use App\Http\Controllers\GeneralReportController;
 use App\Http\Controllers\SubcategoryController;
+use App\Http\Controllers\SubcategoryPositionController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +39,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('fixed-expenses.payments.store');
     Route::delete('fixed-expenses/{fixedExpense}/payments', [FixedExpensePaymentController::class, 'destroy'])
         ->name('fixed-expenses.payments.destroy');
+    Route::put('fixed-expenses/{fixedExpense}/position', [FixedExpensePositionController::class, 'update'])
+        ->name('fixed-expenses.position.update');
+
+    Route::put('categories/{category}/position', [CategoryPositionController::class, 'update'])
+        ->name('categories.position.update');
+    Route::put('categories/{category}/subcategories/{subcategory}/position', [SubcategoryPositionController::class, 'update'])
+        ->name('categories.subcategories.position.update')
+        ->scopeBindings();
+
     Route::post('categories/{category}/subcategories', [SubcategoryController::class, 'store'])
         ->name('categories.subcategories.store');
     Route::put('categories/{category}/subcategories/{subcategory}', [SubcategoryController::class, 'update'])

@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Concerns\HasPosition;
 use App\Enums\Currency;
 use App\Enums\Month;
 use Carbon\CarbonImmutable;
 use Database\Factories\FixedExpenseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class FixedExpense extends Model
 {
     /** @use HasFactory<FixedExpenseFactory> */
-    use HasFactory;
+    use HasFactory, HasPosition;
 
     /**
      * Get the attributes that should be cast.
@@ -158,5 +160,17 @@ class FixedExpense extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(FixedExpensePayment::class);
+    }
+
+    /**
+     * The user's fixed expenses in the same category.
+     *
+     * @return Builder<static>
+     */
+    protected function orderedGroup(): Builder
+    {
+        return static::query()
+            ->where('user_id', $this->user_id)
+            ->whereRelation('subcategory', 'category_id', '=', $this->subcategory->category_id);
     }
 }

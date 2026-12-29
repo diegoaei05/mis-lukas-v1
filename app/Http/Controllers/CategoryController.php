@@ -23,9 +23,9 @@ class CategoryController extends Controller
         $categories = $request->user()
             ->categories()
             ->with(['subcategories' => function ($query) {
-                $query->orderBy('name')->select(['id', 'category_id', 'name', 'color']);
+                $query->inOrder()->select(['id', 'category_id', 'name', 'color']);
             }])
-            ->orderBy('name')
+            ->inOrder()
             ->get(['id', 'name', 'color'])
             ->map(fn (Category $category): array => [
                 'id' => $category->id,

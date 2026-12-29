@@ -38,6 +38,8 @@ class FixedExpenseController extends Controller
 
         $years = $this->yearOptions($year, $paidYears);
 
+        $categoryOrder = $request->user()->categories()->inOrder()->pluck('id')->flip();
+
         $fixedExpenses = $request->user()
             ->fixedExpenses()
             ->with([
@@ -45,8 +47,10 @@ class FixedExpenseController extends Controller
                 'subcategory.category',
                 'payments' => fn ($query) => $query->where('year', $year)->where('month', $month),
             ])
-            ->orderBy('name')
+            ->inOrder()
             ->get()
+            ->sortBy(fn (FixedExpense $fixedExpense): int => (int) $categoryOrder->get($fixedExpense->subcategory->category_id))
+            ->values()
             ->map(function (FixedExpense $fixedExpense) use ($month, $year) {
                 $payment = $fixedExpense->payments->first();
 
@@ -156,6 +160,11 @@ class FixedExpenseController extends Controller
             'ended_month',
         ]));
         $fixedExpense->expenseType()->associate($request->expenseType());
+
+        if ($fixedExpense->subcategory->category_id !== $request->subcategory()->category_id) {
+            $fixedExpense->position = null;
+        }
+
         $fixedExpense->subcategory()->associate($request->subcategory());
         $request->saveUnique(fn (): bool => $fixedExpense->save());
 

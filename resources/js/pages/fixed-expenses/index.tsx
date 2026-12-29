@@ -2,9 +2,11 @@ import { Form, Head, Link, router } from '@inertiajs/react';
 import { Check, Plus, Undo2 } from 'lucide-react';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import FixedExpenseController from '@/actions/App/Http/Controllers/FixedExpenseController';
+import FixedExpensePositionController from '@/actions/App/Http/Controllers/FixedExpensePositionController';
 import FixedExpensePaymentController from '@/actions/App/Http/Controllers/FixedExpensePaymentController';
 import InputError from '@/components/input-error';
 import { MonthChip } from '@/components/month-chip';
+import { MoveButtons } from '@/components/move-buttons';
 import { PaidStatusIcon } from '@/components/paid-status-icon';
 import { Button, PendingButton } from '@/components/ui/button';
 import { EditIconButton, IconButton } from '@/components/ui/icon-button';
@@ -60,21 +62,6 @@ type CategoryOption = {
     subcategories: SubcategoryOption[];
 };
 
-const categoryOrder = ['Vivienda', 'Salud', 'Financieros', 'Otros'];
-
-const billOrder: Record<string, string[]> = {
-    Vivienda: ['Renta', 'Celular', 'Internet'],
-    Salud: ['San Pablo', 'RIMAC'],
-    Financieros: ['Transferencia (GF)', 'Transferencia (LD)', 'Seguro Tarjeta Interbank'],
-    Otros: ['Primevideo', 'Rappi Pro', 'Cursor', 'Trello', 'Smartfit', 'Pacifico/Carro', 'Jujitsu'],
-};
-
-function sheetIndex(order: string[], name: string): number {
-    const index = order.indexOf(name);
-
-    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
-}
-
 function groupedExpenses(expenses: FixedExpenseRow[]): {
     category: string;
     color: string | null;
@@ -88,32 +75,11 @@ function groupedExpenses(expenses: FixedExpenseRow[]): {
         groups.set(expense.category, rows);
     }
 
-    return [...groups.entries()]
-        .sort(([left], [right]) => {
-            const leftIndex = sheetIndex(categoryOrder, left);
-            const rightIndex = sheetIndex(categoryOrder, right);
-
-            if (leftIndex !== rightIndex) {
-                return leftIndex - rightIndex;
-            }
-
-            return left.localeCompare(right);
-        })
-        .map(([category, rows]) => ({
-            category,
-            color: rows[0]?.categoryColor ?? null,
-            expenses: [...rows].sort((left, right) => {
-                const order = billOrder[category] ?? [];
-                const leftIndex = sheetIndex(order, left.name);
-                const rightIndex = sheetIndex(order, right.name);
-
-                if (leftIndex !== rightIndex) {
-                    return leftIndex - rightIndex;
-                }
-
-                return left.name.localeCompare(right.name);
-            }),
-        }));
+    return [...groups.entries()].map(([category, rows]) => ({
+        category,
+        color: rows[0]?.categoryColor ?? null,
+        expenses: rows,
+    }));
 }
 
 type MonthOption = {
@@ -444,19 +410,19 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[60rem] table-fixed text-sm">
+                        <table className="w-full min-w-[68rem] table-fixed text-sm">
                             <caption className="sr-only">
                                 Fixed expenses for {periodLabel} {year}
                             </caption>
                             <colgroup>
+                                <col className="w-[14%]" />
+                                <col className="w-[6%]" />
                                 <col className="w-[15%]" />
-                                <col className="w-[7%]" />
-                                <col className="w-[17%]" />
+                                <col className="w-[14%]" />
+                                <col className="w-[9%]" />
+                                <col className="w-[9%]" />
                                 <col className="w-[13%]" />
-                                <col className="w-[10%]" />
-                                <col className="w-[10%]" />
-                                <col className="w-[15%]" />
-                                <col className="w-[13%]" />
+                                <col className="w-[20%]" />
                             </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>
@@ -487,7 +453,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     <CategoryPill label={group.category} color={group.color} />
                                                 </th>
                                             </tr>
-                                            {group.expenses.map((expense) => (
+                                            {group.expenses.map((expense, position) => (
                                                 <tr key={expense.id} className="border-b border-border last:border-b-0">
                                                     <td className="px-4 py-3 font-medium">{expense.name}</td>
                                                     <td className="px-4 py-3">{expense.type}</td>
@@ -501,6 +467,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     <td className="px-4 py-3 text-center tabular-nums">{!expense.active && expense.soles !== null ? '-' : expense.soles}</td>
                                                     <td className="px-4 py-3 text-center tabular-nums">{!expense.active && expense.dollars !== null ? '-' : expense.dollars}</td>
                                                     <PaymentCells expense={expense} month={month} year={year}>
+                                                            <MoveButtons form={FixedExpensePositionController.update.form(expense.id)} name={expense.name} isFirst={position === 0} isLast={position === group.expenses.length - 1} size="icon" testId={`fixed-expense-${expense.id}`} />
                                                             <EditIconButton onClick={() => openEditor(expense)} aria-label={`Edit ${expense.name}`} data-test={`edit-fixed-expense-${expense.id}`} />
                                                     </PaymentCells>
                                                 </tr>

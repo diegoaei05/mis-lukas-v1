@@ -14,7 +14,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 function reportBillContext(): array
 {
     $user = User::factory()->create();
-    $category = Category::factory()->for($user)->create(['name' => 'Vivienda']);
+    $category = Category::factory()->for($user)->create(['name' => 'Vivienda', 'position' => 1]);
     $subcategory = Subcategory::factory()->for($category)->create(['name' => 'Renta']);
     $expenseType = ExpenseType::factory()->for($user)->create([
         'acronym' => 'EF',
@@ -165,6 +165,7 @@ test('the report groups fixed expenses by category and totals each month', funct
 
     $renta = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
         'name' => 'Renta',
+        'position' => 1,
         'currency' => 'pen',
         'amount' => '1600.00',
     ]);
@@ -238,7 +239,7 @@ test('the report groups fixed expenses by category and totals each month', funct
 
 test('purchases without a subcategory stay in the variable totals', function () {
     ['user' => $user, 'category' => $vivienda, 'expenseType' => $expenseType] = reportBillContext();
-    $luz = Subcategory::factory()->for($vivienda)->create(['name' => 'Luz']);
+    $luz = Subcategory::factory()->for($vivienda)->create(['name' => 'Luz', 'position' => 1]);
 
     Expense::factory()->for($user)->for($expenseType)->for($luz)->create([
         'month' => 1,
@@ -320,10 +321,10 @@ test('purchases without a subcategory stay in the variable totals', function () 
         );
 });
 
-test('variable expenses are summed under each subcategory in sheet order', function () {
+test('variable expenses are summed under each subcategory in the stored order', function () {
     ['user' => $user, 'category' => $vivienda, 'expenseType' => $expenseType] = reportBillContext();
-    $luz = Subcategory::factory()->for($vivienda)->create(['name' => 'Luz']);
-    $agua = Subcategory::factory()->for($vivienda)->create(['name' => 'Agua']);
+    $luz = Subcategory::factory()->for($vivienda)->create(['name' => 'Luz', 'position' => 1]);
+    $agua = Subcategory::factory()->for($vivienda)->create(['name' => 'Agua', 'position' => 2]);
     $comida = Category::factory()->for($user)->create(['name' => 'Comida']);
     $restaurants = Subcategory::factory()->for($comida)->create(['name' => 'Restaurantes/bares']);
 
