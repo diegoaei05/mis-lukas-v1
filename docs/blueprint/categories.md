@@ -81,7 +81,7 @@ The forms post through Wayfinder. The new-category form uses the `createCategory
 
 `categories.name` is unique per user. `subcategories.name` is unique inside its category, including differences of letter case. `name` and `color` are the fillable attributes on both categories and subcategories, so a submitted `user_id` is ignored and the row is owned by the signed-in user. The same color can be used by more than one category or subcategory. Deleting a user deletes their categories, and deleting a category deletes its subcategories.
 
-| Table           | Columns written by this module |
-| --------------- | ------------------------------ |
-| `categories`    | `user_id`, `name`, `color`, `position` |
+| Table           | Columns written by this module             |
+| --------------- | ------------------------------------------ |
+| `categories`    | `user_id`, `name`, `color`, `position`     |
 | `subcategories` | `category_id`, `name`, `color`, `position` |
