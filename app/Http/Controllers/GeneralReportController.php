@@ -254,7 +254,7 @@ class GeneralReportController extends Controller
      * Build the twelve month cells for one expense.
      *
      * A recorded payment replaces the usual amount for that month.
-     * A month after the expense ended, with no payment, is a dash and is left out of the totals.
+     * A month before the expense starts or after it ended, with no payment, is a dash and is left out of the totals.
      *
      * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
      */

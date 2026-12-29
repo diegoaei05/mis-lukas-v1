@@ -43,6 +43,10 @@ function fixedExpensePayload(Category $category, Subcategory $subcategory, Expen
         'subcategory_id' => $subcategory->id,
         'currency' => 'pen',
         'amount' => '45.00',
+        'started_month' => 1,
+        'started_year' => 2026,
+        'ended_month' => null,
+        'ended_year' => null,
         'view_month' => 1,
         'view_year' => 2026,
     ], $overrides);
@@ -391,6 +395,10 @@ test('a user can edit their fixed expense and keep a paid month', function () {
             'subcategory_id' => $rimac->id,
             'currency' => 'pen',
             'amount' => '100,00',
+            'started_month' => null,
+            'started_year' => null,
+            'ended_month' => null,
+            'ended_year' => null,
             'view_month' => 3,
             'view_year' => 2026,
         ])
@@ -544,7 +552,7 @@ test('the fixed expense seeder creates the expenses from the sheet at 100 and do
 });
 
 test('ending an expense keeps it and marks later months inactive', function () {
-    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
     $expense = FixedExpense::factory()->create([
         'user_id' => $user->id,
         'expense_type_id' => $expenseType->id,
@@ -555,11 +563,13 @@ test('ending an expense keeps it and marks later months inactive', function () {
     $expense->payments()->create(['month' => 8, 'year' => 2026, 'amount' => '1000.00']);
 
     $this->actingAs($user)
-        ->put(route('fixed-expenses.end', $expense), [
-            'month' => 6,
-            'year' => 2026,
-        ])
-        ->assertRedirect(route('fixed-expenses.index', ['month' => 6, 'year' => 2026]));
+        ->put(route('fixed-expenses.update', $expense), fixedExpensePayload($category, $subcategory, $expenseType, [
+            'name' => 'Renta',
+            'amount' => '1000.00',
+            'ended_month' => 6,
+            'ended_year' => 2026,
+        ]))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
 
     $expense->refresh();
 
@@ -568,7 +578,7 @@ test('ending an expense keeps it and marks later months inactive', function () {
         ->and($expense->appliesDuring(2026, 6))->toBeTrue()
         ->and($expense->appliesDuring(2026, 7))->toBeFalse()
         ->and($expense->amountDuring(2026, 8, $expense->payments()->first()))->toBe('1000.00')
-        ->and($expense->statusLabel())->toBe('Ended · Junio 2026');
+        ->and($expense->statusLabel(2026, 7))->toBe('Ended · Junio 2026');
 
     $this->actingAs($user)
         ->get(route('fixed-expenses.index', ['month' => 7, 'year' => 2026]))
@@ -590,7 +600,7 @@ test('ending an expense keeps it and marks later months inactive', function () {
 });
 
 test('resuming an expense clears its end', function () {
-    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
     $expense = FixedExpense::factory()->create([
         'user_id' => $user->id,
         'expense_type_id' => $expenseType->id,
@@ -601,21 +611,21 @@ test('resuming an expense clears its end', function () {
     ]);
 
     $this->actingAs($user)
-        ->delete(route('fixed-expenses.resume', $expense), [
+        ->put(route('fixed-expenses.update', $expense), fixedExpensePayload($category, $subcategory, $expenseType, [
+            'name' => 'Renta',
             'view_month' => 7,
-            'view_year' => 2026,
-        ])
+        ]))
         ->assertRedirect(route('fixed-expenses.index', ['month' => 7, 'year' => 2026]));
 
     $expense->refresh();
 
     expect($expense->ended_year)->toBeNull()
         ->and($expense->ended_month)->toBeNull()
-        ->and($expense->statusLabel())->toBe('Active');
+        ->and($expense->statusLabel(2026, 7))->toBe('Active');
 });
 
 test('another user cannot end a fixed expense', function () {
-    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
     $expense = FixedExpense::factory()->create([
         'user_id' => $user->id,
         'expense_type_id' => $expenseType->id,
@@ -625,10 +635,10 @@ test('another user cannot end a fixed expense', function () {
     $someoneElse = User::factory()->create();
 
     $this->actingAs($someoneElse)
-        ->put(route('fixed-expenses.end', $expense), [
-            'month' => 6,
-            'year' => 2026,
-        ])
+        ->put(route('fixed-expenses.update', $expense), fixedExpensePayload($category, $subcategory, $expenseType, [
+            'ended_month' => 6,
+            'ended_year' => 2026,
+        ]))
         ->assertRedirect(route('dashboard'));
 
     expect($expense->fresh()->ended_year)->toBeNull();
@@ -753,4 +763,98 @@ test('a month paid twice at the same moment shows the already paid message', fun
     $this->actingAs($user)
         ->post(route('fixed-expenses.payments.store', $expense), ['month' => 1, 'year' => 2026, 'amount' => '45.00'])
         ->assertInvalid(['amount' => 'This expense is already marked paid for this month.'], 'payment-'.$expense->id);
+});
+
+test('a new fixed expense needs a start month', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.store'), fixedExpensePayload($category, $subcategory, $expenseType, [
+            'started_month' => null,
+            'started_year' => null,
+        ]))
+        ->assertInvalid(['started_month', 'started_year'], 'createFixedExpense');
+
+    $this->assertDatabaseEmpty('fixed_expenses');
+});
+
+test('months before the start are inactive and cannot be paid', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.store'), fixedExpensePayload($category, $subcategory, $expenseType, [
+            'started_month' => 3,
+            'started_year' => 2026,
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $expense = $user->fixedExpenses()->sole();
+
+    expect($expense->amountDuring(2025, 12, null))->toBeNull()
+        ->and($expense->amountDuring(2026, 2, null))->toBeNull()
+        ->and($expense->amountDuring(2026, 3, null))->toBe('45.00')
+        ->and($expense->amountDuring(2027, 1, null))->toBe('45.00');
+
+    $this->get(route('fixed-expenses.index', ['month' => 2, 'year' => 2026]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fixedExpenses.0.status', 'Starts · Marzo 2026')
+            ->where('fixedExpenses.0.active', false),
+        );
+
+    $this->post(route('fixed-expenses.payments.store', $expense), ['month' => 2, 'year' => 2026, 'amount' => '45.00'])
+        ->assertInvalid(['amount' => 'This month is before the expense starts.'], 'payment-'.$expense->id);
+});
+
+test('a payment recorded before the start still counts', function () {
+    $expense = FixedExpense::factory()->create(['started_year' => 2026, 'started_month' => 3]);
+    $payment = $expense->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '49.90']);
+
+    expect($expense->amountDuring(2026, 1, $payment))->toBe('49.90');
+});
+
+test('an expense without a start has always applied', function () {
+    $expense = FixedExpense::factory()->create(['amount' => '45.00']);
+
+    expect($expense->amountDuring(2015, 1, null))->toBe('45.00');
+});
+
+test('an invalid period is not saved', function (array $period, string $field) {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $expense = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'ended_year' => 2026,
+        'ended_month' => 6,
+    ]);
+
+    $this->actingAs($user)
+        ->put(route('fixed-expenses.update', $expense), fixedExpensePayload($category, $subcategory, $expenseType, $period))
+        ->assertInvalid([$field], 'updateFixedExpense-'.$expense->id);
+
+    expect($expense->fresh()->ended_month)->toBe(Month::Junio);
+})->with([
+    'end before start' => [['started_month' => 5, 'started_year' => 2026, 'ended_month' => 4, 'ended_year' => 2026], 'ended_month'],
+    'end month without a year' => [['ended_month' => 4], 'ended_year'],
+    'start year without a month' => [['started_month' => null], 'started_month'],
+    'year out of range' => [['ended_month' => 4, 'ended_year' => 2101], 'ended_year'],
+]);
+
+test('a form without the end fields does not resume an ended expense', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $expense = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'ended_year' => 2026,
+        'ended_month' => 6,
+    ]);
+    $payload = fixedExpensePayload($category, $subcategory, $expenseType);
+    unset($payload['ended_month'], $payload['ended_year']);
+
+    $this->actingAs($user)
+        ->put(route('fixed-expenses.update', $expense), $payload)
+        ->assertInvalid(['ended_month', 'ended_year'], 'updateFixedExpense-'.$expense->id);
+
+    expect($expense->fresh()->ended_year)->toBe(2026);
 });

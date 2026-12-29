@@ -20,12 +20,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property Currency $currency
  * @property numeric-string $amount
+ * @property int|null $started_year
+ * @property Month|null $started_month
  * @property int|null $ended_year
  * @property Month|null $ended_month
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['name', 'currency', 'amount'])]
+#[Fillable(['name', 'currency', 'amount', 'started_year', 'started_month', 'ended_year', 'ended_month'])]
 class FixedExpense extends Model
 {
     /** @use HasFactory<FixedExpenseFactory> */
@@ -41,29 +43,51 @@ class FixedExpense extends Model
         return [
             'currency' => Currency::class,
             'amount' => 'decimal:2',
+            'started_year' => 'integer',
+            'started_month' => Month::class,
             'ended_year' => 'integer',
             'ended_month' => Month::class,
         ];
     }
 
     /**
-     * Determine whether the usual amount still applies during a month.
+     * Determine whether a month comes before the first month that applies.
      *
-     * The stored month is the last one that applies.
+     * An expense with no start has always applied.
+     */
+    public function startsAfter(int $year, int $month): bool
+    {
+        if ($this->started_year === null || $this->started_month === null) {
+            return false;
+        }
+
+        return [$year, $month] < [$this->started_year, $this->started_month->value];
+    }
+
+    /**
+     * Determine whether a month comes after the last month that applies.
+     */
+    public function endedBefore(int $year, int $month): bool
+    {
+        if ($this->ended_year === null || $this->ended_month === null) {
+            return false;
+        }
+
+        return [$year, $month] > [$this->ended_year, $this->ended_month->value];
+    }
+
+    /**
+     * Determine whether the usual amount applies during a month.
      */
     public function appliesDuring(int $year, int $month): bool
     {
-        if ($this->ended_year === null || $this->ended_month === null) {
-            return true;
-        }
-
-        return $year < $this->ended_year || ($year === $this->ended_year && $month <= $this->ended_month->value);
+        return ! $this->startsAfter($year, $month) && ! $this->endedBefore($year, $month);
     }
 
     /**
      * Resolve the amount counted for one month.
      *
-     * A recorded payment wins. A month after the end, with no payment, counts as nothing.
+     * A recorded payment wins. A month outside the start and end, with no payment, counts as nothing.
      *
      * @return numeric-string|null
      */
@@ -81,10 +105,14 @@ class FixedExpense extends Model
     }
 
     /**
-     * The status shown beside the expense.
+     * The status shown beside the expense while looking at a month.
      */
-    public function statusLabel(): string
+    public function statusLabel(int $year, int $month): string
     {
+        if ($this->startsAfter($year, $month)) {
+            return 'Starts · '.$this->started_month?->name.' '.$this->started_year;
+        }
+
         if ($this->ended_year === null || $this->ended_month === null) {
             return 'Active';
         }

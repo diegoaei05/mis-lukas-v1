@@ -32,10 +32,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['fixed-expenses' => 'fixedExpense']);
     Route::resource('general-report', GeneralReportController::class)->only(['index']);
-    Route::put('fixed-expenses/{fixedExpense}/end', [FixedExpenseController::class, 'end'])
-        ->name('fixed-expenses.end');
-    Route::delete('fixed-expenses/{fixedExpense}/end', [FixedExpenseController::class, 'resume'])
-        ->name('fixed-expenses.resume');
     Route::post('fixed-expenses/{fixedExpense}/payments', [FixedExpensePaymentController::class, 'store'])
         ->name('fixed-expenses.payments.store');
     Route::delete('fixed-expenses/{fixedExpense}/payments', [FixedExpensePaymentController::class, 'destroy'])

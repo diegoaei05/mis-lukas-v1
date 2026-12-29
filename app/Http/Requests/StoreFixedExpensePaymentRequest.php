@@ -87,7 +87,11 @@ class StoreFixedExpensePaymentRequest extends FormRequest
                     return;
                 }
 
-                if (! $fixedExpense->appliesDuring($this->integer('year'), $this->integer('month'))) {
+                if ($fixedExpense->startsAfter($this->integer('year'), $this->integer('month'))) {
+                    $validator->errors()->add('amount', 'This month is before the expense starts.');
+                }
+
+                if ($fixedExpense->endedBefore($this->integer('year'), $this->integer('month'))) {
                     $validator->errors()->add('amount', 'This month is after the expense ended.');
                 }
             },

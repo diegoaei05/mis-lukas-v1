@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Concerns\HasYearRange;
 use App\Enums\Currency;
 use App\Enums\Month;
-use App\Http\Requests\EndFixedExpenseRequest;
 use App\Http\Requests\StoreFixedExpenseRequest;
 use App\Http\Requests\UpdateFixedExpenseRequest;
 use App\Models\Category;
@@ -67,7 +66,9 @@ class FixedExpenseController extends Controller
                     'dollars' => $fixedExpense->currency === Currency::Usd ? $fixedExpense->amount : null,
                     'paidAmount' => $payment?->amount,
                     'active' => $fixedExpense->appliesDuring($year, $month),
-                    'status' => $fixedExpense->statusLabel(),
+                    'status' => $fixedExpense->statusLabel($year, $month),
+                    'startedYear' => $fixedExpense->started_year,
+                    'startedMonth' => $fixedExpense->started_month?->value,
                     'endedYear' => $fixedExpense->ended_year,
                     'endedMonth' => $fixedExpense->ended_month?->value,
                 ];
@@ -128,7 +129,7 @@ class FixedExpenseController extends Controller
      */
     public function store(StoreFixedExpenseRequest $request): RedirectResponse
     {
-        $fixedExpense = new FixedExpense($request->safe()->only(['name', 'currency', 'amount']));
+        $fixedExpense = new FixedExpense($request->safe()->only(['name', 'currency', 'amount', 'started_year', 'started_month']));
         $fixedExpense->expenseType()->associate($request->expenseType());
         $fixedExpense->subcategory()->associate($request->subcategory());
         $request->saveUnique(fn () => $request->user()->fixedExpenses()->save($fixedExpense));
@@ -145,47 +146,20 @@ class FixedExpenseController extends Controller
      */
     public function update(UpdateFixedExpenseRequest $request, FixedExpense $fixedExpense): RedirectResponse
     {
-        $fixedExpense->fill($request->safe()->only(['name', 'currency', 'amount']));
+        $fixedExpense->fill($request->safe()->only([
+            'name',
+            'currency',
+            'amount',
+            'started_year',
+            'started_month',
+            'ended_year',
+            'ended_month',
+        ]));
         $fixedExpense->expenseType()->associate($request->expenseType());
         $fixedExpense->subcategory()->associate($request->subcategory());
         $request->saveUnique(fn (): bool => $fixedExpense->save());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense updated.')]);
-
-        [$month, $year] = $this->period($request->integer('view_month'), $request->integer('view_year'));
-
-        return to_route('fixed-expenses.index', ['month' => $month, 'year' => $year]);
-    }
-
-    /**
-     * Record the last month an expense still applies.
-     */
-    public function end(EndFixedExpenseRequest $request, FixedExpense $fixedExpense): RedirectResponse
-    {
-        $fixedExpense->ended_year = $request->integer('year');
-        $fixedExpense->ended_month = Month::from($request->integer('month'));
-        $fixedExpense->save();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense ended.')]);
-
-        return to_route('fixed-expenses.index', [
-            'month' => $request->integer('month'),
-            'year' => $request->integer('year'),
-        ]);
-    }
-
-    /**
-     * Clear the end so later months use the usual amount again.
-     */
-    public function resume(Request $request, FixedExpense $fixedExpense): RedirectResponse
-    {
-        Gate::authorize('update', $fixedExpense);
-
-        $fixedExpense->ended_year = null;
-        $fixedExpense->ended_month = null;
-        $fixedExpense->save();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense resumed.')]);
 
         [$month, $year] = $this->period($request->integer('view_month'), $request->integer('view_year'));
 

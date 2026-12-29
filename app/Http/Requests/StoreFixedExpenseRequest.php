@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Concerns\AmountValidationRules;
+use App\Concerns\HasYearRange;
 use App\Concerns\SavesUniqueRecords;
 use App\Enums\Currency;
+use App\Enums\Month;
 use App\Models\ExpenseType;
 use App\Models\FixedExpense;
 use App\Models\Subcategory;
@@ -17,7 +19,7 @@ use Illuminate\Validation\Validator;
 
 class StoreFixedExpenseRequest extends FormRequest
 {
-    use AmountValidationRules, SavesUniqueRecords;
+    use AmountValidationRules, HasYearRange, SavesUniqueRecords;
 
     private ?ExpenseType $resolvedExpenseType = null;
 
@@ -101,8 +103,22 @@ class StoreFixedExpenseRequest extends FormRequest
             'subcategory_id' => ['required', 'integer'],
             'currency' => ['required', 'string', Rule::enum(Currency::class)],
             'amount' => $this->amountRules(),
+            ...$this->periodRules(),
             'view_month' => ['nullable', 'integer'],
             'view_year' => ['nullable', 'integer'],
+        ];
+    }
+
+    /**
+     * A new expense needs the first month it applies.
+     *
+     * @return array<string, array<mixed>>
+     */
+    protected function periodRules(): array
+    {
+        return [
+            'started_month' => ['required', Rule::enum(Month::class)],
+            'started_year' => $this->yearRules(),
         ];
     }
 

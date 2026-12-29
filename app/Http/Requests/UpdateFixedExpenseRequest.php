@@ -2,10 +2,12 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Month;
 use App\Models\FixedExpense;
 use Closure;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class UpdateFixedExpenseRequest extends StoreFixedExpenseRequest
@@ -43,7 +45,26 @@ class UpdateFixedExpenseRequest extends StoreFixedExpenseRequest
     }
 
     /**
-     * Check the same choices as a new expense, then that the currency may still change.
+     * An empty start means the expense has always applied, and an empty end means it still does.
+     *
+     * The end fields must be sent, so that a form without them cannot resume an ended expense.
+     *
+     * @return array<string, array<mixed>>
+     */
+    protected function periodRules(): array
+    {
+        $year = ['integer', 'between:'.self::MIN_YEAR.','.self::MAX_YEAR];
+
+        return [
+            'started_month' => ['present', 'nullable', 'required_with:started_year', Rule::enum(Month::class)],
+            'started_year' => ['present', 'nullable', 'required_with:started_month', ...$year],
+            'ended_month' => ['present', 'nullable', 'required_with:ended_year', Rule::enum(Month::class)],
+            'ended_year' => ['present', 'nullable', 'required_with:ended_month', ...$year],
+        ];
+    }
+
+    /**
+     * Check the same choices as a new expense, then the period and the currency.
      *
      * @return array<int, Closure>
      */
@@ -51,8 +72,23 @@ class UpdateFixedExpenseRequest extends StoreFixedExpenseRequest
     {
         return [
             ...parent::after(),
+            $this->rejectEndBeforeStart(...),
             $this->rejectCurrencyChangeOnPaidExpense(...),
         ];
+    }
+
+    private function rejectEndBeforeStart(Validator $validator): void
+    {
+        if ($validator->errors()->isNotEmpty() || ! $this->filled(['started_year', 'ended_year'])) {
+            return;
+        }
+
+        $start = [$this->integer('started_year'), $this->integer('started_month')];
+        $end = [$this->integer('ended_year'), $this->integer('ended_month')];
+
+        if ($end < $start) {
+            $validator->errors()->add('ended_month', 'The last month cannot be before the first month.');
+        }
     }
 
     /**
