@@ -32,6 +32,7 @@ class CategorySeeder extends Seeder
             'Netflix',
             'HBO',
         ],
+        'Salud' => [],
         'Financieros' => [
             'SUNAT (GF)',
             'Banco transferencia',

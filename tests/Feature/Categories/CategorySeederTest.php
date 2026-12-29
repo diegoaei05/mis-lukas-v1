@@ -18,13 +18,15 @@ test('each user receives the spending categories and their subcategories', funct
     expect($names($user))->toEqualCanonicalizing([
         'PKYTP',
         'Vivienda',
+        'Salud',
         'Financieros',
         'Comida',
         'Otros',
-    ])->and($names($someoneElse))->toHaveCount(5)
+    ])->and($names($someoneElse))->toHaveCount(6)
         ->and($user->categories()->where('name', 'Comida')->first()->color)->toBe(CategoryColor::Green)
         ->and($user->categories()->where('name', 'Otros')->first()->color)->toBe(CategoryColor::Purple)
         ->and($user->categories()->where('name', 'Vivienda')->first()->color)->toBe(CategoryColor::Blue)
+        ->and($user->categories()->where('name', 'Salud')->first()->color)->toBe(CategoryColor::Teal)
         ->and($user->categories()->where('name', 'Financieros')->first()->color)->toBe(CategoryColor::Gold)
         ->and($user->categories()->where('name', 'PKYTP')->first()->color)->toBe(CategoryColor::Red);
 
@@ -75,6 +77,6 @@ test('running the category seeder again does not duplicate rows', function () {
     $this->seed(CategorySeeder::class);
     $this->seed(CategorySeeder::class);
 
-    expect($user->categories()->count())->toBe(5)
+    expect($user->categories()->count())->toBe(6)
         ->and(Subcategory::query()->count())->toBe(33);
 });
