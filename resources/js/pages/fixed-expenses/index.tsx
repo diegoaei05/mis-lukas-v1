@@ -273,7 +273,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                     </div>
                     <div className="p-4">
                         {canRecord ? (
-                            <Form {...FixedExpenseController.store.form()} errorBag="createFixedExpense" resetOnSuccess={['name', 'amount']} disableWhileProcessing className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]">
+                            <Form {...FixedExpenseController.store.form()} errorBag="createFixedExpense" resetOnSuccess={['name', 'amount']} disableWhileProcessing className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(5,minmax(0,1fr))_auto]">
                                 {({ errors, processing }) => (
                                     <>
                                         <input type="hidden" name="expense_type_id" value={expenseTypeId} />
@@ -283,13 +283,13 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                         <input type="hidden" name="view_month" value={month} />
                                         <input type="hidden" name="view_year" value={year} />
 
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 lg:col-span-3">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 xl:col-span-3">
                                             <Label htmlFor="fixed-expense-name">Name</Label>
                                             <Input id="fixed-expense-name" name="name" required maxLength={255} placeholder="Netflix" data-test="fixed-expense-name" {...fieldErrorProps('fixed-expense-name-error', errors.name)} />
                                             <InputError id="fixed-expense-name-error" message={errors.name} />
                                         </div>
 
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 lg:col-span-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 xl:col-span-2">
                                             <Label htmlFor="fixed-expense-amount">Usual amount</Label>
                                             <Input id="fixed-expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="45.00" data-test="fixed-expense-amount" {...fieldErrorProps('fixed-expense-amount-error', errors.amount)} />
                                             <InputError id="fixed-expense-amount-error" message={errors.amount} />
@@ -301,7 +301,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                             </PendingButton>
                                         </div>
 
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 lg:col-start-auto">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 xl:col-start-auto">
                                             <Label htmlFor="fixed-expense-type">Type</Label>
                                             <Select value={expenseTypeId} onValueChange={setExpenseTypeId}>
                                                 <SelectTrigger id="fixed-expense-type" className="w-full" {...fieldErrorProps('fixed-expense-type-error', errors.expense_type_id)}>

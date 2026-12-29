@@ -19,6 +19,7 @@
         <a class="side-item" href="forms.html">Forms</a>
         <a class="side-item" href="navigation.html">Navigation</a>
         <a class="side-item" href="data-display.html">Data display</a>
+        <a class="side-item" href="charts.html">Charts</a>
         <a class="side-item" href="feedback.html">Feedback</a>
         <a class="side-item" href="overlays.html">Overlays</a>
         <a class="side-item" href="patterns.html">Patterns</a>
@@ -34,7 +35,7 @@
             <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
         </header>
         <nav class="contents" aria-label="Page contents">
-            <a href="#color">Color roles</a><a href="#data-color">Data colors</a><a href="#type">Typography</a><a href="#spacing">Spacing</a><a href="#shape">Shape and elevation</a><a href="#icons">Icons</a>
+            <a href="#color">Color roles</a><a href="#data-color">Data colors</a><a href="#supporting-color">Supporting colors</a><a href="#type">Typography</a><a href="#spacing">Spacing</a><a href="#shape">Shape and elevation</a><a href="#icons">Icons</a>
         </nav>
 
         <section id="color">
@@ -84,6 +85,30 @@
                     </div>
                 </article>
             </div>
+        </section>
+
+        <section id="supporting-color">
+            <div class="section-head"><div><h2>Supporting colors</h2><p>Named colors with one specific job. Chart colors are on the <a href="charts.html#colors">Charts</a> page.</p></div></div>
+            <div class="card table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Color</th><th scope="col">Name</th><th scope="col">Use it for</th><th scope="col">Rule</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="swatch" style="background:var(--subtotal-foreground)" aria-hidden="true"></span></td><td><code>--subtotal-foreground</code></td><td>Category subtotal text in the General Report</td><td>Text only: 6.70:1 / 10.52:1. Not a link color.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--report-section)" aria-hidden="true"></span></td><td><code>--report-section</code></td><td>Fijos and Variables heading rows</td><td>Same in both themes, with <code>--report-heading-foreground</code> text.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--report-category)" aria-hidden="true"></span></td><td><code>--report-category</code></td><td>Category heading rows in the report</td><td>Same in both themes, with the category dot.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--table-header)" aria-hidden="true"></span></td><td><code>--table-header</code></td><td>Heading cells in the General Report</td><td>Muted gray mixed at 40% with the card color.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--table-stripe)" aria-hidden="true"></span></td><td><code>--table-stripe</code></td><td>Every second row</td><td>Muted gray mixed at 26%. It never carries meaning.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--grand-total)" aria-hidden="true"></span></td><td><code>--grand-total</code></td><td>Subtotal · Fijos and Subtotal · Variables</td><td>Normal text color on top.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--combined-total)" aria-hidden="true"></span></td><td><code>--combined-total</code></td><td>The final Total row</td><td>Dark text in both themes.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--avatar)" aria-hidden="true"></span></td><td><code>--avatar</code></td><td>Initials in the user menu</td><td>With <code>--avatar-foreground</code> text.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--link-underline)" aria-hidden="true"></span></td><td><code>--link-underline</code></td><td>Underline of text links</td><td>Turns into the text color on hover.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--overlay)" aria-hidden="true"></span></td><td><code>--overlay</code></td><td>The dimmed page behind dialogs</td><td>Same in both themes.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--auth-panel)" aria-hidden="true"></span></td><td><code>--auth-panel</code></td><td>Side panel of the split sign-in layout</td><td>With <code>--auth-panel-foreground</code> text.</td></tr>
+                        <tr><td><span class="swatch" style="background:var(--qr-background)" aria-hidden="true"></span></td><td><code>--qr-background</code></td><td>Behind the two-factor QR code</td><td>Stays white so a phone can scan it.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="callout"><strong>In code:</strong> components use the name, such as <code>text-subtotal-foreground</code>, never a palette class, a hex value, or a separate dark color. Light and dark values live together in <code>resources/css/app.css</code>.</p>
         </section>
 
         <section id="type">

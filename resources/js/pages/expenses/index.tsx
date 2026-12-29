@@ -127,7 +127,7 @@ function RowSelect({ id, value, onValueChange, options, disabled = false, error,
     return (
         <div className={`grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 ${className}`}>
             <Select value={value === '' ? emptyChoice : value} onValueChange={(next) => onValueChange(next === emptyChoice ? '' : next)} disabled={disabled}>
-                <SelectTrigger id={id} className="h-8 w-full" {...fieldErrorProps(`${id}-error`, error)}>
+                <SelectTrigger id={id} className="h-8 w-full gap-1 px-2" {...fieldErrorProps(`${id}-error`, error)}>
                     <SelectValue placeholder={emptyLabel ?? 'Select'} />
                 </SelectTrigger>
                 <SelectContent>
@@ -299,7 +299,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                         conceptRef.current?.focus();
                                     }, 0);
                                 }}
-                                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]"
+                                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(5,minmax(0,1fr))_auto]"
                             >
                                 {({ errors, processing }) => (
                                     <>
@@ -310,13 +310,13 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                         <input type="hidden" name="subcategory_id" value={subcategoryId} />
                                         <input type="hidden" name="currency" value={currency} />
 
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 lg:col-span-3">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-span-2 xl:col-span-3">
                                             <Label htmlFor="expense-concept">Concept</Label>
                                             <Input ref={conceptRef} id="expense-concept" name="concept" required autoFocus maxLength={255} placeholder="Koanna - Rest" data-test="expense-concept" {...fieldErrorProps('expense-concept-error', errors.concept)} />
                                             <InputError id="expense-concept-error" message={errors.concept} />
                                         </div>
 
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 lg:col-span-2">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 xl:col-span-2">
                                             <Label htmlFor="expense-amount">Amount</Label>
                                             <Input id="expense-amount" name="amount" type="text" inputMode="decimal" required placeholder="47.00" data-test="expense-amount" {...fieldErrorProps('expense-amount-error', errors.amount)} />
                                             <InputError id="expense-amount-error" message={errors.amount} />
@@ -379,7 +379,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                             <InputError id="expense-currency-error" message={errors.currency} />
                                         </div>
 
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 lg:col-start-auto">
+                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2 sm:col-start-1 xl:col-start-auto">
                                             <Label htmlFor="expense-category">
                                                 Category
                                                 <span className="font-normal text-muted-foreground"> (optional)</span>
@@ -490,8 +490,8 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                             <caption className="sr-only">Your expenses</caption>
                             <colgroup>
                                 <col className="w-[12%]" />
-                                <col className="w-[7%]" />
-                                <col className="w-[20%]" />
+                                <col className="w-[9%]" />
+                                <col className="w-[18%]" />
                                 <col className="w-[13%]" />
                                 <col className="w-[14%]" />
                                 <col className="w-[11%]" />

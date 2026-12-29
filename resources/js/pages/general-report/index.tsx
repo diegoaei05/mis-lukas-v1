@@ -101,9 +101,9 @@ function syncScroll(source: HTMLDivElement, target: HTMLDivElement | null): void
 
 const rowRule = 'border-b border-border';
 
-const stickyName = 'sticky left-0 z-10 w-64 border-r border-border px-3 py-2 text-left whitespace-nowrap';
+const stickyName = 'sticky left-0 z-10 w-64 border-r border-border px-3 py-2 text-left break-words';
 
-const headingName = 'sticky left-0 z-10 px-3 py-2 text-left font-semibold whitespace-nowrap';
+const headingName = 'sticky left-0 z-10 px-3 py-2 text-left font-semibold break-words';
 
 function amountClass(tone: 'expense' | 'grand' | 'total', monthEnd = false, striped = false): string {
     return cn(
@@ -133,7 +133,7 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
     const columnCount = 1 + months.length * 2;
     const headerScroll = useRef<HTMLDivElement>(null);
     const bodyScroll = useRef<HTMLDivElement>(null);
-    const tableClass = 'w-max min-w-full table-fixed border-separate border-spacing-0 text-sm';
+    const tableClass = 'w-[208rem] min-w-full table-fixed border-separate border-spacing-0 text-sm';
 
     return (
         <>
