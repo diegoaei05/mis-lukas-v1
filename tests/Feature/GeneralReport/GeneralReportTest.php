@@ -27,15 +27,13 @@ function reportBillContext(): array
 test('the bottom total adds fixed expenses and variable expenses for each month', function () {
     ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
 
-    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->withAmount('100.00')->create([
         'name' => 'Renta',
         'currency' => 'pen',
-        'amount' => '100.00',
     ]);
-    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->withAmount('20.00')->create([
         'name' => 'Cursor',
         'currency' => 'usd',
-        'amount' => '20.00',
     ]);
     Expense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
         'month' => 1,
@@ -67,10 +65,9 @@ test('the bottom total adds fixed expenses and variable expenses for each month'
 
 test('a month after an expense ends is a dash unless it was already paid', function () {
     ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
-    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->withAmount('100.00')->create([
         'name' => 'Renta',
         'currency' => 'pen',
-        'amount' => '100.00',
         'ended_year' => 2026,
         'ended_month' => 6,
     ]);
@@ -163,21 +160,18 @@ test('the report groups fixed expenses by category and totals each month', funct
     $salud = Category::factory()->for($user)->create(['name' => 'Salud']);
     $clinic = Subcategory::factory()->for($salud)->create(['name' => 'San Pablo']);
 
-    $renta = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    $renta = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->withAmount('1600.00')->create([
         'name' => 'Renta',
         'position' => 1,
         'currency' => 'pen',
-        'amount' => '1600.00',
     ]);
-    FixedExpense::factory()->for($user)->for($expenseType)->for($cursor)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($cursor)->withAmount('20.00')->create([
         'name' => 'Cursor',
         'currency' => 'usd',
-        'amount' => '20.00',
     ]);
-    $sanPablo = FixedExpense::factory()->for($user)->for($expenseType)->for($clinic)->create([
+    $sanPablo = FixedExpense::factory()->for($user)->for($expenseType)->for($clinic)->withAmount('183.35')->create([
         'name' => 'San Pablo',
         'currency' => 'pen',
-        'amount' => '183.35',
     ]);
 
     $renta->payments()->create([
@@ -435,5 +429,28 @@ test('a subcategory used by a fixed expense is a variable row only in a year wit
         ->assertInertia(fn (Assert $page) => $page
             ->has('groups', 1)
             ->has('variableGroups', 0),
+        );
+});
+
+test('each month uses the amount that applied at the time, and a pause is a dash', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)
+        ->withAmount('1500.00')
+        ->withAmount('1600.00', 2026, 4)
+        ->withAmount(null, 2026, 7)
+        ->create(['currency' => 'pen']);
+    $expense->payments()->create(['year' => 2026, 'month' => 1, 'amount' => '1500.00']);
+    $expense->payments()->create(['year' => 2026, 'month' => 5, 'amount' => '1500.00']);
+
+    $this->actingAs($user)
+        ->get(route('general-report.index', ['year' => 2026]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('groups.0.expenses.0.months.0.changed', false)
+            ->where('groups.0.expenses.0.months.2.soles', '1500.00')
+            ->where('groups.0.expenses.0.months.3.soles', '1600.00')
+            ->where('groups.0.expenses.0.months.4.changed', true)
+            ->where('groups.0.expenses.0.months.6.soles', null)
+            ->where('groups.0.expenses.0.months.6.dashSoles', true)
+            ->where('totals.6.soles', null),
         );
 });

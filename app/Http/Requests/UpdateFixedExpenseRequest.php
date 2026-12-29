@@ -45,26 +45,84 @@ class UpdateFixedExpenseRequest extends StoreFixedExpenseRequest
     }
 
     /**
-     * An empty start means the expense has always applied, and an empty end means it still does.
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        parent::prepareForValidation();
+
+        $amounts = $this->input('amounts');
+
+        if (! is_array($amounts)) {
+            return;
+        }
+
+        $this->merge(['amounts' => array_map(fn (mixed $row): mixed => is_array($row) ? [
+            ...$row,
+            'amount' => $this->withDecimalPoint($row['amount'] ?? null),
+            'paused' => filter_var($row['paused'] ?? false, FILTER_VALIDATE_BOOL),
+        ] : $row, $amounts)]);
+    }
+
+    /**
+     * Each amount applies from its first month until the next one starts. An empty first month means always.
      *
      * The end fields must be sent, so that a form without them cannot resume an ended expense.
      *
      * @return array<string, array<mixed>>
      */
-    protected function periodRules(): array
+    protected function amountFieldRules(): array
     {
         $year = ['integer', 'between:'.self::MIN_YEAR.','.self::MAX_YEAR];
 
         return [
-            'started_month' => ['present', 'nullable', 'required_with:started_year', Rule::enum(Month::class)],
-            'started_year' => ['present', 'nullable', 'required_with:started_month', ...$year],
+            'amounts' => ['required', 'list'],
+            'amounts.*' => ['array'],
+            'amounts.*.paused' => ['boolean'],
+            'amounts.*.amount' => ['exclude_if:amounts.*.paused,true', ...$this->amountRules()],
+            'amounts.*.started_month' => ['nullable', 'required_with:amounts.*.started_year', Rule::enum(Month::class)],
+            'amounts.*.started_year' => ['nullable', 'required_with:amounts.*.started_month', ...$year],
             'ended_month' => ['present', 'nullable', 'required_with:ended_year', Rule::enum(Month::class)],
             'ended_year' => ['present', 'nullable', 'required_with:ended_month', ...$year],
         ];
     }
 
     /**
-     * Check the same choices as a new expense, then the period and the currency.
+     * Name the fields inside the list the way the form labels them.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'amounts.*.amount' => 'amount',
+            'amounts.*.started_month' => 'month',
+            'amounts.*.started_year' => 'year',
+        ];
+    }
+
+    /**
+     * The amounts to save. A paused row has no amount.
+     *
+     * @return list<array{amount: string|null, started_year: int|null, started_month: int|null}>
+     */
+    public function amounts(): array
+    {
+        $rows = [];
+
+        foreach ($this->validated('amounts') as $row) {
+            $rows[] = [
+                'amount' => isset($row['amount']) ? (string) $row['amount'] : null,
+                'started_year' => isset($row['started_year']) ? (int) $row['started_year'] : null,
+                'started_month' => isset($row['started_month']) ? (int) $row['started_month'] : null,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Check the same choices as a new expense, then the months and the currency.
      *
      * @return array<int, Closure>
      */
@@ -72,22 +130,34 @@ class UpdateFixedExpenseRequest extends StoreFixedExpenseRequest
     {
         return [
             ...parent::after(),
-            $this->rejectEndBeforeStart(...),
+            $this->rejectConflictingMonths(...),
             $this->rejectCurrencyChangeOnPaidExpense(...),
         ];
     }
 
-    private function rejectEndBeforeStart(Validator $validator): void
+    /**
+     * Two amounts cannot start in the same month, and the expense cannot end before its last amount starts.
+     */
+    private function rejectConflictingMonths(Validator $validator): void
     {
-        if ($validator->errors()->isNotEmpty() || ! $this->filled(['started_year', 'ended_year'])) {
+        if ($validator->errors()->isNotEmpty()) {
             return;
         }
 
-        $start = [$this->integer('started_year'), $this->integer('started_month')];
-        $end = [$this->integer('ended_year'), $this->integer('ended_month')];
+        $starts = [];
 
-        if ($end < $start) {
-            $validator->errors()->add('ended_month', 'The last month cannot be before the first month.');
+        foreach ($this->input('amounts') as $index => $row) {
+            $start = [(int) ($row['started_year'] ?? 0), (int) ($row['started_month'] ?? 0)];
+
+            if (in_array($start, $starts, true)) {
+                $validator->errors()->add("amounts.{$index}.started_month", 'Another amount already starts in this month.');
+            }
+
+            $starts[] = $start;
+        }
+
+        if ($starts !== [] && $this->filled('ended_year') && [$this->integer('ended_year'), $this->integer('ended_month')] < max($starts)) {
+            $validator->errors()->add('ended_month', 'The expense cannot end before its last amount starts.');
         }
     }
 

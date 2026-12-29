@@ -126,15 +126,13 @@ test('the dashboard totals fixed expenses for every month and uses a paid amount
     $subcategory = Subcategory::factory()->for($category)->create();
     $expenseType = ExpenseType::factory()->for($user)->create();
 
-    $renta = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    $renta = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->withAmount('1600.00')->create([
         'name' => 'Renta',
         'currency' => 'pen',
-        'amount' => '1600.00',
     ]);
-    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->withAmount('20.00')->create([
         'name' => 'Cursor',
         'currency' => 'usd',
-        'amount' => '20.00',
     ]);
     $renta->payments()->create([
         'year' => 2026,
@@ -146,10 +144,9 @@ test('the dashboard totals fixed expenses for every month and uses a paid amount
     $hiddenCategory = Category::factory()->for($someoneElse)->create();
     $hiddenSubcategory = Subcategory::factory()->for($hiddenCategory)->create();
     $hiddenType = ExpenseType::factory()->for($someoneElse)->create();
-    FixedExpense::factory()->for($someoneElse)->for($hiddenType)->for($hiddenSubcategory)->create([
+    FixedExpense::factory()->for($someoneElse)->for($hiddenType)->for($hiddenSubcategory)->withAmount('500.00')->create([
         'name' => 'Secreto',
         'currency' => 'pen',
-        'amount' => '500.00',
     ]);
 
     $this->actingAs($user)
@@ -169,9 +166,8 @@ test('a fixed expense ended in January is left out of later months', function ()
     $category = Category::factory()->for($user)->create();
     $subcategory = Subcategory::factory()->for($category)->create();
     $expenseType = ExpenseType::factory()->for($user)->create();
-    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->withAmount('100.00')->create([
         'currency' => 'pen',
-        'amount' => '100.00',
         'ended_year' => 2026,
         'ended_month' => 1,
     ]);
@@ -242,17 +238,14 @@ test('a month page groups fixed expenses by category and uses a paid amount', fu
     $cursor = Subcategory::factory()->for($otros)->create(['name' => 'Cursor']);
     $expenseType = ExpenseType::factory()->for($user)->create();
 
-    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->withAmount('1600.00')->create([
         'currency' => 'pen',
-        'amount' => '1600.00',
     ]);
-    FixedExpense::factory()->for($user)->for($expenseType)->for($internet)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($internet)->withAmount('100.00')->create([
         'currency' => 'pen',
-        'amount' => '100.00',
     ]);
-    FixedExpense::factory()->for($user)->for($expenseType)->for($cursor)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($cursor)->withAmount('20.00')->create([
         'currency' => 'usd',
-        'amount' => '20.00',
     ]);
     $expense->payments()->create([
         'year' => 2026,
@@ -264,9 +257,8 @@ test('a month page groups fixed expenses by category and uses a paid amount', fu
     $hiddenCategory = Category::factory()->for($someoneElse)->create(['name' => 'Secreto']);
     $hiddenSubcategory = Subcategory::factory()->for($hiddenCategory)->create();
     $hiddenType = ExpenseType::factory()->for($someoneElse)->create();
-    FixedExpense::factory()->for($someoneElse)->for($hiddenType)->for($hiddenSubcategory)->create([
+    FixedExpense::factory()->for($someoneElse)->for($hiddenType)->for($hiddenSubcategory)->withAmount('500.00')->create([
         'currency' => 'pen',
-        'amount' => '500.00',
     ]);
 
     $this->actingAs($user)
@@ -418,17 +410,14 @@ test('a category ring groups fixed expenses by subcategory and uses a paid amoun
     $cursor = Subcategory::factory()->for($otros)->create(['name' => 'Cursor']);
     $expenseType = ExpenseType::factory()->for($user)->create();
 
-    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->create([
+    $expense = FixedExpense::factory()->for($user)->for($expenseType)->for($renta)->withAmount('1600.00')->create([
         'currency' => 'pen',
-        'amount' => '1600.00',
     ]);
-    FixedExpense::factory()->for($user)->for($expenseType)->for($internet)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($internet)->withAmount('100.00')->create([
         'currency' => 'pen',
-        'amount' => '100.00',
     ]);
-    FixedExpense::factory()->for($user)->for($expenseType)->for($cursor)->create([
+    FixedExpense::factory()->for($user)->for($expenseType)->for($cursor)->withAmount('20.00')->create([
         'currency' => 'usd',
-        'amount' => '20.00',
     ]);
     $expense->payments()->create([
         'year' => 2026,
@@ -546,5 +535,23 @@ test('a category ring groups variable expenses by subcategory', function () {
             ->has('dollars.variable', 1)
             ->where('dollars.variable.0.category', 'Restaurantes')
             ->where('dollars.variable.0.amount', '8.00'),
+        );
+});
+
+test('the dashboard uses the amount that applied in each month', function () {
+    $user = User::factory()->create();
+    $subcategory = Subcategory::factory()->for(Category::factory()->for($user))->create();
+    FixedExpense::factory()->for($user)->for(ExpenseType::factory()->for($user))->for($subcategory)
+        ->withAmount('1500.00')
+        ->withAmount('1600.00', 2026, 4)
+        ->withAmount(null, 2026, 7)
+        ->create(['currency' => 'pen']);
+
+    $this->actingAs($user)
+        ->get(route('dashboard', ['year' => 2026]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fixedMonths.2.soles', '1500.00')
+            ->where('fixedMonths.3.soles', '1600.00')
+            ->where('fixedMonths.6.soles', '0.00'),
         );
 });

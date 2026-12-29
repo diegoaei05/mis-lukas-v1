@@ -94,6 +94,10 @@ class StoreFixedExpensePaymentRequest extends FormRequest
                 if ($fixedExpense->endedBefore($this->integer('year'), $this->integer('month'))) {
                     $validator->errors()->add('amount', 'This month is after the expense ended.');
                 }
+
+                if ($fixedExpense->pausedDuring($this->integer('year'), $this->integer('month'))) {
+                    $validator->errors()->add('amount', 'This expense is paused in this month.');
+                }
             },
         ];
     }

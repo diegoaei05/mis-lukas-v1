@@ -50,6 +50,7 @@ class GeneralReportController extends Controller
             ->fixedExpenses()
             ->inOrder()
             ->with([
+                'amounts',
                 'subcategory',
                 'payments' => fn ($query) => $query->where('year', $year),
             ])
@@ -190,7 +191,7 @@ class GeneralReportController extends Controller
      * Build the twelve month cells for one expense.
      *
      * A recorded payment replaces the usual amount for that month.
-     * A month before the expense starts or after it ended, with no payment, is a dash and is left out of the totals.
+     * A month before the expense starts, in a pause, or after it ended, with no payment, is a dash and is left out of the totals.
      *
      * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
      */
@@ -200,9 +201,10 @@ class GeneralReportController extends Controller
 
         return array_map(function (Month $month) use ($fixedExpense, $payments, $year): array {
             $payment = $payments->get($month->value);
+            $usualAmount = $fixedExpense->usualAmountDuring($year, $month->value);
             $amount = $fixedExpense->amountDuring($year, $month->value, $payment);
-            $changed = $payment !== null && bccomp($payment->amount, $fixedExpense->amount, 2) !== 0;
-            $dash = $amount === null && ! $fixedExpense->appliesDuring($year, $month->value);
+            $changed = $payment !== null && $usualAmount !== null && bccomp($payment->amount, $usualAmount, 2) !== 0;
+            $dash = $amount === null;
 
             return [
                 'month' => $month->value,

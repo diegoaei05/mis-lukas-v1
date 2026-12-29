@@ -54,7 +54,7 @@ class DashboardController extends Controller
             'fixedMonths' => $this->fixedMonths(
                 $request->user()
                     ->fixedExpenses()
-                    ->with(['payments' => fn ($query) => $query->where('year', $year)])
+                    ->with(['amounts', 'payments' => fn ($query) => $query->where('year', $year)])
                     ->get(),
                 $year,
             ),
@@ -221,6 +221,7 @@ class DashboardController extends Controller
             ->fixedExpenses()
             ->where('currency', $currency)
             ->with([
+                'amounts',
                 'subcategory.category',
                 'payments' => fn ($query) => $query->where('year', $year)->where('month', $month),
             ])
@@ -281,6 +282,7 @@ class DashboardController extends Controller
             ->where('currency', $currency)
             ->whereHas('subcategory', fn ($query) => $query->where('category_id', $category->id))
             ->with([
+                'amounts',
                 'subcategory',
                 'payments' => fn ($query) => $query->where('year', $year)->where('month', $month),
             ])

@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateFixedExpenseRequest;
 use App\Models\Category;
 use App\Models\ExpenseType;
 use App\Models\FixedExpense;
+use App\Models\FixedExpenseAmount;
 use App\Models\FixedExpensePayment;
 use App\Models\Subcategory;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +44,7 @@ class FixedExpenseController extends Controller
         $fixedExpenses = $request->user()
             ->fixedExpenses()
             ->with([
+                'amounts',
                 'expenseType',
                 'subcategory.category',
                 'payments' => fn ($query) => $query->where('year', $year)->where('month', $month),
@@ -53,6 +55,7 @@ class FixedExpenseController extends Controller
             ->values()
             ->map(function (FixedExpense $fixedExpense) use ($month, $year) {
                 $payment = $fixedExpense->payments->first();
+                $amount = $fixedExpense->usualAmountDuring($year, $month);
 
                 return [
                     'id' => $fixedExpense->id,
@@ -65,14 +68,17 @@ class FixedExpenseController extends Controller
                     'subcategory' => $fixedExpense->subcategory->name,
                     'subcategoryId' => $fixedExpense->subcategory_id,
                     'currency' => $fixedExpense->currency->value,
-                    'amount' => $fixedExpense->amount,
-                    'soles' => $fixedExpense->currency === Currency::Pen ? $fixedExpense->amount : null,
-                    'dollars' => $fixedExpense->currency === Currency::Usd ? $fixedExpense->amount : null,
+                    'amount' => $amount,
+                    'soles' => $fixedExpense->currency === Currency::Pen ? $amount : null,
+                    'dollars' => $fixedExpense->currency === Currency::Usd ? $amount : null,
                     'paidAmount' => $payment?->amount,
-                    'active' => $fixedExpense->appliesDuring($year, $month),
+                    'active' => $amount !== null,
                     'status' => $fixedExpense->statusLabel($year, $month),
-                    'startedYear' => $fixedExpense->started_year,
-                    'startedMonth' => $fixedExpense->started_month?->value,
+                    'amounts' => $fixedExpense->amounts->map(fn (FixedExpenseAmount $amount): array => [
+                        'amount' => $amount->amount,
+                        'startedYear' => $amount->started_year,
+                        'startedMonth' => $amount->started_month?->value,
+                    ])->all(),
                     'endedYear' => $fixedExpense->ended_year,
                     'endedMonth' => $fixedExpense->ended_month?->value,
                 ];
@@ -133,10 +139,13 @@ class FixedExpenseController extends Controller
      */
     public function store(StoreFixedExpenseRequest $request): RedirectResponse
     {
-        $fixedExpense = new FixedExpense($request->safe()->only(['name', 'currency', 'amount', 'started_year', 'started_month']));
+        $fixedExpense = new FixedExpense($request->safe()->only(['name', 'currency']));
         $fixedExpense->expenseType()->associate($request->expenseType());
         $fixedExpense->subcategory()->associate($request->subcategory());
-        $request->saveUnique(fn () => $request->user()->fixedExpenses()->save($fixedExpense));
+        $request->saveUnique(function () use ($request, $fixedExpense): void {
+            $request->user()->fixedExpenses()->save($fixedExpense);
+            $fixedExpense->amounts()->create($request->safe()->only(['amount', 'started_year', 'started_month']));
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense created.')]);
 
@@ -153,9 +162,6 @@ class FixedExpenseController extends Controller
         $fixedExpense->fill($request->safe()->only([
             'name',
             'currency',
-            'amount',
-            'started_year',
-            'started_month',
             'ended_year',
             'ended_month',
         ]));
@@ -166,7 +172,10 @@ class FixedExpenseController extends Controller
         }
 
         $fixedExpense->subcategory()->associate($request->subcategory());
-        $request->saveUnique(fn (): bool => $fixedExpense->save());
+        $request->saveUnique(function () use ($request, $fixedExpense): void {
+            $fixedExpense->save();
+            $fixedExpense->replaceAmounts($request->amounts());
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense updated.')]);
 

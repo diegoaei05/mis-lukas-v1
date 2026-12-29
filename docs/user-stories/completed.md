@@ -138,8 +138,9 @@ A recurring expense, described once, and marked paid for the month being viewed.
 - They can create an expense with a name, one of their expense types, one of their categories, a subcategory of that category, a currency, a usual amount, and the first month it applies. The expense appears in every month.
 - For a chosen month and year, the table shows their expenses. The usual amount shows under Soles or under Dólares.
 - They can mark one of those expenses paid for that month, with the usual amount or a different amount, and a Paid badge confirms it, and they can clear the payment.
-- They can edit an expense's name, expense type, category, subcategory, currency, and usual amount. A month already marked paid keeps that month's amount, and the currency cannot change once a month is paid.
-- They can set the first and last month in the edit form. The table shows Active, Starts · [month] [year], or Ended · [month] [year]. Months outside that period show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A later month already marked paid keeps that payment. They can resume the expense.
+- They can edit an expense's name, expense type, category, subcategory, currency, and amounts. A month already marked paid keeps that month's amount, and the currency cannot change once a month is paid.
+- When a price changes, they can add a new amount and the month it starts. Earlier months keep the earlier amount. They can pause an expense from a month on, and add a later amount to resume it.
+- They can set the last month of the latest amount to end the expense, or set it back to Present. The table shows Active, Paused, Starts · [month] [year], or Ended · [month] [year]. Months outside the period, or paused, show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A month already marked paid keeps that payment.
 - They can move an expense up or down inside its category, here and in the general report.
 - They can delete an expense from the edit form after confirming. The months already marked paid are removed with it.
 - A guest who opens Fixed expenses is redirected to login.

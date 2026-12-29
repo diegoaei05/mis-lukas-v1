@@ -102,21 +102,21 @@ class StoreFixedExpenseRequest extends FormRequest
             'category_id' => ['required', 'integer'],
             'subcategory_id' => ['required', 'integer'],
             'currency' => ['required', 'string', Rule::enum(Currency::class)],
-            'amount' => $this->amountRules(),
-            ...$this->periodRules(),
+            ...$this->amountFieldRules(),
             'view_month' => ['nullable', 'integer'],
             'view_year' => ['nullable', 'integer'],
         ];
     }
 
     /**
-     * A new expense needs the first month it applies.
+     * A new expense has one amount, and the first month it applies.
      *
      * @return array<string, array<mixed>>
      */
-    protected function periodRules(): array
+    protected function amountFieldRules(): array
     {
         return [
+            'amount' => $this->amountRules(),
             'started_month' => ['required', Rule::enum(Month::class)],
             'started_year' => $this->yearRules(),
         ];
