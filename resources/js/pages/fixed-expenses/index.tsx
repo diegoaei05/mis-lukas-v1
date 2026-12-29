@@ -146,12 +146,12 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
 
 const noMonth = 'none';
 
-function PeriodFields({ id, legend, hint, name, months, month, year, emptyLabel, error }: { id: string; legend: string; hint?: string; name: 'started' | 'ended'; months: MonthOption[]; month: number | null; year: number | null; emptyLabel?: string; error?: string }) {
+function PeriodFields({ id, legend, hint, name, months, month, year, emptyLabel, error, className }: { id: string; legend: string; hint?: string; name: 'started' | 'ended'; months: MonthOption[]; month: number | null; year: number | null; emptyLabel?: string; error?: string; className?: string }) {
     const [selectedMonth, setSelectedMonth] = useState(month === null ? noMonth : String(month));
     const isEmpty = selectedMonth === noMonth;
 
     return (
-        <fieldset className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+        <fieldset className={cn('grid grid-cols-[minmax(0,1fr)] content-start gap-2', className)}>
             <Label htmlFor={`${id}-month`}>{legend}</Label>
             {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
             <input type="hidden" name={`${name}_month`} value={isEmpty ? '' : selectedMonth} />
@@ -367,7 +367,7 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                             <InputError id="fixed-expense-subcategory-error" message={errors.subcategory_id} />
                                         </div>
 
-                                        <PeriodFields key={`${year}-${month}`} id="fixed-expense-start" legend="First month" name="started" months={months} month={month} year={year} error={errors.started_month ?? errors.started_year} />
+                                        <PeriodFields key={`${year}-${month}`} className="xl:col-span-2" id="fixed-expense-start" legend="First month" name="started" months={months} month={month} year={year} error={errors.started_month ?? errors.started_year} />
                                     </>
                                 )}
                             </Form>
@@ -410,19 +410,19 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[68rem] table-fixed text-sm">
+                        <table className="w-full min-w-[60rem] table-fixed text-sm">
                             <caption className="sr-only">
                                 Fixed expenses for {periodLabel} {year}
                             </caption>
                             <colgroup>
-                                <col className="w-[14%]" />
+                                <col className="w-[13%]" />
                                 <col className="w-[6%]" />
                                 <col className="w-[15%]" />
-                                <col className="w-[14%]" />
-                                <col className="w-[9%]" />
-                                <col className="w-[9%]" />
+                                <col className="w-[15%]" />
+                                <col className="w-[8%]" />
+                                <col className="w-[8%]" />
                                 <col className="w-[13%]" />
-                                <col className="w-[20%]" />
+                                <col className="w-[22%]" />
                             </colgroup>
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>

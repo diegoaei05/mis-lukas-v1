@@ -44,7 +44,7 @@ class FixedExpenseSeeder extends Seeder
                 return;
             }
 
-            foreach (self::EXPENSES as $expense) {
+            foreach (self::EXPENSES as $index => $expense) {
                 $category = $user->categories()->firstOrCreate([
                     'name' => $expense['category'],
                 ]);
@@ -60,6 +60,7 @@ class FixedExpenseSeeder extends Seeder
                         'subcategory_id' => $subcategory->id,
                         'currency' => $expense['currency'],
                         'amount' => '100.00',
+                        'position' => $index + 1,
                     ],
                 );
             }
