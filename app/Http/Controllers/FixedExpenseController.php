@@ -4,9 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Currency;
 use App\Enums\Month;
-use App\Http\Requests\DestroyFixedExpensePaymentRequest;
 use App\Http\Requests\EndFixedExpenseRequest;
-use App\Http\Requests\StoreFixedExpensePaymentRequest;
 use App\Http\Requests\StoreFixedExpenseRequest;
 use App\Http\Requests\UpdateFixedExpenseRequest;
 use App\Models\Category;
@@ -211,41 +209,6 @@ class FixedExpenseController extends Controller
         [$month, $year] = $this->period($request->integer('view_month'), $request->integer('view_year'));
 
         return to_route('fixed-expenses.index', ['month' => $month, 'year' => $year]);
-    }
-
-    /**
-     * Mark a fixed expense paid for one month.
-     */
-    public function storePayment(StoreFixedExpensePaymentRequest $request, FixedExpense $fixedExpense): RedirectResponse
-    {
-        $fixedExpense->payments()->create($request->safe()->only(['year', 'month', 'amount']));
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Fixed expense marked paid.')]);
-
-        return to_route('fixed-expenses.index', [
-            'month' => $request->integer('month'),
-            'year' => $request->integer('year'),
-        ]);
-    }
-
-    /**
-     * Clear the paid mark for one month. The expense remains.
-     */
-    public function destroyPayment(DestroyFixedExpensePaymentRequest $request, FixedExpense $fixedExpense): RedirectResponse
-    {
-        $deleted = $fixedExpense->payments()
-            ->where('year', $request->integer('year'))
-            ->where('month', $request->integer('month'))
-            ->delete();
-
-        abort_unless($deleted === 1, 404);
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paid mark cleared.')]);
-
-        return to_route('fixed-expenses.index', [
-            'month' => $request->integer('month'),
-            'year' => $request->integer('year'),
-        ]);
     }
 
     /**

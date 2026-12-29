@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FixedExpenseController;
+use App\Http\Controllers\FixedExpensePaymentController;
 use App\Http\Controllers\GeneralReportController;
 use App\Http\Controllers\SubcategoryController;
 use Illuminate\Http\RedirectResponse;
@@ -35,9 +36,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('fixed-expenses.end');
     Route::delete('fixed-expenses/{fixedExpense}/end', [FixedExpenseController::class, 'resume'])
         ->name('fixed-expenses.resume');
-    Route::post('fixed-expenses/{fixedExpense}/payments', [FixedExpenseController::class, 'storePayment'])
+    Route::post('fixed-expenses/{fixedExpense}/payments', [FixedExpensePaymentController::class, 'store'])
         ->name('fixed-expenses.payments.store');
-    Route::delete('fixed-expenses/{fixedExpense}/payments', [FixedExpenseController::class, 'destroyPayment'])
+    Route::delete('fixed-expenses/{fixedExpense}/payments', [FixedExpensePaymentController::class, 'destroy'])
         ->name('fixed-expenses.payments.destroy');
     Route::post('categories/{category}/subcategories', [SubcategoryController::class, 'store'])
         ->name('categories.subcategories.store');

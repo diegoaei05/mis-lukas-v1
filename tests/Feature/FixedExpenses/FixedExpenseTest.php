@@ -388,7 +388,7 @@ test('a user can edit their fixed expense and keep a paid month', function () {
             'expense_type_id' => $efectivo->id,
             'category_id' => $salud->id,
             'subcategory_id' => $rimac->id,
-            'currency' => 'usd',
+            'currency' => 'pen',
             'amount' => '100,00',
             'view_month' => 3,
             'view_year' => 2026,
@@ -399,7 +399,7 @@ test('a user can edit their fixed expense and keep a paid month', function () {
 
     expect($expense->name)->toBe('Netflix Plus')
         ->and($expense->amount)->toBe('100.00')
-        ->and($expense->currency)->toBe(Currency::Usd)
+        ->and($expense->currency)->toBe(Currency::Pen)
         ->and($expense->expense_type_id)->toBe($efectivo->id)
         ->and($expense->subcategory_id)->toBe($rimac->id)
         ->and($expense->payments()->first()->amount)->toBe('49.90');
@@ -640,3 +640,95 @@ test('the fixed expense seeder skips a user who has no expense type', function (
 
     expect($user->fixedExpenses()->count())->toBe(0);
 });
+
+test('the currency cannot change after a month is marked paid', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $expense = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'currency' => Currency::Pen,
+    ]);
+    $expense->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '49.90']);
+
+    $this->actingAs($user)
+        ->put(route('fixed-expenses.update', $expense), fixedExpensePayload($category, $subcategory, $expenseType, ['currency' => 'usd']))
+        ->assertInvalid(['currency' => 'The currency cannot change after a month has been marked paid.'], 'updateFixedExpense-'.$expense->id);
+
+    expect($expense->fresh()->currency)->toBe(Currency::Pen);
+});
+
+test('the currency can change while no month is paid', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $expense = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+        'currency' => Currency::Pen,
+    ]);
+
+    $this->actingAs($user)
+        ->put(route('fixed-expenses.update', $expense), fixedExpensePayload($category, $subcategory, $expenseType, ['currency' => 'usd']))
+        ->assertRedirect(route('fixed-expenses.index', ['month' => 1, 'year' => 2026]));
+
+    expect($expense->fresh()->currency)->toBe(Currency::Usd);
+});
+
+test('a month cannot be paid twice', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $expense = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+    $expense->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '45.00']);
+
+    $this->actingAs($user)
+        ->post(route('fixed-expenses.payments.store', $expense), ['month' => 1, 'year' => 2026, 'amount' => '60.00'])
+        ->assertInvalid(['amount' => 'This expense is already marked paid for this month.'], 'payment-'.$expense->id);
+
+    expect($expense->payments()->pluck('amount')->all())->toBe(['45.00']);
+});
+
+test('clearing a month that is not paid leaves the other payments', function () {
+    ['user' => $user, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = fixedBillContext();
+    $expense = FixedExpense::factory()->create([
+        'user_id' => $user->id,
+        'expense_type_id' => $expenseType->id,
+        'subcategory_id' => $subcategory->id,
+    ]);
+    $expense->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '45.00']);
+
+    $this->actingAs($user)
+        ->delete(route('fixed-expenses.payments.destroy', $expense), ['month' => 2, 'year' => 2026])
+        ->assertRedirect(route('dashboard'));
+
+    expect($expense->payments()->count())->toBe(1);
+});
+
+test('another user cannot clear a payment', function () {
+    $expense = FixedExpense::factory()->create();
+    $expense->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '45.00']);
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('fixed-expenses.payments.destroy', $expense), ['month' => 1, 'year' => 2026])
+        ->assertRedirect(route('dashboard'));
+
+    expect($expense->payments()->count())->toBe(1);
+});
+
+test('guests cannot change a fixed expense', function (string $method, string $route) {
+    $expense = FixedExpense::factory()->create(['name' => 'Renta']);
+    $expense->payments()->create(['month' => 1, 'year' => 2026, 'amount' => '45.00']);
+
+    $this->{$method}(route($route, $expense), ['name' => 'Netflix', 'month' => 1, 'year' => 2026, 'amount' => '1.00'])
+        ->assertRedirect(route('login'));
+
+    expect($expense->fresh()->name)->toBe('Renta')
+        ->and($expense->payments()->pluck('amount')->all())->toBe(['45.00']);
+})->with([
+    'edit' => ['put', 'fixed-expenses.update'],
+    'delete' => ['delete', 'fixed-expenses.destroy'],
+    'mark paid' => ['post', 'fixed-expenses.payments.store'],
+    'clear payment' => ['delete', 'fixed-expenses.payments.destroy'],
+]);

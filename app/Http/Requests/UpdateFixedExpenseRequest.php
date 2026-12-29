@@ -164,6 +164,20 @@ class UpdateFixedExpenseRequest extends FormRequest
                     return;
                 }
 
+                $fixedExpense = $this->route('fixedExpense');
+
+                // A payment has no currency of its own, so a new currency would change what was paid.
+                if ($fixedExpense instanceof FixedExpense
+                    && $this->input('currency') !== $fixedExpense->currency->value
+                    && $fixedExpense->payments()->exists()) {
+                    $validator->errors()->add(
+                        'currency',
+                        'The currency cannot change after a month has been marked paid.',
+                    );
+
+                    return;
+                }
+
                 $this->resolvedExpenseType = $expenseType;
                 $this->resolvedSubcategory = $subcategory;
             },

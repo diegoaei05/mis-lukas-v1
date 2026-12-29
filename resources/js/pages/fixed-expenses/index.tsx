@@ -2,6 +2,7 @@ import { Form, Head, Link, router } from '@inertiajs/react';
 import { Check, Plus, Undo2 } from 'lucide-react';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import FixedExpenseController from '@/actions/App/Http/Controllers/FixedExpenseController';
+import FixedExpensePaymentController from '@/actions/App/Http/Controllers/FixedExpensePaymentController';
 import InputError from '@/components/input-error';
 import { MonthChip } from '@/components/month-chip';
 import { PaidStatusIcon } from '@/components/paid-status-icon';
@@ -137,7 +138,7 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
                         {expense.paidAmount}
                     </span>
                 ) : expense.active ? (
-                        <Form {...FixedExpenseController.storePayment.form(expense.id)} id={formId} errorBag={`payment-${expense.id}`} disableWhileProcessing onStart={() => setProcessing(true)} onFinish={() => setProcessing(false)} className="mx-auto grid w-full max-w-28 gap-2 text-left">
+                        <Form {...FixedExpensePaymentController.store.form(expense.id)} id={formId} errorBag={`payment-${expense.id}`} disableWhileProcessing onStart={() => setProcessing(true)} onFinish={() => setProcessing(false)} className="mx-auto grid w-full max-w-28 gap-2 text-left">
                         {({ errors }) => (
                             <>
                                 <input type="hidden" name="month" value={month} />
@@ -154,7 +155,7 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
             <td className="px-4 py-3 whitespace-nowrap">
                 <div className="flex items-center justify-end gap-2">
                     {expense.paidAmount ? (
-                        <Form {...FixedExpenseController.destroyPayment.form(expense.id)} errorBag={`payment-${expense.id}`} disableWhileProcessing className="flex items-center justify-end">
+                        <Form {...FixedExpensePaymentController.destroy.form(expense.id)} errorBag={`payment-${expense.id}`} disableWhileProcessing className="flex items-center justify-end">
                             {({ processing: clearing }) => (
                                 <>
                                     <input type="hidden" name="month" value={month} />
