@@ -58,3 +58,6 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Run Tests on MySQL
+        run: php artisan test --configuration=phpunit.mysql.xml
