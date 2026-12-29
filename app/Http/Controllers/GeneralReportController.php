@@ -46,22 +46,21 @@ class GeneralReportController extends Controller
             ->with(['subcategories' => fn ($query) => $query->inOrder()])
             ->get();
 
-        $groups = $this->fixedGroups(
-            $categories,
-            $request->user()
-                ->fixedExpenses()
-                ->inOrder()
-                ->with([
-                    'subcategory',
-                    'payments' => fn ($query) => $query->where('year', $year),
-                ])
-                ->get(),
-            $year,
-        );
+        $fixedExpenses = $request->user()
+            ->fixedExpenses()
+            ->inOrder()
+            ->with([
+                'subcategory',
+                'payments' => fn ($query) => $query->where('year', $year),
+            ])
+            ->get();
+
+        $groups = $this->fixedGroups($categories, $fixedExpenses, $year);
 
         $variableGroups = $this->variableGroups(
             $categories,
             $request->user()->expenses()->where('year', $year)->get(),
+            $fixedExpenses,
         );
 
         $totals = $this->sumMonths(array_column($groups, 'totals'));
@@ -123,12 +122,16 @@ class GeneralReportController extends Controller
     /**
      * List every category and its subcategories, with the year's variable expenses summed into each subcategory.
      *
+     * A subcategory used by a fixed expense is left out in a year with no variable expenses in it.
+     *
      * @param  Collection<int, Category>  $categories
      * @param  Collection<int, Expense>  $expenses
+     * @param  Collection<int, FixedExpense>  $fixedExpenses
      * @return list<array{category: string, color: string|null, subcategories: list<array{id: int, name: string, months: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>}>, totals: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>}>
      */
-    private function variableGroups(Collection $categories, Collection $expenses): array
+    private function variableGroups(Collection $categories, Collection $expenses, Collection $fixedExpenses): array
     {
+        $fixedSubcategoryIds = $fixedExpenses->pluck('subcategory_id')->flip();
         $expensesBySubcategory = $expenses->whereNotNull('subcategory_id')->groupBy('subcategory_id');
         $expensesByCategoryOnly = $expenses->whereNull('subcategory_id')->whereNotNull('category_id')->groupBy('category_id');
         $unassigned = $expenses->whereNull('subcategory_id')->whereNull('category_id');
@@ -138,6 +141,10 @@ class GeneralReportController extends Controller
             $rows = [];
 
             foreach ($category->subcategories as $subcategory) {
+                if ($fixedSubcategoryIds->has($subcategory->id) && ! $expensesBySubcategory->has($subcategory->id)) {
+                    continue;
+                }
+
                 $rows[] = [
                     'id' => $subcategory->id,
                     'name' => $subcategory->name,

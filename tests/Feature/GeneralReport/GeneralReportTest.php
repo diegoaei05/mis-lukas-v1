@@ -411,3 +411,29 @@ test('variable expenses are summed under each subcategory in the stored order', 
             ->missing('variableGroups.2'),
         );
 });
+
+test('a subcategory used by a fixed expense is a variable row only in a year with a purchase in it', function () {
+    ['user' => $user, 'category' => $category, 'subcategory' => $subcategory, 'expenseType' => $expenseType] = reportBillContext();
+    FixedExpense::factory()->for($user)->for($expenseType)->for($subcategory)->create();
+    Expense::factory()->for($user)->for($expenseType)->for($subcategory)->create([
+        'category_id' => $category->id,
+        'month' => 1,
+        'year' => 2026,
+        'currency' => 'pen',
+        'amount' => '25.00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('general-report.index', ['year' => 2026]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('variableGroups.0.subcategories.0.name', $subcategory->name)
+            ->where('variableGroups.0.subcategories.0.months.0.soles', '25.00')
+            ->where('variableTotals.0.soles', '25.00'),
+        );
+
+    $this->get(route('general-report.index', ['year' => 2025]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('groups', 1)
+            ->has('variableGroups', 0),
+        );
+});

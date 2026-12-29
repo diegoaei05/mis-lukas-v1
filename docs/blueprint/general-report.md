@@ -15,6 +15,7 @@ GET /general-report?year={year}
     each category has a Soles total and a Dólares total per month, and the page has the same totals for every expense
     below that, every category the user has, in the same category order
     each subcategory is a row under its category, in the order the user chose, then any other subcategory by name
+    a subcategory used by a fixed expense is left out in a year with no purchases in it, and so is a category with no rows left
     a purchase filed under a category with no subcategory is a final row named Sin subcategoría under that category
     purchases with no category are a Sin categoría band at the end of Variables, with one Sin subcategoría row, and only in a year that has such a purchase
     purchases in a subcategory are added together for each month; a month with none stays empty
