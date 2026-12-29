@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Expense;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -123,4 +124,34 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('a failed account deletion keeps the user and their expenses', function () {
+    $user = User::factory()->create();
+    $expense = Expense::factory()->for($user)->create();
+    User::deleted(fn () => throw new RuntimeException('The deletion failed.'));
+
+    $this
+        ->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertServerError();
+
+    $this->assertModelExists($user);
+    $this->assertModelExists($expense);
+});
+
+test('deleting an account is limited to six attempts per minute', function () {
+    $user = User::factory()->create();
+
+    foreach (range(1, 6) as $attempt) {
+        $this->actingAs($user)
+            ->delete(route('profile.destroy'), ['password' => 'wrong-password'])
+            ->assertSessionHasErrors('password');
+    }
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertTooManyRequests();
+
+    $this->assertModelExists($user);
 });

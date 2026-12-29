@@ -245,7 +245,9 @@ class ExpenseController extends Controller
      */
     private function concept(Request $request): string
     {
-        return mb_substr(trim($request->string('concept')->toString()), 0, 255);
+        $concept = $request->input('concept');
+
+        return is_string($concept) ? mb_substr(trim($concept), 0, 255) : '';
     }
 
     /**
