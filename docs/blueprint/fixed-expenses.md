@@ -73,7 +73,7 @@ The create form posts through Wayfinder and uses the `createFixedExpense` error 
 
 Deleting the user deletes their fixed expenses and their payments. An expense type or a subcategory that still has a fixed expense cannot be deleted.
 
-| Table                    | Columns written by this module                                               |
-| ------------------------ | ---------------------------------------------------------------------------- |
+| Table                    | Columns written by this module                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `fixed_expenses`         | `user_id`, `expense_type_id`, `subcategory_id`, `name`, `currency`, `amount`, `started_year`, `started_month`, `ended_year`, `ended_month`, `position` |
-| `fixed_expense_payments` | `fixed_expense_id`, `year`, `month`, `amount`                                |
+| `fixed_expense_payments` | `fixed_expense_id`, `year`, `month`, `amount`                                                                                                          |

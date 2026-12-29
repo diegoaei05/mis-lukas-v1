@@ -106,12 +106,22 @@ function PaymentCells({ expense, month, year, children }: { expense: FixedExpens
                         {expense.paidAmount}
                     </span>
                 ) : expense.active ? (
-                        <Form {...FixedExpensePaymentController.store.form(expense.id)} id={formId} errorBag={`payment-${expense.id}`} disableWhileProcessing onStart={() => setProcessing(true)} onFinish={() => setProcessing(false)} className="mx-auto grid w-full max-w-28 gap-2 text-left">
+                    <Form {...FixedExpensePaymentController.store.form(expense.id)} id={formId} errorBag={`payment-${expense.id}`} disableWhileProcessing onStart={() => setProcessing(true)} onFinish={() => setProcessing(false)} className="mx-auto grid w-full max-w-28 gap-2 text-left">
                         {({ errors }) => (
                             <>
                                 <input type="hidden" name="month" value={month} />
                                 <input type="hidden" name="year" value={year} />
-                                <Input name="amount" type="text" inputMode="decimal" required defaultValue={expense.amount} aria-label={`Paid amount for ${expense.name}`} className="w-full text-center" data-test={`pay-fixed-expense-amount-${expense.id}`} {...fieldErrorProps(`pay-fixed-expense-${expense.id}-error`, errors.amount ?? errors.month)} />
+                                <Input
+                                    name="amount"
+                                    type="text"
+                                    inputMode="decimal"
+                                    required
+                                    defaultValue={expense.amount}
+                                    aria-label={`Paid amount for ${expense.name}`}
+                                    className="w-full text-center"
+                                    data-test={`pay-fixed-expense-amount-${expense.id}`}
+                                    {...fieldErrorProps(`pay-fixed-expense-${expense.id}-error`, errors.amount ?? errors.month)}
+                                />
                                 <InputError id={`pay-fixed-expense-${expense.id}-error`} message={errors.amount ?? errors.month} />
                             </>
                         )}
@@ -193,7 +203,25 @@ function showPeriod(nextMonth: string, nextYear: string): void {
     );
 }
 
-export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, categories, month, year, years, months, currencies }: { fixedExpenses: FixedExpenseRow[]; expenseTypes: ExpenseTypeOption[]; categories: CategoryOption[]; month: number; year: number; years: number[]; months: MonthOption[]; currencies: CurrencyOption[] }) {
+export default function FixedExpensesIndex({
+    fixedExpenses,
+    expenseTypes,
+    categories,
+    month,
+    year,
+    years,
+    months,
+    currencies,
+}: {
+    fixedExpenses: FixedExpenseRow[];
+    expenseTypes: ExpenseTypeOption[];
+    categories: CategoryOption[];
+    month: number;
+    year: number;
+    years: number[];
+    months: MonthOption[];
+    currencies: CurrencyOption[];
+}) {
     const [expenseTypeId, setExpenseTypeId] = useState(expenseTypes[0] ? String(expenseTypes[0].id) : '');
     const [categoryId, setCategoryId] = useState(categories[0] ? String(categories[0].id) : '');
     const [subcategoryId, setSubcategoryId] = useState(categories[0]?.subcategories[0] ? String(categories[0].subcategories[0].id) : '');
@@ -397,7 +425,10 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                 <section className="rounded-(--radius-surface) border border-border bg-card" aria-labelledby="fixed-expense-list-heading">
                     <div className="flex flex-col gap-3 border-b border-border px-4 py-3">
                         <h3 id="fixed-expense-list-heading" className="text-sm font-semibold">
-                            {periodLabel} {year} <span className="font-normal text-muted-foreground">· {fixedExpenses.length} {fixedExpenses.length === 1 ? 'expense' : 'expenses'}</span>
+                            {periodLabel} {year}{' '}
+                            <span className="font-normal text-muted-foreground">
+                                · {fixedExpenses.length} {fixedExpenses.length === 1 ? 'expense' : 'expenses'}
+                            </span>
                         </h3>
                         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Month">
                             <span className="mr-1 text-xs text-muted-foreground">Month</span>
@@ -467,8 +498,8 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                                                     <td className="px-4 py-3 text-center tabular-nums">{!expense.active && expense.soles !== null ? '-' : expense.soles}</td>
                                                     <td className="px-4 py-3 text-center tabular-nums">{!expense.active && expense.dollars !== null ? '-' : expense.dollars}</td>
                                                     <PaymentCells expense={expense} month={month} year={year}>
-                                                            <MoveButtons form={FixedExpensePositionController.update.form(expense.id)} name={expense.name} isFirst={position === 0} isLast={position === group.expenses.length - 1} size="icon" testId={`fixed-expense-${expense.id}`} />
-                                                            <EditIconButton onClick={() => openEditor(expense)} aria-label={`Edit ${expense.name}`} data-test={`edit-fixed-expense-${expense.id}`} />
+                                                        <MoveButtons form={FixedExpensePositionController.update.form(expense.id)} name={expense.name} isFirst={position === 0} isLast={position === group.expenses.length - 1} size="icon" testId={`fixed-expense-${expense.id}`} />
+                                                        <EditIconButton onClick={() => openEditor(expense)} aria-label={`Edit ${expense.name}`} data-test={`edit-fixed-expense-${expense.id}`} />
                                                     </PaymentCells>
                                                 </tr>
                                             ))}
@@ -491,136 +522,146 @@ export default function FixedExpensesIndex({ fixedExpenses, expenseTypes, catego
                     <DialogContent>
                         {editing && (
                             <>
-                            <Form key={editing.id} {...FixedExpenseController.update.form(editing.id)} errorBag={`updateFixedExpense-${editing.id}`} disableWhileProcessing>
-                                {({ errors, processing }) => (
-                                    <>
-                                        <DialogTitle>Edit {editing.name}</DialogTitle>
-                                        <DialogDescription>Change the expense. A month already marked paid keeps its own amount.</DialogDescription>
-                                        <input type="hidden" name="expense_type_id" value={editExpenseTypeId} />
-                                        <input type="hidden" name="category_id" value={editCategoryId} />
-                                        <input type="hidden" name="subcategory_id" value={editSubcategoryId} />
-                                        <input type="hidden" name="currency" value={editCurrency} />
-                                        <input type="hidden" name="view_month" value={month} />
-                                        <input type="hidden" name="view_year" value={year} />
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="edit-fixed-expense-name">Name</Label>
-                                            <Input id="edit-fixed-expense-name" name="name" required maxLength={255} defaultValue={editing.name} {...fieldErrorProps('edit-fixed-expense-name-error', errors.name)} />
-                                            <InputError id="edit-fixed-expense-name-error" message={errors.name} />
-                                        </div>
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="edit-fixed-expense-type">Type</Label>
-                                            <Select value={editExpenseTypeId} onValueChange={setEditExpenseTypeId}>
-                                                <SelectTrigger id="edit-fixed-expense-type" className="w-full" {...fieldErrorProps('edit-fixed-expense-type-error', errors.expense_type_id)}>
-                                                    <SelectValue placeholder="Type" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {expenseTypes.map((expenseType) => (
-                                                        <SelectItem key={expenseType.id} value={String(expenseType.id)}>
-                                                            {expenseType.acronym} — {expenseType.description}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <InputError id="edit-fixed-expense-type-error" message={errors.expense_type_id} />
-                                        </div>
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="edit-fixed-expense-currency">Currency</Label>
-                                            <Select value={editCurrency} onValueChange={setEditCurrency}>
-                                                <SelectTrigger id="edit-fixed-expense-currency" className="w-full" {...fieldErrorProps('edit-fixed-expense-currency-error', errors.currency)}>
-                                                    <SelectValue placeholder="Currency" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {currencies.map((option) => (
-                                                        <SelectItem key={option.value} value={option.value}>
-                                                            {option.label}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <InputError id="edit-fixed-expense-currency-error" message={errors.currency} />
-                                        </div>
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="edit-fixed-expense-category">Category</Label>
-                                            <Select value={editCategoryId} onValueChange={setEditCategoryId}>
-                                                <SelectTrigger id="edit-fixed-expense-category" className="w-full" {...fieldErrorProps('edit-fixed-expense-category-error', errors.category_id)}>
-                                                    <SelectValue placeholder="Category" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {categories.map((category) => (
-                                                        <SelectItem key={category.id} value={String(category.id)}>
-                                                            {category.name}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <InputError id="edit-fixed-expense-category-error" message={errors.category_id} />
-                                        </div>
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="edit-fixed-expense-subcategory">Subcategory</Label>
-                                            <Select value={editSubcategoryId === '' ? undefined : editSubcategoryId} onValueChange={setEditSubcategoryId} disabled={editSubcategories.length === 0}>
-                                                <SelectTrigger id="edit-fixed-expense-subcategory" className="w-full" {...fieldErrorProps('edit-fixed-expense-subcategory-error', errors.subcategory_id)}>
-                                                    <SelectValue placeholder="Subcategory" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {editSubcategories.map((subcategory) => (
-                                                        <SelectItem key={subcategory.id} value={String(subcategory.id)}>
-                                                            {subcategory.name}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <InputError id="edit-fixed-expense-subcategory-error" message={errors.subcategory_id} />
-                                        </div>
-                                        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
-                                            <Label htmlFor="edit-fixed-expense-amount">Usual amount</Label>
-                                            <Input id="edit-fixed-expense-amount" name="amount" type="text" inputMode="decimal" required defaultValue={editing.amount} {...fieldErrorProps('edit-fixed-expense-amount-error', errors.amount)} />
-                                            <InputError id="edit-fixed-expense-amount-error" message={errors.amount} />
-                                        </div>
-                                        <PeriodFields id="edit-fixed-expense-start" legend="First month" name="started" months={months} month={editing.startedMonth} year={editing.startedYear ?? year} emptyLabel="Always applied" error={errors.started_month ?? errors.started_year} />
-                                        <PeriodFields id="edit-fixed-expense-end" legend="Last month" hint="Months outside this period show a dash, unless already paid." name="ended" months={months} month={editing.endedMonth} year={editing.endedYear ?? year} emptyLabel="Still applies" error={errors.ended_month ?? errors.ended_year} />
-                                        <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                            <DialogClose asChild>
-                                                <Button type="button" variant="secondary" disabled={processing}>
-                                                    Cancel
-                                                </Button>
-                                            </DialogClose>
-                                            <PendingButton type="submit" pending={processing} pendingLabel="Saving…">
-                                                <Check data-icon="inline-start" aria-hidden="true" />
-                                                Save expense
-                                            </PendingButton>
-                                        </DialogFooter>
-                                    </>
-                                )}
-                            </Form>
-                            <Dialog>
-                                <DialogTrigger asChild>
-                                    <Button type="button" variant="destructive-soft" data-test={`delete-fixed-expense-${editing.id}`}>
-                                        Delete
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogTitle>Delete {editing.name}?</DialogTitle>
-                                    <DialogDescription>This removes {editing.name} and every month already marked paid. You cannot undo this.</DialogDescription>
-                                    <Form {...FixedExpenseController.destroy.form(editing.id)} disableWhileProcessing>
-                                        {({ processing }) => (
-                                            <>
-                                                <input type="hidden" name="view_month" value={month} />
-                                                <input type="hidden" name="view_year" value={year} />
-                                                <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                                    <DialogClose asChild>
-                                                        <Button type="button" variant="secondary">
-                                                            Cancel
-                                                        </Button>
-                                                    </DialogClose>
-                                                    <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-fixed-expense-${editing.id}`}>
-                                                        Delete fixed expense
-                                                    </PendingButton>
-                                                </DialogFooter>
-                                            </>
-                                        )}
-                                    </Form>
-                                </DialogContent>
-                            </Dialog>
+                                <Form key={editing.id} {...FixedExpenseController.update.form(editing.id)} errorBag={`updateFixedExpense-${editing.id}`} disableWhileProcessing>
+                                    {({ errors, processing }) => (
+                                        <>
+                                            <DialogTitle>Edit {editing.name}</DialogTitle>
+                                            <DialogDescription>Change the expense. A month already marked paid keeps its own amount.</DialogDescription>
+                                            <input type="hidden" name="expense_type_id" value={editExpenseTypeId} />
+                                            <input type="hidden" name="category_id" value={editCategoryId} />
+                                            <input type="hidden" name="subcategory_id" value={editSubcategoryId} />
+                                            <input type="hidden" name="currency" value={editCurrency} />
+                                            <input type="hidden" name="view_month" value={month} />
+                                            <input type="hidden" name="view_year" value={year} />
+                                            <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+                                                <Label htmlFor="edit-fixed-expense-name">Name</Label>
+                                                <Input id="edit-fixed-expense-name" name="name" required maxLength={255} defaultValue={editing.name} {...fieldErrorProps('edit-fixed-expense-name-error', errors.name)} />
+                                                <InputError id="edit-fixed-expense-name-error" message={errors.name} />
+                                            </div>
+                                            <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+                                                <Label htmlFor="edit-fixed-expense-type">Type</Label>
+                                                <Select value={editExpenseTypeId} onValueChange={setEditExpenseTypeId}>
+                                                    <SelectTrigger id="edit-fixed-expense-type" className="w-full" {...fieldErrorProps('edit-fixed-expense-type-error', errors.expense_type_id)}>
+                                                        <SelectValue placeholder="Type" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {expenseTypes.map((expenseType) => (
+                                                            <SelectItem key={expenseType.id} value={String(expenseType.id)}>
+                                                                {expenseType.acronym} — {expenseType.description}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <InputError id="edit-fixed-expense-type-error" message={errors.expense_type_id} />
+                                            </div>
+                                            <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+                                                <Label htmlFor="edit-fixed-expense-currency">Currency</Label>
+                                                <Select value={editCurrency} onValueChange={setEditCurrency}>
+                                                    <SelectTrigger id="edit-fixed-expense-currency" className="w-full" {...fieldErrorProps('edit-fixed-expense-currency-error', errors.currency)}>
+                                                        <SelectValue placeholder="Currency" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {currencies.map((option) => (
+                                                            <SelectItem key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <InputError id="edit-fixed-expense-currency-error" message={errors.currency} />
+                                            </div>
+                                            <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+                                                <Label htmlFor="edit-fixed-expense-category">Category</Label>
+                                                <Select value={editCategoryId} onValueChange={setEditCategoryId}>
+                                                    <SelectTrigger id="edit-fixed-expense-category" className="w-full" {...fieldErrorProps('edit-fixed-expense-category-error', errors.category_id)}>
+                                                        <SelectValue placeholder="Category" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {categories.map((category) => (
+                                                            <SelectItem key={category.id} value={String(category.id)}>
+                                                                {category.name}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <InputError id="edit-fixed-expense-category-error" message={errors.category_id} />
+                                            </div>
+                                            <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+                                                <Label htmlFor="edit-fixed-expense-subcategory">Subcategory</Label>
+                                                <Select value={editSubcategoryId === '' ? undefined : editSubcategoryId} onValueChange={setEditSubcategoryId} disabled={editSubcategories.length === 0}>
+                                                    <SelectTrigger id="edit-fixed-expense-subcategory" className="w-full" {...fieldErrorProps('edit-fixed-expense-subcategory-error', errors.subcategory_id)}>
+                                                        <SelectValue placeholder="Subcategory" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {editSubcategories.map((subcategory) => (
+                                                            <SelectItem key={subcategory.id} value={String(subcategory.id)}>
+                                                                {subcategory.name}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <InputError id="edit-fixed-expense-subcategory-error" message={errors.subcategory_id} />
+                                            </div>
+                                            <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
+                                                <Label htmlFor="edit-fixed-expense-amount">Usual amount</Label>
+                                                <Input id="edit-fixed-expense-amount" name="amount" type="text" inputMode="decimal" required defaultValue={editing.amount} {...fieldErrorProps('edit-fixed-expense-amount-error', errors.amount)} />
+                                                <InputError id="edit-fixed-expense-amount-error" message={errors.amount} />
+                                            </div>
+                                            <PeriodFields id="edit-fixed-expense-start" legend="First month" name="started" months={months} month={editing.startedMonth} year={editing.startedYear ?? year} emptyLabel="Always applied" error={errors.started_month ?? errors.started_year} />
+                                            <PeriodFields
+                                                id="edit-fixed-expense-end"
+                                                legend="Last month"
+                                                hint="Months outside this period show a dash, unless already paid."
+                                                name="ended"
+                                                months={months}
+                                                month={editing.endedMonth}
+                                                year={editing.endedYear ?? year}
+                                                emptyLabel="Still applies"
+                                                error={errors.ended_month ?? errors.ended_year}
+                                            />
+                                            <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                <DialogClose asChild>
+                                                    <Button type="button" variant="secondary" disabled={processing}>
+                                                        Cancel
+                                                    </Button>
+                                                </DialogClose>
+                                                <PendingButton type="submit" pending={processing} pendingLabel="Saving…">
+                                                    <Check data-icon="inline-start" aria-hidden="true" />
+                                                    Save expense
+                                                </PendingButton>
+                                            </DialogFooter>
+                                        </>
+                                    )}
+                                </Form>
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button type="button" variant="destructive-soft" data-test={`delete-fixed-expense-${editing.id}`}>
+                                            Delete
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogTitle>Delete {editing.name}?</DialogTitle>
+                                        <DialogDescription>This removes {editing.name} and every month already marked paid. You cannot undo this.</DialogDescription>
+                                        <Form {...FixedExpenseController.destroy.form(editing.id)} disableWhileProcessing>
+                                            {({ processing }) => (
+                                                <>
+                                                    <input type="hidden" name="view_month" value={month} />
+                                                    <input type="hidden" name="view_year" value={year} />
+                                                    <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                        <DialogClose asChild>
+                                                            <Button type="button" variant="secondary">
+                                                                Cancel
+                                                            </Button>
+                                                        </DialogClose>
+                                                        <PendingButton type="submit" variant="destructive" pending={processing} pendingLabel="Deleting…" data-test={`confirm-delete-fixed-expense-${editing.id}`}>
+                                                            Delete fixed expense
+                                                        </PendingButton>
+                                                    </DialogFooter>
+                                                </>
+                                            )}
+                                        </Form>
+                                    </DialogContent>
+                                </Dialog>
                             </>
                         )}
                     </DialogContent>

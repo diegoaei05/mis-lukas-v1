@@ -98,14 +98,32 @@ function SubcategoryNameForm({ subcategoryId, categoryId, name, color, colors, o
 
     return (
         <Form {...SubcategoryController.update.form({ category: categoryId, subcategory: subcategoryId })} errorBag={`updateSubcategory-${subcategoryId}`} disableWhileProcessing className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start">
-            {({ errors, processing, wasSuccessful }) => (
-                <SubcategoryNameFields subcategoryId={subcategoryId} name={name} colors={colors} color={selectedColor} onColorChange={setSelectedColor} errors={errors} processing={processing} wasSuccessful={wasSuccessful} onSaved={onSaved} />
-            )}
+            {({ errors, processing, wasSuccessful }) => <SubcategoryNameFields subcategoryId={subcategoryId} name={name} colors={colors} color={selectedColor} onColorChange={setSelectedColor} errors={errors} processing={processing} wasSuccessful={wasSuccessful} onSaved={onSaved} />}
         </Form>
     );
 }
 
-function SubcategoryNameFields({ subcategoryId, name, colors, color, onColorChange, errors, processing, wasSuccessful, onSaved }: { subcategoryId: number; name: string; colors: ColorOption[]; color: string; onColorChange: (value: string) => void; errors: Record<string, string>; processing: boolean; wasSuccessful: boolean; onSaved: () => void }) {
+function SubcategoryNameFields({
+    subcategoryId,
+    name,
+    colors,
+    color,
+    onColorChange,
+    errors,
+    processing,
+    wasSuccessful,
+    onSaved,
+}: {
+    subcategoryId: number;
+    name: string;
+    colors: ColorOption[];
+    color: string;
+    onColorChange: (value: string) => void;
+    errors: Record<string, string>;
+    processing: boolean;
+    wasSuccessful: boolean;
+    onSaved: () => void;
+}) {
     useEffect(() => {
         if (wasSuccessful) {
             onSaved();
@@ -135,7 +153,25 @@ function NewSubcategoryForm({ categoryId, categoryName, colors }: { categoryId: 
     );
 }
 
-function NewSubcategoryFields({ categoryId, categoryName, colors, color, onColorChange, errors, processing, wasSuccessful }: { categoryId: number; categoryName: string; colors: ColorOption[]; color: string; onColorChange: (value: string) => void; errors: Record<string, string>; processing: boolean; wasSuccessful: boolean }) {
+function NewSubcategoryFields({
+    categoryId,
+    categoryName,
+    colors,
+    color,
+    onColorChange,
+    errors,
+    processing,
+    wasSuccessful,
+}: {
+    categoryId: number;
+    categoryName: string;
+    colors: ColorOption[];
+    color: string;
+    onColorChange: (value: string) => void;
+    errors: Record<string, string>;
+    processing: boolean;
+    wasSuccessful: boolean;
+}) {
     useEffect(() => {
         if (wasSuccessful) {
             onColorChange('');
@@ -167,7 +203,25 @@ function UpdateCategoryForm({ category, colors, onSaved }: { category: CategoryI
     );
 }
 
-function UpdateCategoryFields({ category, colors, color, onColorChange, errors, processing, wasSuccessful, onSaved }: { category: CategoryItem; colors: ColorOption[]; color: string; onColorChange: (value: string) => void; errors: Record<string, string>; processing: boolean; wasSuccessful: boolean; onSaved: () => void }) {
+function UpdateCategoryFields({
+    category,
+    colors,
+    color,
+    onColorChange,
+    errors,
+    processing,
+    wasSuccessful,
+    onSaved,
+}: {
+    category: CategoryItem;
+    colors: ColorOption[];
+    color: string;
+    onColorChange: (value: string) => void;
+    errors: Record<string, string>;
+    processing: boolean;
+    wasSuccessful: boolean;
+    onSaved: () => void;
+}) {
     useEffect(() => {
         if (wasSuccessful) {
             onSaved();
@@ -192,16 +246,16 @@ function UpdateCategoryFields({ category, colors, color, onColorChange, errors, 
 function SubcategoryActions({ subcategory, categoryId, categoryName, editing, onEdit }: { subcategory: SubcategoryItem; categoryId: number; categoryName: string; editing: boolean; onEdit: () => void }) {
     return (
         <>
-            {editing ? null : (
-                <EditIconButton type="button" size="icon-sm" aria-label={`Edit ${subcategory.name}`} onClick={onEdit} data-test={`edit-subcategory-${subcategory.id}`} />
-            )}
+            {editing ? null : <EditIconButton type="button" size="icon-sm" aria-label={`Edit ${subcategory.name}`} onClick={onEdit} data-test={`edit-subcategory-${subcategory.id}`} />}
             <Dialog>
                 <DialogTrigger asChild>
                     <IconButton icon={Trash2} tooltip="Delete" type="button" variant="destructive-soft" size="icon-sm" aria-label={`Delete ${subcategory.name}`} data-test={`delete-subcategory-${subcategory.id}`} />
                 </DialogTrigger>
                 <DialogContent>
                     <DialogTitle>Delete {subcategory.name}?</DialogTitle>
-                    <DialogDescription>This removes {subcategory.name} from {categoryName}. You cannot undo this.</DialogDescription>
+                    <DialogDescription>
+                        This removes {subcategory.name} from {categoryName}. You cannot undo this.
+                    </DialogDescription>
                     <Form
                         {...SubcategoryController.destroy.form({
                             category: categoryId,
@@ -274,7 +328,13 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                         <div className="flex items-end gap-2 border-b border-border p-4">
                             <div className="grid min-w-0 flex-1 gap-2 sm:max-w-64">
                                 <Label htmlFor="category">Category</Label>
-                                <Select value={String(selectedCategory.id)} onValueChange={(value) => { setSelectedId(Number(value)); setEditingSubcategoryId(null); }}>
+                                <Select
+                                    value={String(selectedCategory.id)}
+                                    onValueChange={(value) => {
+                                        setSelectedId(Number(value));
+                                        setEditingSubcategoryId(null);
+                                    }}
+                                >
                                     <SelectTrigger id="category" className="w-full">
                                         <SelectValue placeholder="Choose a category" />
                                     </SelectTrigger>
@@ -356,7 +416,13 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                                                     </td>
                                                     <td className="px-2 py-1 text-right whitespace-nowrap">
                                                         <div className="flex justify-end gap-1.5">
-                                                            <MoveButtons form={SubcategoryPositionController.update.form({ category: selectedCategory.id, subcategory: subcategory.id })} name={subcategory.name} isFirst={position === 0} isLast={position === selectedCategory.subcategories.length - 1} testId={`subcategory-${subcategory.id}`} />
+                                                            <MoveButtons
+                                                                form={SubcategoryPositionController.update.form({ category: selectedCategory.id, subcategory: subcategory.id })}
+                                                                name={subcategory.name}
+                                                                isFirst={position === 0}
+                                                                isLast={position === selectedCategory.subcategories.length - 1}
+                                                                testId={`subcategory-${subcategory.id}`}
+                                                            />
                                                             <SubcategoryActions subcategory={subcategory} categoryId={selectedCategory.id} categoryName={selectedCategory.name} editing={false} onEdit={() => setEditingSubcategoryId((current) => (current === subcategory.id ? null : subcategory.id))} />
                                                         </div>
                                                     </td>
