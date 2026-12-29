@@ -15,7 +15,7 @@ class CategorySeeder extends Seeder
      */
     private const CATALOG = [
         'PKYTP' => [
-            'PUNKUYTP',
+            'Bancos',
             'IGV/Renta',
             'AWS',
             'Godaddy/Name.com',
@@ -55,8 +55,8 @@ class CategorySeeder extends Seeder
             'Viajes',
             'Cursos/Talleres',
             'Regalos',
-            'Otros',
             'Deportes',
+            'Otros',
         ],
     ];
 

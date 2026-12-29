@@ -5,17 +5,17 @@ use App\Models\Subcategory;
 use App\Models\User;
 use Database\Seeders\CategorySeeder;
 
-test('each user receives the spending categories and their subcategories', function () {
+test('each user receives the spending categories and their subcategories in the order of the sheet', function () {
     $user = User::factory()->create();
     $someoneElse = User::factory()->create();
 
     $this->seed(CategorySeeder::class);
 
     $names = fn (User $owner, ?string $category = null): array => $category === null
-        ? $owner->categories()->pluck('name')->all()
-        : $owner->categories()->where('name', $category)->first()->subcategories()->pluck('name')->all();
+        ? $owner->categories()->inOrder()->pluck('name')->all()
+        : $owner->categories()->where('name', $category)->first()->subcategories()->inOrder()->pluck('name')->all();
 
-    expect($names($user))->toEqualCanonicalizing([
+    expect($names($user))->toBe([
         'PKYTP',
         'Vivienda',
         'Salud',
@@ -30,14 +30,14 @@ test('each user receives the spending categories and their subcategories', funct
         ->and($user->categories()->where('name', 'Financieros')->first()->color)->toBe(CategoryColor::Gold)
         ->and($user->categories()->where('name', 'PKYTP')->first()->color)->toBe(CategoryColor::Red);
 
-    expect($names($user, 'PKYTP'))->toEqualCanonicalizing([
-        'PUNKUYTP',
+    expect($names($user, 'PKYTP'))->toBe([
+        'Bancos',
         'IGV/Renta',
         'AWS',
         'Godaddy/Name.com',
         'Asesoría/Terceros',
         'Otros',
-    ])->and($names($user, 'Vivienda'))->toEqualCanonicalizing([
+    ])->and($names($user, 'Vivienda'))->toBe([
         'Luz',
         'Agua',
         'Mantenimiento',
@@ -46,17 +46,17 @@ test('each user receives the spending categories and their subcategories', funct
         'Cosas para el hogar',
         'Netflix',
         'HBO',
-    ])->and($names($user, 'Financieros'))->toEqualCanonicalizing([
+    ])->and($names($user, 'Financieros'))->toBe([
         'SUNAT (GF)',
         'Banco transferencia',
         'Wise',
         'Seguro Tarjeta (Desg y otros)',
-    ])->and($names($user, 'Comida'))->toEqualCanonicalizing([
+    ])->and($names($user, 'Comida'))->toBe([
         'Super/mercado',
         'Restaurantes/bares',
         'Rappi',
         'Menus',
-    ])->and($names($user, 'Otros'))->toEqualCanonicalizing([
+    ])->and($names($user, 'Otros'))->toBe([
         'Gasolina/Parking/Carro',
         'Entretenimiento',
         'Ropa/Look',
@@ -66,8 +66,8 @@ test('each user receives the spending categories and their subcategories', funct
         'Viajes',
         'Cursos/Talleres',
         'Regalos',
-        'Otros',
         'Deportes',
+        'Otros',
     ]);
 });
 
