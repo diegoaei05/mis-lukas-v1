@@ -52,7 +52,10 @@ document.querySelectorAll('[data-chips]').forEach((group) => {
         }
 
         setPressed(chip, chip.getAttribute('aria-pressed') !== 'true');
-        setPressed(all, chips.slice(1).every((item) => item.getAttribute('aria-pressed') !== 'true'));
+        setPressed(
+            all,
+            chips.slice(1).every((item) => item.getAttribute('aria-pressed') !== 'true'),
+        );
     });
 });
 

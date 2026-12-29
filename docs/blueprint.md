@@ -56,12 +56,12 @@ Registration is the exception that uses Fortify’s controller. Application scre
 
 ## Modules
 
-| Module                                        | Summary                                                                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Module                                        | Summary                                                                                                                                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Dashboard](blueprint/dashboard.md)           | A signed-in user sees each month as a stacked bar, a clicked month as Soles and Dólares category rings, and a clicked category as its subcategories. |
-| [Accounts](blueprint/accounts.md)             | A visitor registers, and a row is written to `users`.                                                                        |
-| [Categories](blueprint/categories.md)         | A signed-in user picks a category, then adds or deletes its subcategories.                                                   |
-| [Expense Types](blueprint/expense-types.md)   | A signed-in user creates an acronym and a description for each Tipo.                                                         |
-| [Expenses](blueprint/expenses.md)             | A signed-in user records a purchase and sees it in the spreadsheet table.                                                    |
-| [Fixed expenses](blueprint/fixed-expenses.md) | A signed-in user describes a recurring expense once and marks a month paid.                                                     |
-| [General Report](blueprint/general-report.md) | A signed-in user sees fixed expenses for the year, then variable expenses underneath, with Soles and Dólares for each month.    |
+| [Accounts](blueprint/accounts.md)             | A visitor registers, and a row is written to `users`.                                                                                                |
+| [Categories](blueprint/categories.md)         | A signed-in user picks a category, then adds or deletes its subcategories.                                                                           |
+| [Expense Types](blueprint/expense-types.md)   | A signed-in user creates an acronym and a description for each Tipo.                                                                                 |
+| [Expenses](blueprint/expenses.md)             | A signed-in user records a purchase and sees it in the spreadsheet table.                                                                            |
+| [Fixed expenses](blueprint/fixed-expenses.md) | A signed-in user describes a recurring expense once and marks a month paid.                                                                          |
+| [General Report](blueprint/general-report.md) | A signed-in user sees fixed expenses for the year, then variable expenses underneath, with Soles and Dólares for each month.                         |

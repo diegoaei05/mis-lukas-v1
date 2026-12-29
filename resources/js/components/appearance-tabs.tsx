@@ -34,7 +34,7 @@ export default function AppearanceToggleTab({ className = '', ...props }: Appear
                 <ToggleGroupItem
                     key={value}
                     value={value}
-                    className="gap-1.5 rounded-(--radius-segment) px-3 text-muted-foreground first:rounded-(--radius-segment) last:rounded-(--radius-segment) focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-button-ring data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-xs"
+                    className="gap-1.5 rounded-(--radius-segment) px-3 text-muted-foreground first:rounded-(--radius-segment) last:rounded-(--radius-segment) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-button-ring focus-visible:outline-solid data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-xs"
                 >
                     <Icon aria-hidden="true" />
                     {label}

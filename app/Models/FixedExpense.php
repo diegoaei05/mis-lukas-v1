@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
+use App\Concerns\HasPosition;
 use App\Enums\Currency;
 use App\Enums\Month;
+use Carbon\CarbonImmutable;
 use Database\Factories\FixedExpenseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -19,17 +22,16 @@ use Illuminate\Support\Carbon;
  * @property int $subcategory_id
  * @property string $name
  * @property Currency $currency
- * @property string $amount
  * @property int|null $ended_year
  * @property Month|null $ended_month
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['name', 'currency', 'amount'])]
+#[Fillable(['name', 'currency', 'ended_year', 'ended_month'])]
 class FixedExpense extends Model
 {
     /** @use HasFactory<FixedExpenseFactory> */
-    use HasFactory;
+    use HasFactory, HasPosition;
 
     /**
      * Get the attributes that should be cast.
@@ -40,49 +42,82 @@ class FixedExpense extends Model
     {
         return [
             'currency' => Currency::class,
-            'amount' => 'decimal:2',
             'ended_year' => 'integer',
             'ended_month' => Month::class,
         ];
     }
 
     /**
-     * Determine whether the usual amount still applies during a month.
-     *
-     * The stored month is the last one that applies.
+     * Determine whether a month comes before the first amount starts.
      */
-    public function appliesDuring(int $year, int $month): bool
+    public function startsAfter(int $year, int $month): bool
     {
-        if ($this->ended_year === null || $this->ended_month === null) {
-            return true;
-        }
-
-        return $year < $this->ended_year || ($year === $this->ended_year && $month <= $this->ended_month->value);
+        return $this->latestAmount($year, $month) === null;
     }
 
     /**
-     * Resolve the amount counted for one month.
-     *
-     * A recorded payment wins. A month after the end, with no payment, counts as nothing.
+     * Determine whether a month comes after the last month that applies.
      */
-    public function amountDuring(int $year, int $month, ?FixedExpensePayment $payment): ?string
+    public function endedBefore(int $year, int $month): bool
     {
-        if ($payment !== null) {
-            return (string) $payment->amount;
+        if ($this->ended_year === null || $this->ended_month === null) {
+            return false;
         }
 
-        if (! $this->appliesDuring($year, $month)) {
+        return [$year, $month] > [$this->ended_year, $this->ended_month->value];
+    }
+
+    /**
+     * Determine whether the expense is paused during a month.
+     */
+    public function pausedDuring(int $year, int $month): bool
+    {
+        $latest = $this->latestAmount($year, $month);
+
+        return $latest !== null && $latest->amount === null && ! $this->endedBefore($year, $month);
+    }
+
+    /**
+     * The amount expected for one month, before looking at payments.
+     *
+     * A month before the start, after the end, or in a pause has none.
+     *
+     * @return numeric-string|null
+     */
+    public function usualAmountDuring(int $year, int $month): ?string
+    {
+        if ($this->endedBefore($year, $month)) {
             return null;
         }
 
-        return (string) $this->amount;
+        return $this->latestAmount($year, $month)?->amount;
     }
 
     /**
-     * The status shown beside the expense.
+     * Resolve the amount counted for one month. A recorded payment wins over the usual amount.
+     *
+     * @return numeric-string|null
      */
-    public function statusLabel(): string
+    public function amountDuring(int $year, int $month, ?FixedExpensePayment $payment): ?string
     {
+        return $payment === null ? $this->usualAmountDuring($year, $month) : $payment->amount;
+    }
+
+    /**
+     * The status shown beside the expense while looking at a month.
+     */
+    public function statusLabel(int $year, int $month): string
+    {
+        if ($this->startsAfter($year, $month)) {
+            $first = $this->amounts->first();
+
+            return 'Starts · '.$first?->started_month?->name.' '.$first?->started_year;
+        }
+
+        if ($this->pausedDuring($year, $month)) {
+            return 'Paused';
+        }
+
         if ($this->ended_year === null || $this->ended_month === null) {
             return 'Active';
         }
@@ -91,7 +126,36 @@ class FixedExpense extends Model
     }
 
     /**
+     * Replace every amount of this expense.
+     *
+     * The expense is locked first, so that two forms saved at the same moment cannot mix their amounts.
+     *
+     * @param  list<array{amount: string|null, started_year: int|null, started_month: int|null}>  $amounts
+     */
+    public function replaceAmounts(array $amounts): void
+    {
+        DB::transaction(function () use ($amounts): void {
+            static::query()->whereKey($this->id)->lockForUpdate()->first();
+
+            $this->amounts()->delete();
+            $this->amounts()->createMany($amounts);
+        });
+
+        $this->unsetRelation('amounts');
+    }
+
+    /**
+     * The last amount that has started by a month.
+     */
+    private function latestAmount(int $year, int $month): ?FixedExpenseAmount
+    {
+        return $this->amounts->last(fn (FixedExpenseAmount $amount): bool => $amount->hasStartedBy($year, $month));
+    }
+
+    /**
      * Get the user who owns the expense.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -100,6 +164,8 @@ class FixedExpense extends Model
 
     /**
      * Get the expense type used as Tipo.
+     *
+     * @return BelongsTo<ExpenseType, $this>
      */
     public function expenseType(): BelongsTo
     {
@@ -108,6 +174,8 @@ class FixedExpense extends Model
 
     /**
      * Get the subcategory the expense is filed under.
+     *
+     * @return BelongsTo<Subcategory, $this>
      */
     public function subcategory(): BelongsTo
     {
@@ -115,10 +183,34 @@ class FixedExpense extends Model
     }
 
     /**
+     * Get the amounts of this expense, from the earliest start to the latest.
+     *
+     * @return HasMany<FixedExpenseAmount, $this>
+     */
+    public function amounts(): HasMany
+    {
+        return $this->hasMany(FixedExpenseAmount::class)->orderBy('started_year')->orderBy('started_month');
+    }
+
+    /**
      * Get the months this expense has been marked paid.
+     *
+     * @return HasMany<FixedExpensePayment, $this>
      */
     public function payments(): HasMany
     {
         return $this->hasMany(FixedExpensePayment::class);
+    }
+
+    /**
+     * The user's fixed expenses in the same category.
+     *
+     * @return Builder<static>
+     */
+    protected function orderedGroup(): Builder
+    {
+        return static::query()
+            ->where('user_id', $this->user_id)
+            ->whereRelation('subcategory', 'category_id', '=', $this->subcategory->category_id);
     }
 }

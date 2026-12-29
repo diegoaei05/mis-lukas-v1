@@ -47,6 +47,7 @@ enum CategoryColor: string
             'Comida' => self::Green,
             'Otros' => self::Purple,
             'Vivienda' => self::Blue,
+            'Salud' => self::Teal,
             'Financieros' => self::Gold,
             'PKYTP' => self::Red,
             default => null,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\SavesUniqueRecords;
 use App\Models\ExpenseType;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -9,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreExpenseTypeRequest extends FormRequest
 {
+    use SavesUniqueRecords;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -62,11 +65,21 @@ class StoreExpenseTypeRequest extends FormRequest
                         ->exists();
 
                     if ($taken) {
-                        $fail('You already have an expense type with this acronym.');
+                        $fail($this->duplicateError()[$attribute]);
                     }
                 },
             ],
             'description' => ['required', 'string', 'max:255'],
         ];
+    }
+
+    /**
+     * The field and message to show when the record already exists.
+     *
+     * @return array{acronym: string}
+     */
+    protected function duplicateError(): array
+    {
+        return ['acronym' => 'You already have an expense type with this acronym.'];
     }
 }

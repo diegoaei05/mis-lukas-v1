@@ -23,9 +23,9 @@ class CategoryController extends Controller
         $categories = $request->user()
             ->categories()
             ->with(['subcategories' => function ($query) {
-                $query->orderBy('name')->select(['id', 'category_id', 'name', 'color']);
+                $query->inOrder()->select(['id', 'category_id', 'name', 'color']);
             }])
-            ->orderBy('name')
+            ->inOrder()
             ->get(['id', 'name', 'color'])
             ->map(fn (Category $category): array => [
                 'id' => $category->id,
@@ -61,7 +61,7 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        $category = $request->user()->categories()->create($request->safe()->only(['name', 'color']));
+        $category = $request->saveUnique(fn (): Category => $request->user()->categories()->create($request->safe()->only(['name', 'color'])));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Category created.')]);
 
@@ -73,7 +73,7 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
-        $category->update($request->safe()->only(['name', 'color']));
+        $request->saveUnique(fn (): bool => $category->update($request->safe()->only(['name', 'color'])));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Category updated.')]);
 

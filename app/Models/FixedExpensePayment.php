@@ -3,19 +3,19 @@
 namespace App\Models;
 
 use App\Enums\Month;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $fixed_expense_id
  * @property int $year
  * @property Month $month
- * @property string $amount
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property numeric-string $amount
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['year', 'month', 'amount'])]
 class FixedExpensePayment extends Model
@@ -36,6 +36,8 @@ class FixedExpensePayment extends Model
 
     /**
      * Get the expense this payment belongs to.
+     *
+     * @return BelongsTo<FixedExpense, $this>
      */
     public function fixedExpense(): BelongsTo
     {

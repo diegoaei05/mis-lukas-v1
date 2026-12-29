@@ -75,3 +75,12 @@ test('users are rate limited', function () {
 
     $response->assertTooManyRequests();
 });
+
+test('an email that is not text is rejected', function () {
+    $this->post(route('login.store'), [
+        'email' => ['someone@example.com'],
+        'password' => 'password',
+    ])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+});

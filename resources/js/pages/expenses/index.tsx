@@ -153,7 +153,29 @@ function AmountEditor({ id, amount, error, onAmount }: { id: string; amount: str
     );
 }
 
-export default function ExpensesIndex({ year, years, expenses, filters, pagination, perPageOptions, expenseTypes, categories, months, currencies }: { year: number; years: number[]; expenses: ExpenseRow[]; filters: ExpenseFilters; pagination: ExpensePagination; perPageOptions: number[]; expenseTypes: ExpenseTypeOption[]; categories: CategoryOption[]; months: MonthOption[]; currencies: CurrencyOption[] }) {
+export default function ExpensesIndex({
+    year,
+    years,
+    expenses,
+    filters,
+    pagination,
+    perPageOptions,
+    expenseTypes,
+    categories,
+    months,
+    currencies,
+}: {
+    year: number;
+    years: number[];
+    expenses: ExpenseRow[];
+    filters: ExpenseFilters;
+    pagination: ExpensePagination;
+    perPageOptions: number[];
+    expenseTypes: ExpenseTypeOption[];
+    categories: CategoryOption[];
+    months: MonthOption[];
+    currencies: CurrencyOption[];
+}) {
     const [month, setMonth] = useState(String(new Date().getMonth() + 1));
     const [expenseTypeId, setExpenseTypeId] = useState(expenseTypes[0] ? String(expenseTypes[0].id) : '');
     const [categoryId, setCategoryId] = useState('');
@@ -454,9 +476,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                             <div className="relative w-full sm:w-80">
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input id="expense-search" value={conceptDraft} onChange={(event) => setConceptDraft(event.target.value)} placeholder="Search concepto" aria-label="Search concepto" className="px-9" data-test="expense-search" />
-                                {conceptDraft !== '' && (
-                                    <IconButton icon={X} tooltip="Clear search" size="icon-sm" onClick={() => setConceptDraft('')} className="absolute top-1/2 right-1 -translate-y-1/2" />
-                                )}
+                                {conceptDraft !== '' && <IconButton icon={X} tooltip="Clear search" size="icon-sm" onClick={() => setConceptDraft('')} className="absolute top-1/2 right-1 -translate-y-1/2" />}
                             </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Months">
@@ -644,15 +664,7 @@ export default function ExpensesIndex({ year, years, expenses, filters, paginati
                                                 <td className="px-3 py-2 text-right whitespace-nowrap">
                                                     {editing ? (
                                                         <div className="flex justify-end gap-2">
-                                                            <IconButton
-                                                                icon={Check}
-                                                                tooltip="Save"
-                                                                variant="default"
-                                                                aria-label={`Save ${expense.concept}`}
-                                                                pending={filing.processing}
-                                                                onClick={() => saveFiling(expense.id)}
-                                                                data-test={`save-expense-${expense.id}`}
-                                                            />
+                                                            <IconButton icon={Check} tooltip="Save" variant="default" aria-label={`Save ${expense.concept}`} pending={filing.processing} onClick={() => saveFiling(expense.id)} data-test={`save-expense-${expense.id}`} />
                                                             <IconButton icon={X} tooltip="Cancel editing" type="button" variant="secondary" onClick={cancelFiling} aria-label={`Cancel editing ${expense.concept}`} data-test={`cancel-expense-${expense.id}`} />
                                                         </div>
                                                     ) : (

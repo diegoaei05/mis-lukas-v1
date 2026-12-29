@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\SavesUniqueRecords;
 use App\Enums\CategoryColor;
 use App\Models\Category;
 use App\Models\Subcategory;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
 
 class StoreSubcategoryRequest extends FormRequest
 {
+    use SavesUniqueRecords;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -74,11 +77,21 @@ class StoreSubcategoryRequest extends FormRequest
                         ->exists();
 
                     if ($taken) {
-                        $fail('This category already has a subcategory with this name.');
+                        $fail($this->duplicateError()[$attribute]);
                     }
                 },
             ],
             'color' => ['required', Rule::enum(CategoryColor::class)],
         ];
+    }
+
+    /**
+     * The field and message to show when the record already exists.
+     *
+     * @return array{name: string}
+     */
+    protected function duplicateError(): array
+    {
+        return ['name' => 'This category already has a subcategory with this name.'];
     }
 }

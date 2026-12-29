@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\HasYearRange;
 use App\Enums\Currency;
 use App\Enums\Month;
 use App\Models\Category;
 use App\Models\Expense;
 use App\Models\FixedExpense;
 use App\Models\FixedExpensePayment;
-use App\Models\Subcategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -16,62 +16,14 @@ use Inertia\Response;
 
 class GeneralReportController extends Controller
 {
-    /**
-     * Category bands, in the order of the fixed-expenses sheet.
-     *
-     * @var list<string>
-     */
-    private const CATEGORY_ORDER = [
-        'Vivienda',
-        'Salud',
-        'Financieros',
-        'Otros',
-    ];
-
-    /**
-     * Category bands for variable expenses, in the order of the category sheet.
-     *
-     * @var list<string>
-     */
-    private const VARIABLE_CATEGORY_ORDER = [
-        'PKYTP',
-        'Vivienda',
-        'Financieros',
-        'Comida',
-        'Otros',
-    ];
-
-    /**
-     * Subcategories inside each variable category, in the order of the category sheet.
-     *
-     * @var array<string, list<string>>
-     */
-    private const SUBCATEGORY_ORDER = [
-        'PKYTP' => ['PUNKUYTP', 'IGV/Renta', 'AWS', 'Godaddy/Name.com', 'Asesoría/Terceros', 'Otros'],
-        'Vivienda' => ['Luz', 'Agua', 'Mantenimiento', 'Gas', 'Limpieza', 'Cosas para el hogar', 'Netflix', 'HBO'],
-        'Financieros' => ['SUNAT (GF)', 'Banco transferencia', 'Wise', 'Seguro Tarjeta (Desg y otros)'],
-        'Comida' => ['Super/mercado', 'Restaurantes/bares', 'Rappi', 'Menus'],
-        'Otros' => ['Gasolina/Parking/Carro', 'Entretenimiento', 'Ropa/Look', 'Taxis', 'Hair treatment', 'Consultas/Examenes/Medicina', 'Viajes', 'Cursos/Talleres', 'Regalos', 'Otros', 'Deportes'],
-    ];
-
-    /**
-     * Expenses inside each category, in the order of the fixed-expenses sheet.
-     *
-     * @var array<string, list<string>>
-     */
-    private const EXPENSE_ORDER = [
-        'Vivienda' => ['Renta', 'Celular', 'Internet'],
-        'Salud' => ['San Pablo', 'RIMAC'],
-        'Financieros' => ['Transferencia (GF)', 'Transferencia (LD)', 'Seguro Tarjeta Interbank'],
-        'Otros' => ['Primevideo', 'Rappi Pro', 'Cursor', 'Trello', 'Smartfit', 'Pacifico/Carro', 'Jujitsu'],
-    ];
+    use HasYearRange;
 
     /**
      * Show the signed-in user's fixed expenses and variable expenses for one year.
      */
     public function index(Request $request): Response
     {
-        $year = $this->year($request->integer('year'));
+        $year = $this->yearOrCurrent($request->integer('year'));
 
         $recordedYears = $request->user()
             ->expenses()
@@ -86,54 +38,30 @@ class GeneralReportController extends Controller
             ->pluck('year')
             ->map(fn (mixed $paidYear): int => (int) $paidYear);
 
-        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
-            ->merge($recordedYears)
-            ->merge($paidYears)
-            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
+        $years = $this->yearOptions($year, $recordedYears->merge($paidYears));
 
-        $groups = $request->user()
+        $categories = $request->user()
+            ->categories()
+            ->inOrder()
+            ->with(['subcategories' => fn ($query) => $query->inOrder()])
+            ->get();
+
+        $fixedExpenses = $request->user()
             ->fixedExpenses()
+            ->inOrder()
             ->with([
-                'subcategory.category',
+                'amounts',
+                'subcategory',
                 'payments' => fn ($query) => $query->where('year', $year),
             ])
-            ->orderBy('name')
-            ->get()
-            ->groupBy(fn (FixedExpense $fixedExpense): string => $fixedExpense->subcategory->category->name)
-            ->sortBy(fn ($expenses, string $category): array => $this->categorySortKey($category))
-            ->map(function ($expenses, string $category) use ($year): array {
-                $order = self::EXPENSE_ORDER[$category] ?? [];
-                $rows = $expenses
-                    ->sortBy(function (FixedExpense $fixedExpense) use ($order): array {
-                        $position = array_search($fixedExpense->name, $order, true);
+            ->get();
 
-                        return [$position === false ? PHP_INT_MAX : $position, $fixedExpense->name];
-                    })
-                    ->values()
-                    ->map(fn (FixedExpense $fixedExpense): array => [
-                        'id' => $fixedExpense->id,
-                        'name' => $fixedExpense->name,
-                        'months' => $this->expenseMonths($fixedExpense, $year),
-                    ])
-                    ->all();
-
-                return [
-                    'category' => $category,
-                    'color' => $expenses->first()?->subcategory->category->color?->value,
-                    'expenses' => $rows,
-                    'totals' => $this->sumMonths(array_column($rows, 'months')),
-                ];
-            })
-            ->values()
-            ->all();
+        $groups = $this->fixedGroups($categories, $fixedExpenses, $year);
 
         $variableGroups = $this->variableGroups(
-            $request->user()->categories()->with('subcategories')->get(),
+            $categories,
             $request->user()->expenses()->where('year', $year)->get(),
+            $fixedExpenses,
         );
 
         $totals = $this->sumMonths(array_column($groups, 'totals'));
@@ -155,124 +83,117 @@ class GeneralReportController extends Controller
     }
 
     /**
+     * List each category that has fixed expenses, with twelve month cells for every expense.
+     *
+     * @param  Collection<int, Category>  $categories
+     * @param  Collection<int, FixedExpense>  $fixedExpenses
+     * @return list<array{category: string, color: string|null, expenses: list<array{id: int, name: string, months: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>}>, totals: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>}>
+     */
+    private function fixedGroups(Collection $categories, Collection $fixedExpenses, int $year): array
+    {
+        $expensesByCategory = $fixedExpenses->groupBy(fn (FixedExpense $fixedExpense): int => $fixedExpense->subcategory->category_id);
+        $groups = [];
+
+        foreach ($categories as $category) {
+            $rows = [];
+
+            foreach ($expensesByCategory->get($category->id, []) as $fixedExpense) {
+                $rows[] = [
+                    'id' => $fixedExpense->id,
+                    'name' => $fixedExpense->name,
+                    'months' => $this->expenseMonths($fixedExpense, $year),
+                ];
+            }
+
+            if ($rows === []) {
+                continue;
+            }
+
+            $groups[] = [
+                'category' => $category->name,
+                'color' => $category->color?->value,
+                'expenses' => $rows,
+                'totals' => $this->sumMonths(array_column($rows, 'months')),
+            ];
+        }
+
+        return $groups;
+    }
+
+    /**
      * List every category and its subcategories, with the year's variable expenses summed into each subcategory.
+     *
+     * A subcategory used by a fixed expense is left out in a year with no variable expenses in it.
      *
      * @param  Collection<int, Category>  $categories
      * @param  Collection<int, Expense>  $expenses
-     * @return list<array{category: string, color: string|null, subcategories: list<array{id: int, name: string, months: array<int, array{month: int, soles: string|null, dollars: string|null}>}>, totals: array<int, array{month: int, soles: string|null, dollars: string|null}>}>
+     * @param  Collection<int, FixedExpense>  $fixedExpenses
+     * @return list<array{category: string, color: string|null, subcategories: list<array{id: int, name: string, months: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>}>, totals: array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>}>
      */
-    private function variableGroups(Collection $categories, Collection $expenses): array
+    private function variableGroups(Collection $categories, Collection $expenses, Collection $fixedExpenses): array
     {
-        $expensesBySubcategory = $expenses
-            ->filter(fn (Expense $expense): bool => $expense->subcategory_id !== null)
-            ->groupBy('subcategory_id');
+        $fixedSubcategoryIds = $fixedExpenses->pluck('subcategory_id')->flip();
+        $expensesBySubcategory = $expenses->whereNotNull('subcategory_id')->groupBy('subcategory_id');
+        $expensesByCategoryOnly = $expenses->whereNull('subcategory_id')->whereNotNull('category_id')->groupBy('category_id');
+        $unassigned = $expenses->whereNull('subcategory_id')->whereNull('category_id');
+        $groups = [];
 
-        $expensesByCategoryOnly = $expenses
-            ->filter(fn (Expense $expense): bool => $expense->subcategory_id === null && $expense->category_id !== null)
-            ->groupBy('category_id');
+        foreach ($categories as $category) {
+            $rows = [];
 
-        $unassigned = $expenses->filter(
-            fn (Expense $expense): bool => $expense->category_id === null && $expense->subcategory_id === null,
-        );
-
-        $groups = $categories
-            ->filter(fn (Category $category): bool => $category->subcategories->isNotEmpty() || $expensesByCategoryOnly->has($category->id))
-            ->sortBy(fn (Category $category): array => $this->listSortKey($category->name, self::VARIABLE_CATEGORY_ORDER))
-            ->map(function (Category $category) use ($expensesBySubcategory, $expensesByCategoryOnly): array {
-                $order = self::SUBCATEGORY_ORDER[$category->name] ?? [];
-                $rows = $category->subcategories
-                    ->sortBy(fn (Subcategory $subcategory): array => $this->listSortKey($subcategory->name, $order))
-                    ->values()
-                    ->map(function (Subcategory $subcategory) use ($expensesBySubcategory): array {
-                        return [
-                            'id' => $subcategory->id,
-                            'name' => $subcategory->name,
-                            'months' => $this->subcategoryMonths(
-                                $expensesBySubcategory->get($subcategory->id, collect()),
-                            ),
-                        ];
-                    })
-                    ->all();
-
-                $categoryOnly = $expensesByCategoryOnly->get($category->id, collect());
-
-                if ($categoryOnly->isNotEmpty()) {
-                    $rows[] = [
-                        'id' => 0,
-                        'name' => 'Sin subcategoría',
-                        'months' => $this->subcategoryMonths($categoryOnly),
-                    ];
+            foreach ($category->subcategories as $subcategory) {
+                if ($fixedSubcategoryIds->has($subcategory->id) && ! $expensesBySubcategory->has($subcategory->id)) {
+                    continue;
                 }
 
-                return [
-                    'category' => $category->name,
-                    'color' => $category->color?->value,
-                    'subcategories' => $rows,
-                    'totals' => $this->sumMonths(array_column($rows, 'months')),
+                $rows[] = [
+                    'id' => $subcategory->id,
+                    'name' => $subcategory->name,
+                    'months' => $this->subcategoryMonths($expensesBySubcategory->get($subcategory->id, collect())),
                 ];
-            })
-            ->values();
+            }
+
+            if ($expensesByCategoryOnly->has($category->id)) {
+                $rows[] = [
+                    'id' => 0,
+                    'name' => 'Sin subcategoría',
+                    'months' => $this->subcategoryMonths($expensesByCategoryOnly->get($category->id, collect())),
+                ];
+            }
+
+            if ($rows === []) {
+                continue;
+            }
+
+            $groups[] = [
+                'category' => $category->name,
+                'color' => $category->color?->value,
+                'subcategories' => $rows,
+                'totals' => $this->sumMonths(array_column($rows, 'months')),
+            ];
+        }
 
         if ($unassigned->isNotEmpty()) {
             $months = $this->subcategoryMonths($unassigned);
 
-            $groups->push([
+            $groups[] = [
                 'category' => 'Sin categoría',
                 'color' => null,
-                'subcategories' => [[
-                    'id' => 0,
-                    'name' => 'Sin subcategoría',
-                    'months' => $months,
-                ]],
+                'subcategories' => [['id' => 0, 'name' => 'Sin subcategoría', 'months' => $months]],
                 'totals' => $this->sumMonths([$months]),
-            ]);
+            ];
         }
 
-        return $groups->all();
-    }
-
-    /**
-     * Place the sheet categories first, then any other category by name.
-     *
-     * @return array{0: int, 1: string}
-     */
-    private function categorySortKey(string $category): array
-    {
-        return $this->listSortKey($category, self::CATEGORY_ORDER);
-    }
-
-    /**
-     * Place names from the sheet first, then any other name alphabetically.
-     *
-     * @param  list<string>  $order
-     * @return array{0: int, 1: string}
-     */
-    private function listSortKey(string $name, array $order): array
-    {
-        $position = array_search($name, $order, true);
-
-        return [$position === false ? PHP_INT_MAX : $position, $name];
-    }
-
-    /**
-     * Keep a requested year inside the range the form allows.
-     */
-    private function year(int $year): int
-    {
-        if ($year < 2000 || $year > 2100) {
-            return (int) now()->year;
-        }
-
-        return $year;
+        return $groups;
     }
 
     /**
      * Build the twelve month cells for one expense.
      *
      * A recorded payment replaces the usual amount for that month.
-     * A month after the expense ended, with no payment, is a dash and is left out of the totals.
+     * A month before the expense starts, in a pause, or after it ended, with no payment, is a dash and is left out of the totals.
      *
-     * @return array<int, array{month: int, soles: string|null, dollars: string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
+     * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null, paid: bool, changed: bool, dashSoles: bool, dashDollars: bool}>
      */
     private function expenseMonths(FixedExpense $fixedExpense, int $year): array
     {
@@ -280,9 +201,10 @@ class GeneralReportController extends Controller
 
         return array_map(function (Month $month) use ($fixedExpense, $payments, $year): array {
             $payment = $payments->get($month->value);
+            $usualAmount = $fixedExpense->usualAmountDuring($year, $month->value);
             $amount = $fixedExpense->amountDuring($year, $month->value, $payment);
-            $changed = $payment !== null && bccomp((string) $payment->amount, (string) $fixedExpense->amount, 2) !== 0;
-            $dash = $amount === null && ! $fixedExpense->appliesDuring($year, $month->value);
+            $changed = $payment !== null && $usualAmount !== null && bccomp($payment->amount, $usualAmount, 2) !== 0;
+            $dash = $amount === null;
 
             return [
                 'month' => $month->value,
@@ -302,7 +224,7 @@ class GeneralReportController extends Controller
      * A month with no purchase stays empty.
      *
      * @param  Collection<int, Expense>  $expenses
-     * @return array<int, array{month: int, soles: string|null, dollars: string|null}>
+     * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>
      */
     private function subcategoryMonths(Collection $expenses): array
     {
@@ -331,33 +253,36 @@ class GeneralReportController extends Controller
     /**
      * Add Soles and Dólares down a set of month rows.
      *
-     * @param  array<int, array<int, array{month: int, soles: string|null, dollars: string|null}>>  $monthRows
-     * @return array<int, array{month: int, soles: string|null, dollars: string|null}>
+     * @param  array<int, array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>>  $monthRows
+     * @return array<int, array{month: int, soles: numeric-string|null, dollars: numeric-string|null}>
      */
     private function sumMonths(array $monthRows): array
     {
-        $totals = [];
+        return array_map(function (Month $month) use ($monthRows): array {
+            $soles = null;
+            $dollars = null;
 
-        foreach (Month::cases() as $month) {
-            $totals[$month->value] = [
-                'month' => $month->value,
-                'soles' => null,
-                'dollars' => null,
-            ];
-        }
+            foreach ($monthRows as $row) {
+                foreach ($row as $cell) {
+                    if ($cell['month'] !== $month->value) {
+                        continue;
+                    }
 
-        foreach ($monthRows as $row) {
-            foreach ($row as $cell) {
-                $totals[$cell['month']]['soles'] = $this->addMoney($totals[$cell['month']]['soles'], $cell['soles']);
-                $totals[$cell['month']]['dollars'] = $this->addMoney($totals[$cell['month']]['dollars'], $cell['dollars']);
+                    $soles = $this->addMoney($soles, $cell['soles']);
+                    $dollars = $this->addMoney($dollars, $cell['dollars']);
+                }
             }
-        }
 
-        return array_values($totals);
+            return ['month' => $month->value, 'soles' => $soles, 'dollars' => $dollars];
+        }, Month::cases());
     }
 
     /**
      * Add two money strings. An empty side leaves the other side unchanged.
+     *
+     * @param  numeric-string|null  $left
+     * @param  numeric-string|null  $right
+     * @return numeric-string|null
      */
     private function addMoney(?string $left, ?string $right): ?string
     {

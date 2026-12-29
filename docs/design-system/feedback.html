@@ -1,97 +1,191 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Feedback — mis-lukas Design System</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet">
-    <link href="design-system.css" rel="stylesheet">
-</head>
-<body>
-<div class="shell">
-    <aside aria-label="Design system pages">
-        <div class="brand"><span class="brand-mark">L</span> Lukas</div>
-        <div class="side-label">Design system</div>
-        <a class="side-item" href="index.html">Overview</a>
-        <a class="side-item" href="foundations.html">Foundations</a>
-        <a class="side-item" href="buttons.html">Buttons</a>
-        <a class="side-item" href="forms.html">Forms</a>
-        <a class="side-item" href="navigation.html">Navigation</a>
-        <a class="side-item" href="data-display.html">Data display</a>
-        <a class="side-item" href="charts.html">Charts</a>
-        <a class="side-item active" href="feedback.html" aria-current="page">Feedback</a>
-        <a class="side-item" href="overlays.html">Overlays</a>
-        <a class="side-item" href="patterns.html">Patterns</a>
-    </aside>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Feedback — mis-lukas Design System</title>
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link href="design-system.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="shell">
+            <aside aria-label="Design system pages">
+                <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+                <div class="side-label">Design system</div>
+                <a class="side-item" href="index.html">Overview</a>
+                <a class="side-item" href="foundations.html">Foundations</a>
+                <a class="side-item" href="buttons.html">Buttons</a>
+                <a class="side-item" href="forms.html">Forms</a>
+                <a class="side-item" href="navigation.html">Navigation</a>
+                <a class="side-item" href="data-display.html">Data display</a>
+                <a class="side-item" href="charts.html">Charts</a>
+                <a class="side-item active" href="feedback.html" aria-current="page">Feedback</a>
+                <a class="side-item" href="overlays.html">Overlays</a>
+                <a class="side-item" href="patterns.html">Patterns</a>
+            </aside>
 
-    <main>
-        <header class="topline">
-            <div>
-                <p class="crumb"><a href="index.html">Design system</a> / Feedback</p>
-                <h1>Feedback</h1>
-                <p class="lede">Tell people what happened, what needs attention, and what is still in progress.</p>
-            </div>
-            <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
-        </header>
-        <nav class="contents" aria-label="Page contents">
-            <a href="#choosing">Choosing feedback</a><a href="#toasts">Toasts</a><a href="#alerts">Alerts</a><a href="#loading">Loading</a><a href="#empty">Empty states</a>
-        </nav>
+            <main>
+                <header class="topline">
+                    <div>
+                        <p class="crumb"><a href="index.html">Design system</a> / Feedback</p>
+                        <h1>Feedback</h1>
+                        <p class="lede">Tell people what happened, what needs attention, and what is still in progress.</p>
+                    </div>
+                    <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+                </header>
+                <nav class="contents" aria-label="Page contents"><a href="#choosing">Choosing feedback</a><a href="#toasts">Toasts</a><a href="#alerts">Alerts</a><a href="#loading">Loading</a><a href="#empty">Empty states</a></nav>
 
-        <section id="choosing">
-            <div class="section-head"><div><h2>Choosing feedback</h2><p>Put the message as close as possible to what caused it.</p></div></div>
-            <div class="card table-wrap">
-                <table>
-                    <thead><tr><th scope="col">Situation</th><th scope="col">Use</th></tr></thead>
-                    <tbody>
-                        <tr><td>One field needs a fix</td><td><a href="forms.html#validation">Field error</a></td></tr>
-                        <tr><td>An action finished</td><td>Toast</td></tr>
-                        <tr><td>A whole section failed</td><td>Alert inside that section</td></tr>
-                        <tr><td>An action is running</td><td>Loading button</td></tr>
-                        <tr><td>There is nothing to show</td><td>Empty state</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                <section id="choosing">
+                    <div class="section-head">
+                        <div>
+                            <h2>Choosing feedback</h2>
+                            <p>Put the message as close as possible to what caused it.</p>
+                        </div>
+                    </div>
+                    <div class="card table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Situation</th>
+                                    <th scope="col">Use</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>One field needs a fix</td>
+                                    <td><a href="forms.html#validation">Field error</a></td>
+                                </tr>
+                                <tr>
+                                    <td>An action finished</td>
+                                    <td>Toast</td>
+                                </tr>
+                                <tr>
+                                    <td>A whole section failed</td>
+                                    <td>Alert inside that section</td>
+                                </tr>
+                                <tr>
+                                    <td>An action is running</td>
+                                    <td>Loading button</td>
+                                </tr>
+                                <tr>
+                                    <td>There is nothing to show</td>
+                                    <td>Empty state</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-        <section id="toasts">
-            <div class="section-head"><div><h2>Toasts</h2><p>A short confirmation in the bottom-right corner. It disappears by itself.</p></div></div>
-            <div class="grid-2">
-                <article class="card pad"><h3>Success</h3><p class="note">Name the thing and what happened to it.</p><div class="toast"><span class="ok" style="display:flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>Expense created.</div></article>
-                <article class="card pad"><h3>Error</h3><p class="note">Say why it did not work.</p><div class="toast"><span class="bad" style="display:flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></span>Food has expenses, so it cannot be deleted.</div></article>
-            </div>
-        </section>
+                <section id="toasts">
+                    <div class="section-head">
+                        <div>
+                            <h2>Toasts</h2>
+                            <p>A short confirmation in the bottom-right corner. It disappears by itself.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <article class="card pad">
+                            <h3>Success</h3>
+                            <p class="note">Name the thing and what happened to it.</p>
+                            <div class="toast">
+                                <span class="ok" style="display: flex"
+                                    ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="m9 12 2 2 4-4" /></svg></span
+                                >Expense created.
+                            </div>
+                        </article>
+                        <article class="card pad">
+                            <h3>Error</h3>
+                            <p class="note">Say why it did not work.</p>
+                            <div class="toast">
+                                <span class="bad" style="display: flex"
+                                    ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" x2="12" y1="8" y2="12" />
+                                        <line x1="12" x2="12.01" y1="16" y2="16" /></svg></span
+                                >Food has expenses, so it cannot be deleted.
+                            </div>
+                        </article>
+                    </div>
+                </section>
 
-        <section id="alerts">
-            <div class="section-head"><div><h2>Alerts</h2><p>Stay on the page until the problem is resolved.</p></div></div>
-            <div class="alert danger narrow" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg><strong>Recovery codes could not be loaded</strong><p>Check your connection and try again.</p></div>
-            <p class="callout"><strong>Color:</strong> alerts use the soft red surface. Solid red is reserved for the final delete button.</p>
-        </section>
+                <section id="alerts">
+                    <div class="section-head">
+                        <div>
+                            <h2>Alerts</h2>
+                            <p>Stay on the page until the problem is resolved.</p>
+                        </div>
+                    </div>
+                    <div class="alert danger narrow" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" x2="12" y1="8" y2="12" />
+                            <line x1="12" x2="12.01" y1="16" y2="16" /></svg
+                        ><strong>Recovery codes could not be loaded</strong>
+                        <p>Check your connection and try again.</p>
+                    </div>
+                    <p class="callout"><strong>Color:</strong> alerts use the soft red surface. Solid red is reserved for the final delete button.</p>
+                </section>
 
-        <section id="loading">
-            <div class="section-head"><div><h2>Loading</h2><p>Keep the layout still while people wait.</p></div></div>
-            <div class="grid-2">
-                <article class="card pad"><h3>Action</h3><p class="note">Replace the label, keep the width, and disable the button.</p><div class="row"><button class="btn btn-primary" type="button" aria-busy="true" disabled><span class="loading"><span class="spinner" aria-hidden="true"></span>Adding…</span></button></div></article>
-                <article class="card pad"><h3>Content</h3><p class="note">Use a skeleton in the shape of the content.</p><div aria-hidden="true"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:90%;margin-top:10px"></div><div class="skeleton" style="width:75%;margin-top:10px"></div></div></article>
-            </div>
-            <p class="callout">Both animations stop when the person prefers reduced motion.</p>
-        </section>
+                <section id="loading">
+                    <div class="section-head">
+                        <div>
+                            <h2>Loading</h2>
+                            <p>Keep the layout still while people wait.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <article class="card pad">
+                            <h3>Action</h3>
+                            <p class="note">Replace the label, keep the width, and disable the button.</p>
+                            <div class="row">
+                                <button class="btn btn-primary" type="button" aria-busy="true" disabled>
+                                    <span class="loading"><span class="spinner" aria-hidden="true"></span>Adding…</span>
+                                </button>
+                            </div>
+                        </article>
+                        <article class="card pad">
+                            <h3>Content</h3>
+                            <p class="note">Use a skeleton in the shape of the content.</p>
+                            <div aria-hidden="true">
+                                <div class="skeleton" style="width: 60%"></div>
+                                <div class="skeleton" style="width: 90%; margin-top: 10px"></div>
+                                <div class="skeleton" style="width: 75%; margin-top: 10px"></div>
+                            </div>
+                        </article>
+                    </div>
+                    <p class="callout">Both animations stop when the person prefers reduced motion.</p>
+                </section>
 
-        <section id="empty">
-            <div class="section-head"><div><h2>Empty states</h2><p>Say what is missing. Offer an action only when there is a useful next step.</p></div></div>
-            <div class="grid-2">
-                <article class="card empty"><h3>No categories yet</h3><p class="note">Create one to group your expenses.</p><button class="btn btn-primary" type="button">Add category</button></article>
-                <article class="card">
-                    <div class="card-header"><h3>June 2026</h3><span class="note">· 0 expenses</span></div>
-                    <div class="card-body"><p class="note">No fixed expenses apply to this month.</p></div>
-                </article>
-            </div>
-            <p class="callout">When the form to add something is already on the screen, use a plain sentence instead of a second button.</p>
-        </section>
+                <section id="empty">
+                    <div class="section-head">
+                        <div>
+                            <h2>Empty states</h2>
+                            <p>Say what is missing. Offer an action only when there is a useful next step.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <article class="card empty">
+                            <h3>No categories yet</h3>
+                            <p class="note">Create one to group your expenses.</p>
+                            <button class="btn btn-primary" type="button">Add category</button>
+                        </article>
+                        <article class="card">
+                            <div class="card-header">
+                                <h3>June 2026</h3>
+                                <span class="note">· 0 expenses</span>
+                            </div>
+                            <div class="card-body"><p class="note">No fixed expenses apply to this month.</p></div>
+                        </article>
+                    </div>
+                    <p class="callout">When the form to add something is already on the screen, use a plain sentence instead of a second button.</p>
+                </section>
 
-        <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
-    </main>
-</div>
-<script src="design-system.js"></script>
-</body>
+                <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
+            </main>
+        </div>
+        <script src="design-system.js"></script>
+    </body>
 </html>

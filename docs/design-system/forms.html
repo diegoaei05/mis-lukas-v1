@@ -1,113 +1,194 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Forms — mis-lukas Design System</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet">
-    <link href="design-system.css" rel="stylesheet">
-</head>
-<body>
-<div class="shell">
-    <aside aria-label="Design system pages">
-        <div class="brand"><span class="brand-mark">L</span> Lukas</div>
-        <div class="side-label">Design system</div>
-        <a class="side-item" href="index.html">Overview</a>
-        <a class="side-item" href="foundations.html">Foundations</a>
-        <a class="side-item" href="buttons.html">Buttons</a>
-        <a class="side-item active" href="forms.html" aria-current="page">Forms</a>
-        <a class="side-item" href="navigation.html">Navigation</a>
-        <a class="side-item" href="data-display.html">Data display</a>
-        <a class="side-item" href="charts.html">Charts</a>
-        <a class="side-item" href="feedback.html">Feedback</a>
-        <a class="side-item" href="overlays.html">Overlays</a>
-        <a class="side-item" href="patterns.html">Patterns</a>
-    </aside>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Forms — mis-lukas Design System</title>
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link href="design-system.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="shell">
+            <aside aria-label="Design system pages">
+                <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+                <div class="side-label">Design system</div>
+                <a class="side-item" href="index.html">Overview</a>
+                <a class="side-item" href="foundations.html">Foundations</a>
+                <a class="side-item" href="buttons.html">Buttons</a>
+                <a class="side-item active" href="forms.html" aria-current="page">Forms</a>
+                <a class="side-item" href="navigation.html">Navigation</a>
+                <a class="side-item" href="data-display.html">Data display</a>
+                <a class="side-item" href="charts.html">Charts</a>
+                <a class="side-item" href="feedback.html">Feedback</a>
+                <a class="side-item" href="overlays.html">Overlays</a>
+                <a class="side-item" href="patterns.html">Patterns</a>
+            </aside>
 
-    <main>
-        <header class="topline">
-            <div>
-                <p class="crumb"><a href="index.html">Design system</a> / Forms</p>
-                <h1>Forms</h1>
-                <p class="lede">Fields for recording, editing, and filtering expenses. Keep labels visible, and put each error directly below its field.</p>
-            </div>
-            <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
-        </header>
-        <nav class="contents" aria-label="Page contents">
-            <a href="#anatomy">Field anatomy</a><a href="#controls">Controls</a><a href="#validation">Validation</a><a href="#states">Field states</a><a href="#submitting">Submitting</a>
-        </nav>
+            <main>
+                <header class="topline">
+                    <div>
+                        <p class="crumb"><a href="index.html">Design system</a> / Forms</p>
+                        <h1>Forms</h1>
+                        <p class="lede">Fields for recording, editing, and filtering expenses. Keep labels visible, and put each error directly below its field.</p>
+                    </div>
+                    <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+                </header>
+                <nav class="contents" aria-label="Page contents"><a href="#anatomy">Field anatomy</a><a href="#controls">Controls</a><a href="#validation">Validation</a><a href="#states">Field states</a><a href="#submitting">Submitting</a></nav>
 
-        <section id="anatomy">
-            <div class="section-head"><div><h2>Field anatomy</h2><p>Label, control, then a hint or an error.</p></div></div>
-            <div class="grid-2">
-                <div class="card pad">
-                    <div class="field"><label for="anatomy-amount">Usual amount</label><input class="input" id="anatomy-amount" inputmode="decimal" value="45.00" aria-describedby="anatomy-hint"><p class="field-hint" id="anatomy-hint">Applies to every month until you change it.</p></div>
-                </div>
-                <div class="card table-wrap">
-                    <table>
-                        <tbody>
-                            <tr><th scope="row">Label</th><td>Always visible. A placeholder is an example, not a label.</td></tr>
-                            <tr><th scope="row">Optional</th><td>Fields are required unless the label says “(optional)”.</td></tr>
-                            <tr><th scope="row">Control</th><td>36px tall like the default button, 8px radius, full width of its column.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
+                <section id="anatomy">
+                    <div class="section-head">
+                        <div>
+                            <h2>Field anatomy</h2>
+                            <p>Label, control, then a hint or an error.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card pad">
+                            <div class="field">
+                                <label for="anatomy-amount">Usual amount</label><input class="input" id="anatomy-amount" inputmode="decimal" value="45.00" aria-describedby="anatomy-hint" />
+                                <p class="field-hint" id="anatomy-hint">Applies to every month until you change it.</p>
+                            </div>
+                        </div>
+                        <div class="card table-wrap">
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Label</th>
+                                        <td>Always visible. A placeholder is an example, not a label.</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Optional</th>
+                                        <td>Fields are required unless the label says “(optional)”.</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Control</th>
+                                        <td>36px tall like the default button, 8px radius, full width of its column.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
 
-        <section id="controls">
-            <div class="section-head"><div><h2>Controls</h2><p>The controls used across the app.</p></div></div>
-            <div class="grid-3">
-                <div class="card pad"><div class="field"><label for="control-concept">Concept</label><input class="input" id="control-concept" placeholder="Koanna - Rest"></div></div>
-                <div class="card pad"><div class="field"><label for="control-amount">Amount</label><input class="input" id="control-amount" inputmode="decimal" placeholder="47.00"></div></div>
-                <div class="card pad"><div class="field"><label for="control-currency">Currency</label><select class="input" id="control-currency"><option>Soles</option><option>Dólares</option></select></div></div>
-                <div class="card pad"><div class="field"><label for="control-category">Category <span class="optional">(optional)</span></label><select class="input" id="control-category"><option>Optional</option><option>Food</option><option>Transport</option></select></div></div>
-                <div class="card pad"><div class="field"><label for="control-search">Search</label><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="control-search" value="Netflix"><button class="btn btn-outline btn-icon-sm" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div></div></div>
-                <div class="card pad"><label class="check"><input type="checkbox" checked> Remember me</label></div>
-            </div>
-            <p class="callout"><strong>Amounts:</strong> show the decimal keyboard with <code>inputmode="decimal"</code>, and choose the currency in its own field. To filter by month, use <a href="navigation.html#filters">filter chips</a>.</p>
-        </section>
+                <section id="controls">
+                    <div class="section-head">
+                        <div>
+                            <h2>Controls</h2>
+                            <p>The controls used across the app.</p>
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="card pad">
+                            <div class="field"><label for="control-concept">Concept</label><input class="input" id="control-concept" placeholder="Koanna - Rest" /></div>
+                        </div>
+                        <div class="card pad">
+                            <div class="field"><label for="control-amount">Amount</label><input class="input" id="control-amount" inputmode="decimal" placeholder="47.00" /></div>
+                        </div>
+                        <div class="card pad">
+                            <div class="field">
+                                <label for="control-currency">Currency</label
+                                ><select class="input" id="control-currency">
+                                    <option>Soles</option>
+                                    <option>Dólares</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card pad">
+                            <div class="field">
+                                <label for="control-category">Category <span class="optional">(optional)</span></label
+                                ><select class="input" id="control-category">
+                                    <option>Optional</option>
+                                    <option>Food</option>
+                                    <option>Transport</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card pad">
+                            <div class="field">
+                                <label for="control-search">Search</label>
+                                <div class="search">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="11" cy="11" r="8" />
+                                        <path d="m21 21-4.3-4.3" /></svg
+                                    ><input class="input" id="control-search" value="Netflix" /><button class="btn btn-outline btn-icon-sm" type="button" aria-label="Clear search">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M18 6 6 18" />
+                                            <path d="m6 6 12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card pad">
+                            <label class="check"><input type="checkbox" checked /> Remember me</label>
+                        </div>
+                    </div>
+                    <p class="callout"><strong>Amounts:</strong> show the decimal keyboard with <code>inputmode="decimal"</code>, and choose the currency in its own field. To filter by month, use <a href="navigation.html#filters">filter chips</a>.</p>
+                </section>
 
-        <section id="validation">
-            <div class="section-head"><div><h2>Validation</h2><p>Say what to fix. The message carries the meaning; red supports it.</p></div></div>
-            <div class="grid-2">
-                <article class="card pad">
-                    <p class="rule-label do">Do: explain the fix</p>
-                    <div class="field"><label for="valid-do">Amount</label><input class="input" id="valid-do" value="-12.00" aria-invalid="true" aria-describedby="valid-do-error"><p class="field-error" id="valid-do-error">Enter an amount greater than zero.</p></div>
-                </article>
-                <article class="card pad">
-                    <p class="rule-label avoid">Avoid: a red border without a message</p>
-                    <div class="field"><label for="valid-avoid">Amount</label><input class="input" id="valid-avoid" value="-12.00" aria-invalid="true"></div>
-                </article>
-            </div>
-            <p class="callout">Set <code>aria-invalid="true"</code> on the field and point <code>aria-describedby</code> to the message. Keep what the person typed.</p>
-        </section>
+                <section id="validation">
+                    <div class="section-head">
+                        <div>
+                            <h2>Validation</h2>
+                            <p>Say what to fix. The message carries the meaning; red supports it.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <article class="card pad">
+                            <p class="rule-label do">Do: explain the fix</p>
+                            <div class="field">
+                                <label for="valid-do">Amount</label><input class="input" id="valid-do" value="-12.00" aria-invalid="true" aria-describedby="valid-do-error" />
+                                <p class="field-error" id="valid-do-error">Enter an amount greater than zero.</p>
+                            </div>
+                        </article>
+                        <article class="card pad">
+                            <p class="rule-label avoid">Avoid: a red border without a message</p>
+                            <div class="field"><label for="valid-avoid">Amount</label><input class="input" id="valid-avoid" value="-12.00" aria-invalid="true" /></div>
+                        </article>
+                    </div>
+                    <p class="callout">Set <code>aria-invalid="true"</code> on the field and point <code>aria-describedby</code> to the message. Keep what the person typed.</p>
+                </section>
 
-        <section id="states">
-            <div class="section-head"><div><h2>Field states</h2><p>Pinned for review. Focus uses the same outline as buttons.</p></div></div>
-            <div class="grid-3">
-                <div class="card state-card"><span class="state-label">Rest</span><input class="input" aria-label="Rest example" value="Netflix"></div>
-                <div class="card state-card"><span class="state-label">Placeholder</span><input class="input" aria-label="Placeholder example" placeholder="Netflix"></div>
-                <div class="card state-card"><span class="state-label">Focus visible</span><input class="input preview-focus" aria-label="Focus example" value="Netflix"></div>
-                <div class="card state-card"><span class="state-label">Disabled</span><input class="input" aria-label="Disabled example" value="Netflix" disabled></div>
-                <div class="card state-card"><span class="state-label">Invalid</span><input class="input" aria-label="Invalid example" value="-12.00" aria-invalid="true"></div>
-                <div class="card state-card"><span class="state-label">Invalid and focused</span><input class="input preview-focus" aria-label="Invalid focus example" value="-12.00" aria-invalid="true"></div>
-            </div>
-            <p class="callout"><strong>Disabled fields</strong> use the disabled button colors instead of lower opacity, so the value stays readable.</p>
-        </section>
+                <section id="states">
+                    <div class="section-head">
+                        <div>
+                            <h2>Field states</h2>
+                            <p>Pinned for review. Focus uses the same outline as buttons.</p>
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="card state-card"><span class="state-label">Rest</span><input class="input" aria-label="Rest example" value="Netflix" /></div>
+                        <div class="card state-card"><span class="state-label">Placeholder</span><input class="input" aria-label="Placeholder example" placeholder="Netflix" /></div>
+                        <div class="card state-card"><span class="state-label">Focus visible</span><input class="input preview-focus" aria-label="Focus example" value="Netflix" /></div>
+                        <div class="card state-card"><span class="state-label">Disabled</span><input class="input" aria-label="Disabled example" value="Netflix" disabled /></div>
+                        <div class="card state-card"><span class="state-label">Invalid</span><input class="input" aria-label="Invalid example" value="-12.00" aria-invalid="true" /></div>
+                        <div class="card state-card"><span class="state-label">Invalid and focused</span><input class="input preview-focus" aria-label="Invalid focus example" value="-12.00" aria-invalid="true" /></div>
+                    </div>
+                    <p class="callout"><strong>Disabled fields</strong> use the disabled button colors instead of lower opacity, so the value stays readable.</p>
+                </section>
 
-        <section id="submitting">
-            <div class="section-head"><div><h2>Submitting</h2><p>Show progress in the button and prevent a second submission.</p></div></div>
-            <div class="card pad narrow">
-                <div class="field"><label for="submit-name">Name</label><input class="input" id="submit-name" value="Netflix"></div>
-                <div class="form-actions"><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-primary" type="button" aria-busy="true" disabled><span class="loading"><span class="spinner" aria-hidden="true"></span>Saving…</span></button></div>
-            </div>
-        </section>
+                <section id="submitting">
+                    <div class="section-head">
+                        <div>
+                            <h2>Submitting</h2>
+                            <p>Show progress in the button and prevent a second submission.</p>
+                        </div>
+                    </div>
+                    <div class="card pad narrow">
+                        <div class="field"><label for="submit-name">Name</label><input class="input" id="submit-name" value="Netflix" /></div>
+                        <div class="form-actions">
+                            <button class="btn btn-secondary" type="button">Cancel</button
+                            ><button class="btn btn-primary" type="button" aria-busy="true" disabled>
+                                <span class="loading"><span class="spinner" aria-hidden="true"></span>Saving…</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
 
-        <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
-    </main>
-</div>
-<script src="design-system.js"></script>
-</body>
+                <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
+            </main>
+        </div>
+        <script src="design-system.js"></script>
+    </body>
 </html>

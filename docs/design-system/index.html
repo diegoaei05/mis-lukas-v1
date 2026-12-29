@@ -1,91 +1,168 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Design System — mis-lukas</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet">
-    <link href="design-system.css" rel="stylesheet">
-</head>
-<body>
-<div class="shell">
-    <aside aria-label="Design system pages">
-        <div class="brand"><span class="brand-mark">L</span> Lukas</div>
-        <div class="side-label">Design system</div>
-        <a class="side-item active" href="index.html" aria-current="page">Overview</a>
-        <a class="side-item" href="foundations.html">Foundations</a>
-        <a class="side-item" href="buttons.html">Buttons</a>
-        <a class="side-item" href="forms.html">Forms</a>
-        <a class="side-item" href="navigation.html">Navigation</a>
-        <a class="side-item" href="data-display.html">Data display</a>
-        <a class="side-item" href="charts.html">Charts</a>
-        <a class="side-item" href="feedback.html">Feedback</a>
-        <a class="side-item" href="overlays.html">Overlays</a>
-        <a class="side-item" href="patterns.html">Patterns</a>
-    </aside>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Design System — mis-lukas</title>
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link href="design-system.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="shell">
+            <aside aria-label="Design system pages">
+                <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+                <div class="side-label">Design system</div>
+                <a class="side-item active" href="index.html" aria-current="page">Overview</a>
+                <a class="side-item" href="foundations.html">Foundations</a>
+                <a class="side-item" href="buttons.html">Buttons</a>
+                <a class="side-item" href="forms.html">Forms</a>
+                <a class="side-item" href="navigation.html">Navigation</a>
+                <a class="side-item" href="data-display.html">Data display</a>
+                <a class="side-item" href="charts.html">Charts</a>
+                <a class="side-item" href="feedback.html">Feedback</a>
+                <a class="side-item" href="overlays.html">Overlays</a>
+                <a class="side-item" href="patterns.html">Patterns</a>
+            </aside>
 
-    <main>
-        <header class="topline">
-            <div>
-                <p class="crumb">Design system</p>
-                <h1>Design System</h1>
-                <p class="lede">The visual reference for the mis-lukas expense tracker: shared foundations, reusable components, and the screens they build.</p>
-            </div>
-            <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
-        </header>
-        <nav class="contents" aria-label="Page contents">
-            <a href="#foundations">Foundations</a><a href="#components">Components</a><a href="#screens">Patterns</a><a href="#rules">Rules that apply everywhere</a>
-        </nav>
+            <main>
+                <header class="topline">
+                    <div>
+                        <p class="crumb">Design system</p>
+                        <h1>Design System</h1>
+                        <p class="lede">The visual reference for the mis-lukas expense tracker: shared foundations, reusable components, and the screens they build.</p>
+                    </div>
+                    <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+                </header>
+                <nav class="contents" aria-label="Page contents"><a href="#foundations">Foundations</a><a href="#components">Components</a><a href="#screens">Patterns</a><a href="#rules">Rules that apply everywhere</a></nav>
 
-        <section id="foundations">
-            <div class="section-head"><div><h2>Foundations</h2><p>Decisions every page shares.</p></div></div>
-            <div class="grid-4">
-                <a class="card tile" href="foundations.html#color"><h3>Color</h3><p>Roles, status colors, and measured contrast.</p></a>
-                <a class="card tile" href="foundations.html#type"><h3>Typography</h3><p>Type scale and tabular numbers for amounts.</p></a>
-                <a class="card tile" href="foundations.html#shape"><h3>Shape and spacing</h3><p>Radius scale, spacing steps, and elevation.</p></a>
-                <a class="card tile" href="foundations.html#icons"><h3>Icons</h3><p>Lucide icons, sizes, and accessible names.</p></a>
-            </div>
-        </section>
+                <section id="foundations">
+                    <div class="section-head">
+                        <div>
+                            <h2>Foundations</h2>
+                            <p>Decisions every page shares.</p>
+                        </div>
+                    </div>
+                    <div class="grid-4">
+                        <a class="card tile" href="foundations.html#color"
+                            ><h3>Color</h3>
+                            <p>Roles, status colors, and measured contrast.</p></a
+                        >
+                        <a class="card tile" href="foundations.html#type"
+                            ><h3>Typography</h3>
+                            <p>Type scale and tabular numbers for amounts.</p></a
+                        >
+                        <a class="card tile" href="foundations.html#shape"
+                            ><h3>Shape and spacing</h3>
+                            <p>Radius scale, spacing steps, and elevation.</p></a
+                        >
+                        <a class="card tile" href="foundations.html#icons"
+                            ><h3>Icons</h3>
+                            <p>Lucide icons, sizes, and accessible names.</p></a
+                        >
+                    </div>
+                </section>
 
-        <section id="components">
-            <div class="section-head"><div><h2>Components</h2><p>Controls and building blocks.</p></div></div>
-            <div class="grid-3">
-                <a class="card tile" href="buttons.html"><h3>Buttons</h3><p>Variants, sizes, icon buttons, and states.</p></a>
-                <a class="card tile" href="forms.html"><h3>Forms</h3><p>Fields, selects, search, validation, and states.</p></a>
-                <a class="card tile" href="navigation.html"><h3>Navigation</h3><p>Sidebar, breadcrumbs, year links, month chips, and pagination.</p></a>
-                <a class="card tile" href="data-display.html"><h3>Data display</h3><p>Cards, tables, amounts, categories, and payment status.</p></a>
-                <a class="card tile" href="charts.html"><h3>Charts</h3><p>Stacked bars, category rings, and their colors.</p></a>
-                <a class="card tile" href="feedback.html"><h3>Feedback</h3><p>Toasts, alerts, loading, and empty states.</p></a>
-                <a class="card tile" href="overlays.html"><h3>Overlays</h3><p>Dialogs, delete confirmation, menus, and tooltips.</p></a>
-            </div>
-        </section>
+                <section id="components">
+                    <div class="section-head">
+                        <div>
+                            <h2>Components</h2>
+                            <p>Controls and building blocks.</p>
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <a class="card tile" href="buttons.html"
+                            ><h3>Buttons</h3>
+                            <p>Variants, sizes, icon buttons, and states.</p></a
+                        >
+                        <a class="card tile" href="forms.html"
+                            ><h3>Forms</h3>
+                            <p>Fields, selects, search, validation, and states.</p></a
+                        >
+                        <a class="card tile" href="navigation.html"
+                            ><h3>Navigation</h3>
+                            <p>Sidebar, breadcrumbs, year links, month chips, and pagination.</p></a
+                        >
+                        <a class="card tile" href="data-display.html"
+                            ><h3>Data display</h3>
+                            <p>Cards, tables, amounts, categories, and payment status.</p></a
+                        >
+                        <a class="card tile" href="charts.html"
+                            ><h3>Charts</h3>
+                            <p>Stacked bars, category rings, and their colors.</p></a
+                        >
+                        <a class="card tile" href="feedback.html"
+                            ><h3>Feedback</h3>
+                            <p>Toasts, alerts, loading, and empty states.</p></a
+                        >
+                        <a class="card tile" href="overlays.html"
+                            ><h3>Overlays</h3>
+                            <p>Dialogs, delete confirmation, menus, and tooltips.</p></a
+                        >
+                    </div>
+                </section>
 
-        <section id="screens">
-            <div class="section-head"><div><h2>Patterns</h2><p>Components combined into real tasks.</p></div></div>
-            <a class="card tile" href="patterns.html"><h3>Expense patterns</h3><p>Recording an expense, paying a fixed expense, managing categories, and reading the General Report.</p></a>
-        </section>
+                <section id="screens">
+                    <div class="section-head">
+                        <div>
+                            <h2>Patterns</h2>
+                            <p>Components combined into real tasks.</p>
+                        </div>
+                    </div>
+                    <a class="card tile" href="patterns.html"
+                        ><h3>Expense patterns</h3>
+                        <p>Recording an expense, paying a fixed expense, managing categories, and reading the General Report.</p></a
+                    >
+                </section>
 
-        <section id="rules">
-            <div class="section-head"><div><h2>Rules that apply everywhere</h2><p>Set by the approved button reference and followed on every page.</p></div></div>
-            <div class="card table-wrap">
-                <table>
-                    <thead><tr><th scope="col">Rule</th><th scope="col">In practice</th></tr></thead>
-                    <tbody>
-                        <tr><td class="row-name">One primary action</td><td>Each related group has one teal button. Cancel is Secondary and the same size.</td></tr>
-                        <tr><td class="row-name">Color has one meaning</td><td>Teal is the main action, green is paid or successful, amber is a different amount, red is delete or error.</td></tr>
-                        <tr><td class="row-name">Status is not an action</td><td>Paid is an icon beside the amount. Mark paid is a button.</td></tr>
-                        <tr><td class="row-name">Never color alone</td><td>Pair color with text, or with an icon that has an accessible name.</td></tr>
-                        <tr><td class="row-name">Visible focus</td><td>Every control shows a 2px outline with a 2px offset.</td></tr>
-                        <tr><td class="row-name">Soft red, then solid red</td><td>Row actions use soft red. Solid red appears only in the confirmation.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                <section id="rules">
+                    <div class="section-head">
+                        <div>
+                            <h2>Rules that apply everywhere</h2>
+                            <p>Set by the approved button reference and followed on every page.</p>
+                        </div>
+                    </div>
+                    <div class="card table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Rule</th>
+                                    <th scope="col">In practice</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="row-name">One primary action</td>
+                                    <td>Each related group has one teal button. Cancel is Secondary and the same size.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Color has one meaning</td>
+                                    <td>Teal is the main action, green is paid or successful, amber is a different amount, red is delete or error.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Status is not an action</td>
+                                    <td>Paid is an icon beside the amount. Mark paid is a button.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Never color alone</td>
+                                    <td>Pair color with text, or with an icon that has an accessible name.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Visible focus</td>
+                                    <td>Every control shows a 2px outline with a 2px offset.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Soft red, then solid red</td>
+                                    <td>Row actions use soft red. Solid red appears only in the confirmation.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-        <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
-    </main>
-</div>
-<script src="design-system.js"></script>
-</body>
+                <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
+            </main>
+        </div>
+        <script src="design-system.js"></script>
+    </body>
 </html>

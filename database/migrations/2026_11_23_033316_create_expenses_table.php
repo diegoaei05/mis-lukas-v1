@@ -15,13 +15,16 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('expense_type_id')->constrained()->restrictOnDelete();
-            $table->foreignId('subcategory_id')->constrained()->restrictOnDelete();
+            $table->foreignId('category_id')->nullable()->constrained()->restrictOnDelete();
+            $table->foreignId('subcategory_id')->nullable()->constrained()->restrictOnDelete();
             $table->unsignedTinyInteger('month');
             $table->unsignedSmallInteger('year');
             $table->string('concept');
             $table->string('currency', 3);
             $table->decimal('amount', 12, 2);
             $table->timestamps();
+
+            $table->index(['user_id', 'year', 'month']);
         });
     }
 

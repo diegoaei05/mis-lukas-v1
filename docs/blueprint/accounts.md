@@ -105,7 +105,7 @@ After the insert, Fortify fires `Illuminate\Auth\Events\Registered`, logs the us
 
 ## The `users` table
 
-Created by `database/migrations/0001_01_01_000000_create_users_table.php`, then extended by `database/migrations/2025_08_14_170933_add_two_factor_columns_to_users_table.php`.
+Created by `database/migrations/0001_01_01_000000_create_users_table.php`.
 
 | Column                      | Set at registration                |
 | --------------------------- | ---------------------------------- |

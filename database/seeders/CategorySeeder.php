@@ -15,7 +15,7 @@ class CategorySeeder extends Seeder
      */
     private const CATALOG = [
         'PKYTP' => [
-            'PUNKUYTP',
+            'Bancos',
             'IGV/Renta',
             'AWS',
             'Godaddy/Name.com',
@@ -32,6 +32,7 @@ class CategorySeeder extends Seeder
             'Netflix',
             'HBO',
         ],
+        'Salud' => [],
         'Financieros' => [
             'SUNAT (GF)',
             'Banco transferencia',
@@ -54,8 +55,8 @@ class CategorySeeder extends Seeder
             'Viajes',
             'Cursos/Talleres',
             'Regalos',
-            'Otros',
             'Deportes',
+            'Otros',
         ],
     ];
 
@@ -65,16 +66,17 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         User::query()->each(function (User $user): void {
-            foreach (self::CATALOG as $categoryName => $subcategoryNames) {
+            foreach (array_keys(self::CATALOG) as $categoryIndex => $categoryName) {
                 $category = $user->categories()->firstOrCreate(
                     ['name' => $categoryName],
-                    ['color' => CategoryColor::forCatalogName($categoryName)],
+                    ['color' => CategoryColor::forCatalogName($categoryName), 'position' => $categoryIndex + 1],
                 );
 
-                foreach ($subcategoryNames as $subcategoryName) {
-                    $category->subcategories()->firstOrCreate([
-                        'name' => $subcategoryName,
-                    ]);
+                foreach (self::CATALOG[$categoryName] as $subcategoryIndex => $subcategoryName) {
+                    $category->subcategories()->firstOrCreate(
+                        ['name' => $subcategoryName],
+                        ['position' => $subcategoryIndex + 1],
+                    );
                 }
             }
         });

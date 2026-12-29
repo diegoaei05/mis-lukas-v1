@@ -13,16 +13,16 @@ This is the official guide for buttons and action controls in mis-lukas. It defi
 
 ## Choosing an action
 
-| Variant | Use it for | Guidance |
-| --- | --- | --- |
-| `default` (primary) | The main action in a page section or form, such as Save or Add expense | Use one prominent primary action in a related action group. |
-| `secondary` | A safe supporting action, such as Cancel or End expense | Use when the action matters but should not compete with the main action. |
-| `outline` | A lower-emphasis action outside a primary action group, such as Previous or Add subcategory | Use when a visible boundary helps distinguish the control from surrounding content. |
-| `ghost` | Low-emphasis actions in dense areas, such as a settings navigation row or a compact toolbar action | Reserve for places where persistent button surfaces would add visual noise. |
-| `destructive` | A final, confirmed destructive action, such as Delete expense | Keep destructive color for the action that commits the deletion; a confirmation dialog should state what will be removed. |
-| `destructive-soft` | A destructive row action that opens a confirmation, such as Delete subcategory | Use a soft red surface and a red icon; reserve solid red for the final action. |
-| `success` | An action that marks a successful outcome, such as Mark paid | Keep persistent success status separate from the action button. |
-| `link` | An action that belongs in a sentence or reads like a text link | Prefer a real link for navigation; use a button only when it performs an action. |
+| Variant             | Use it for                                                                                         | Guidance                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `default` (primary) | The main action in a page section or form, such as Save or Add expense                             | Use one prominent primary action in a related action group.                                                               |
+| `secondary`         | A safe supporting action, such as Cancel or End expense                                            | Use when the action matters but should not compete with the main action.                                                  |
+| `outline`           | A lower-emphasis action outside a primary action group, such as Previous or Add subcategory        | Use when a visible boundary helps distinguish the control from surrounding content.                                       |
+| `ghost`             | Low-emphasis actions in dense areas, such as a settings navigation row or a compact toolbar action | Reserve for places where persistent button surfaces would add visual noise.                                               |
+| `destructive`       | A final, confirmed destructive action, such as Delete expense                                      | Keep destructive color for the action that commits the deletion; a confirmation dialog should state what will be removed. |
+| `destructive-soft`  | A destructive row action that opens a confirmation, such as Delete subcategory                     | Use a soft red surface and a red icon; reserve solid red for the final action.                                            |
+| `success`           | An action that marks a successful outcome, such as Mark paid                                       | Keep persistent success status separate from the action button.                                                           |
+| `link`              | An action that belongs in a sentence or reads like a text link                                     | Prefer a real link for navigation; use a button only when it performs an action.                                          |
 
 ## Sizes and icons
 
@@ -32,12 +32,12 @@ Primary and secondary buttons presented as a pair must have the same overall dim
 
 Use a small role-based radius scale for consistency:
 
-| Radius | Apply to |
-| --- | --- |
-| `8px` | All standard buttons and icon buttons, inputs, selects, and the outside of segmented controls |
-| `6px` | Individual options inside a segmented control |
+| Radius          | Apply to                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `8px`           | All standard buttons and icon buttons, inputs, selects, and the outside of segmented controls               |
+| `6px`           | Individual options inside a segmented control                                                               |
 | Pill (`9999px`) | Compact filter chips and status badges, where the capsule shape signals a discrete selected value or status |
-| `12px` | Cards and larger content surfaces |
+| `12px`          | Cards and larger content surfaces                                                                           |
 
 Keep primary, secondary, outline, ghost, and destructive buttons the same shape. Do not make filter chips square solely to match buttons: use the pill shape consistently for that distinct control pattern. Store these as shared radius tokens instead of repeating ad hoc pixel values.
 
@@ -45,11 +45,11 @@ Keep primary, secondary, outline, ghost, and destructive buttons the same shape.
 
 Teal is the current interface primary, distinct from the green reserved for success and paid states. The logo is a separate branding decision.
 
-| Role | Light theme | Dark theme | Foreground contrast |
-| --- | --- | --- | --- |
-| Primary | `#0F766E` | `#5EEAD4` | `#FFFFFF` on light: 5.47:1; `#042F2E` on dark: 9.78:1 |
-| Primary hover | `#115E59` | `#99F6E4` | White on light: 7.58:1; dark teal text on dark |
-| Focus indicator | `#0F766E` | `#5EEAD4` | 5.47:1 on white and 13.38:1 on the dark app background; 2px outline with a 2px offset |
+| Role            | Light theme | Dark theme | Foreground contrast                                                                   |
+| --------------- | ----------- | ---------- | ------------------------------------------------------------------------------------- |
+| Primary         | `#0F766E`   | `#5EEAD4`  | `#FFFFFF` on light: 5.47:1; `#042F2E` on dark: 9.78:1                                 |
+| Primary hover   | `#115E59`   | `#99F6E4`  | White on light: 7.58:1; dark teal text on dark                                        |
+| Focus indicator | `#0F766E`   | `#5EEAD4`  | 5.47:1 on white and 13.38:1 on the dark app background; 2px outline with a 2px offset |
 
 Create and save actions share the primary variant. Any future change to the palette must preserve readable labels and visible focus indicators in both themes, and keep primary distinct from green success feedback.
 
@@ -63,14 +63,14 @@ In General Report, a paid amount that differs from the expected amount uses an e
 
 Document these states side by side for each variant where they apply:
 
-| State | Behavior |
-| --- | --- |
-| Rest | Show the normal surface, label, border, and icon colors. |
-| Hover | Add a restrained surface or color change; preserve readable foreground contrast. Hover must not be the only indication that an action exists. |
-| Focus-visible | Show a clearly visible ring for keyboard navigation. Use the shared ring token for ordinary actions and a semantic ring token for destructive or success actions when needed. |
-| Pressed | Show a brief active response so pointer and touch activation are perceptible. |
-| Disabled | Prevent activation and communicate the unavailable state. Keep text legible enough to understand why the control is present; do not rely on opacity alone where it makes the label unreadable. |
-| Loading | Prevent duplicate submission, expose `aria-busy="true"`, and show a spinner with a clear label such as “Saving…”. Keep the control's width stable where practical. |
+| State         | Behavior                                                                                                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rest          | Show the normal surface, label, border, and icon colors.                                                                                                                                       |
+| Hover         | Add a restrained surface or color change; preserve readable foreground contrast. Hover must not be the only indication that an action exists.                                                  |
+| Focus-visible | Show a clearly visible ring for keyboard navigation. Use the shared ring token for ordinary actions and a semantic ring token for destructive or success actions when needed.                  |
+| Pressed       | Show a brief active response so pointer and touch activation are perceptible.                                                                                                                  |
+| Disabled      | Prevent activation and communicate the unavailable state. Keep text legible enough to understand why the control is present; do not rely on opacity alone where it makes the label unreadable. |
+| Loading       | Prevent duplicate submission, expose `aria-busy="true"`, and show a spinner with a clear label such as “Saving…”. Keep the control's width stable where practical.                             |
 
 For icon-only buttons, retain the accessible name in every state. If the action is unavailable, provide nearby help text or a tooltip when the reason is not otherwise clear.
 
