@@ -8,7 +8,7 @@ The shared shape of a screen is in [blueprint.md](../blueprint.md).
 GET /dashboard?year={year}
   auth, verified
   DashboardController::index
-    the user's fixed expenses for that year: the usual amount fills every month, and a payment for that month replaces it
+    the user's fixed expenses for that year: each month counts the amount that applies in it, and a payment for that month replaces it
     the user's variable expenses for that year, summed by month and currency
     each section has twelve months, Enero through Diciembre
     a month with nothing in that currency is 0.00
@@ -29,7 +29,7 @@ GET /dashboard/{year}/{month}
   DashboardController::show
     Soles and Dólares are both included
     fixed expenses in each currency for that month, summed by category
-    a payment for that month replaces the expense's usual amount
+    a payment for that month replaces the amount that applies in it
     variable expenses in each currency for that month, summed by category
     an expense with no category is its own slice, with a null category
     another user's expenses and expenses are left out
@@ -51,7 +51,7 @@ GET /dashboard/{year}/{month}/{category}
     Soles and Dólares are both included
     Fijos and Variables are both included
     fixed: that category's expenses in each currency, summed by subcategory
-    a payment for that month replaces the expense's usual amount
+    a payment for that month replaces the amount that applies in it
     variable: that category's expenses in each currency for that month, summed by subcategory
     a subcategory with a stored color uses that color
     a subcategory with no color gets a separate neutral color

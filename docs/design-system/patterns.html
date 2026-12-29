@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Patterns — mis-lukas Design System</title>
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link href="design-system.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="shell">
+            <aside aria-label="Design system pages">
+                <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+                <div class="side-label">Design system</div>
+                <a class="side-item" href="index.html">Overview</a>
+                <a class="side-item" href="foundations.html">Foundations</a>
+                <a class="side-item" href="buttons.html">Buttons</a>
+                <a class="side-item" href="forms.html">Forms</a>
+                <a class="side-item" href="navigation.html">Navigation</a>
+                <a class="side-item" href="data-display.html">Data display</a>
+                <a class="side-item" href="charts.html">Charts</a>
+                <a class="side-item" href="feedback.html">Feedback</a>
+                <a class="side-item" href="overlays.html">Overlays</a>
+                <a class="side-item active" href="patterns.html" aria-current="page">Patterns</a>
+            </aside>
+
+            <main>
+                <header class="topline">
+                    <div>
+                        <p class="crumb"><a href="index.html">Design system</a> / Patterns</p>
+                        <h1>Patterns</h1>
+                        <p class="lede">The components working together in the app’s main tasks.</p>
+                    </div>
+                    <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+                </header>
+                <nav class="contents" aria-label="Page contents"><a href="#record">Record an expense</a><a href="#fixed">Pay a fixed expense</a><a href="#categories">Manage categories</a><a href="#report">General Report</a></nav>
+
+                <section id="record">
+                    <div class="section-head">
+                        <div>
+                            <h2>Record an expense</h2>
+                            <p>The form stays above the list, so several purchases can be added in a row.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-mark"
+                                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 12h14" />
+                                    <path d="M12 5v14" /></svg
+                            ></span>
+                            <h3>New expense</h3>
+                            <span class="note">· saved in 2026</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid-3" style="gap: 16px">
+                                <div class="field"><label for="new-concept">Concept</label><input class="input" id="new-concept" value="Groceries" /></div>
+                                <div class="field"><label for="new-amount">Amount</label><input class="input" id="new-amount" inputmode="decimal" value="240.00" /></div>
+                                <div class="field">
+                                    <label for="new-currency">Currency</label
+                                    ><select class="input" id="new-currency">
+                                        <option>Soles</option>
+                                        <option>Dólares</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="new-month">Month</label
+                                    ><select class="input" id="new-month">
+                                        <option>June</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="new-category">Category <span class="optional">(optional)</span></label
+                                    ><select class="input" id="new-category">
+                                        <option>Food</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="new-subcategory">Subcategory <span class="optional">(optional)</span></label
+                                    ><select class="input" id="new-subcategory">
+                                        <option>Super/Market</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-actions"><button class="btn btn-primary" type="button">Add expense</button></div>
+                        </div>
+                    </div>
+                    <p class="callout">There is nothing to cancel in a form that is always visible, so Add expense stands alone.</p>
+                </section>
+
+                <section id="fixed">
+                    <div class="section-head">
+                        <div>
+                            <h2>Pay a fixed expense</h2>
+                            <p>Paid rows show the status icon and Undo. Unpaid rows show the amount field and Mark paid.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>June 2026</h3>
+                            <span class="note">· 3 expenses</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Name</th>
+                                        <th scope="col">Status</th>
+                                        <th class="num" scope="col">Soles</th>
+                                        <th class="num" scope="col">Paid</th>
+                                        <th scope="col"><span class="sr-only">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="group-row">
+                                        <th colspan="5" scope="colgroup">
+                                            <span class="category"><span class="dot" style="background: var(--category-blue)" aria-hidden="true"></span>Vivienda</span>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-name">Internet</td>
+                                        <td>
+                                            <span class="category"><span class="dot" style="background: var(--success)" aria-hidden="true"></span>Active</span>
+                                        </td>
+                                        <td class="num">120.00</td>
+                                        <td class="num">
+                                            <span class="status"
+                                                ><span class="paid-status-icon" role="img" aria-label="Paid"
+                                                    ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span
+                                                >120.00</span
+                                            >
+                                        </td>
+                                        <td>
+                                            <div class="cell-actions">
+                                                <button class="btn btn-outline btn-icon" type="button" aria-label="Clear payment for Internet">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M9 14 4 9l5-5" />
+                                                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+                                                    </svg></button
+                                                ><button class="btn btn-secondary btn-icon" type="button" aria-label="Edit Internet">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                                                        <path d="m15 5 4 4" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-name">Celular</td>
+                                        <td>
+                                            <span class="category"><span class="dot" style="background: var(--success)" aria-hidden="true"></span>Active</span>
+                                        </td>
+                                        <td class="num">45.00</td>
+                                        <td class="num"><input class="input num" style="width: 96px" inputmode="decimal" value="45.00" aria-label="Paid amount for Celular" /></td>
+                                        <td>
+                                            <div class="cell-actions">
+                                                <button class="btn btn-success btn-icon" type="button" aria-label="Mark Celular paid">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button
+                                                ><button class="btn btn-secondary btn-icon" type="button" aria-label="Edit Celular">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                                                        <path d="m15 5 4 4" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-name">Cable</td>
+                                        <td>
+                                            <span class="category"><span class="dot" aria-hidden="true"></span>Ended · May 2026</span>
+                                        </td>
+                                        <td class="num">-</td>
+                                        <td class="num">-</td>
+                                        <td>
+                                            <div class="cell-actions">
+                                                <button class="btn btn-secondary btn-icon" type="button" aria-label="Cable has ended" disabled>
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button
+                                                ><button class="btn btn-secondary btn-icon" type="button" aria-label="Edit Cable">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                                                        <path d="m15 5 4 4" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="categories">
+                    <div class="section-head">
+                        <div>
+                            <h2>Manage categories</h2>
+                            <p>Subcategories are compact rows, so they use the 28px icon buttons.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>
+                                <span class="category"><span class="dot" style="background: var(--category-green)" aria-hidden="true"></span>Food</span>
+                            </h3>
+                            <span class="note">· 2 subcategories</span>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <span class="category"><span class="dot" style="background: var(--category-gold)" aria-hidden="true"></span>Super/Market</span>
+                                        </td>
+                                        <td>
+                                            <div class="cell-actions">
+                                                <button class="btn btn-secondary btn-icon-sm" type="button" aria-label="Edit Super/Market">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                                                        <path d="m15 5 4 4" />
+                                                    </svg></button
+                                                ><button class="btn btn-danger-quiet btn-icon-sm" type="button" aria-label="Delete Super/Market">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M3 6h18" />
+                                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                        <line x1="10" x2="10" y1="11" y2="17" />
+                                                        <line x1="14" x2="14" y1="11" y2="17" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="category"><span class="dot" style="background: var(--category-coral)" aria-hidden="true"></span>Restaurants</span>
+                                        </td>
+                                        <td>
+                                            <div class="cell-actions">
+                                                <button class="btn btn-secondary btn-icon-sm" type="button" aria-label="Edit Restaurants">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                                                        <path d="m15 5 4 4" />
+                                                    </svg></button
+                                                ><button class="btn btn-danger-quiet btn-icon-sm" type="button" aria-label="Delete Restaurants">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M3 6h18" />
+                                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                        <line x1="10" x2="10" y1="11" y2="17" />
+                                                        <line x1="14" x2="14" y1="11" y2="17" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer" style="align-items: end; justify-content: flex-start">
+                            <div class="field" style="flex: 1; min-width: 180px"><label for="sub-name">Subcategory</label><input class="input" id="sub-name" placeholder="Add a subcategory to Food" /></div>
+                            <button class="btn btn-outline" type="button">Add</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="report">
+                    <div class="section-head">
+                        <div>
+                            <h2>General Report</h2>
+                            <p>Stripes help the eye follow a row. Only the icon shows an exception.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="table-wrap">
+                            <table>
+                                <caption class="sr-only">
+                                    Fixed expenses for January and February 2026
+                                </caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" rowspan="2">Name</th>
+                                        <th scope="colgroup" colspan="2">January</th>
+                                        <th scope="colgroup" colspan="2">February</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="num" scope="col">Soles</th>
+                                        <th class="num" scope="col">Dólares</th>
+                                        <th class="num" scope="col">Soles</th>
+                                        <th class="num" scope="col">Dólares</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="group-row report-section">
+                                        <th colspan="5" scope="colgroup">Fijos</th>
+                                    </tr>
+                                    <tr class="group-row report-category">
+                                        <th colspan="5" scope="colgroup">
+                                            <span class="category"><span class="dot" style="background: var(--category-gold)" aria-hidden="true"></span>Financieros</span>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-name">Transferencia (GF)</td>
+                                        <td></td>
+                                        <td class="num">
+                                            <span class="status"
+                                                ><span class="paid-status-icon" role="img" aria-label="Paid"
+                                                    ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span
+                                                >100.00</span
+                                            >
+                                        </td>
+                                        <td></td>
+                                        <td class="num">100.00</td>
+                                    </tr>
+                                    <tr class="striped">
+                                        <td class="row-name">Transferencia (LD)</td>
+                                        <td></td>
+                                        <td class="num">
+                                            <span class="status"
+                                                ><span class="paid-status-icon warning" role="img" aria-label="Paid amount differs from expected"
+                                                    ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v8m0 5h.01" /></svg></span
+                                                >120.00</span
+                                            >
+                                        </td>
+                                        <td></td>
+                                        <td class="num">100.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="row-name">Seguro Tarjeta</td>
+                                        <td class="num">
+                                            <span class="status"
+                                                ><span class="paid-status-icon" role="img" aria-label="Paid"
+                                                    ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span
+                                                >15.00</span
+                                            >
+                                        </td>
+                                        <td></td>
+                                        <td class="num">15.00</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr class="category-subtotal striped">
+                                        <th scope="row">Subtotal · Financieros</th>
+                                        <td class="num">15.00</td>
+                                        <td class="num">220.00</td>
+                                        <td class="num">15.00</td>
+                                        <td class="num">200.00</td>
+                                    </tr>
+                                    <tr class="subtotal">
+                                        <th scope="row">Subtotal · Fijos</th>
+                                        <td class="num">15.00</td>
+                                        <td class="num">220.00</td>
+                                        <td class="num">15.00</td>
+                                        <td class="num">200.00</td>
+                                    </tr>
+                                    <tr class="total">
+                                        <th scope="row">Total</th>
+                                        <td class="num">15.00</td>
+                                        <td class="num">220.00</td>
+                                        <td class="num">15.00</td>
+                                        <td class="num">200.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="callout"><strong>Three levels of total:</strong> blue text for a category, a beige row for all Fijos or Variables, and a yellow row for the final Total.</p>
+                </section>
+
+                <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
+            </main>
+        </div>
+        <script src="design-system.js"></script>
+    </body>
+</html>

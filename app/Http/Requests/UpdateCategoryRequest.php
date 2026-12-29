@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\SavesUniqueRecords;
 use App\Enums\CategoryColor;
 use App\Models\Category;
 use Closure;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rule;
 
 class UpdateCategoryRequest extends FormRequest
 {
+    use SavesUniqueRecords;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -72,11 +75,21 @@ class UpdateCategoryRequest extends FormRequest
                         ->exists();
 
                     if ($taken) {
-                        $fail('You already have a category with this name.');
+                        $fail($this->duplicateError()[$attribute]);
                     }
                 },
             ],
             'color' => ['required', Rule::enum(CategoryColor::class)],
         ];
+    }
+
+    /**
+     * The field and message to show when the record already exists.
+     *
+     * @return array{name: string}
+     */
+    protected function duplicateError(): array
+    {
+        return ['name' => 'You already have a category with this name.'];
     }
 }

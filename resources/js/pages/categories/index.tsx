@@ -2,8 +2,11 @@ import { Form, Head } from '@inertiajs/react';
 import { Check, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
+import CategoryPositionController from '@/actions/App/Http/Controllers/CategoryPositionController';
 import SubcategoryController from '@/actions/App/Http/Controllers/SubcategoryController';
+import SubcategoryPositionController from '@/actions/App/Http/Controllers/SubcategoryPositionController';
 import InputError from '@/components/input-error';
+import { MoveButtons } from '@/components/move-buttons';
 import { Button, PendingButton } from '@/components/ui/button';
 import { EditIconButton, IconButton } from '@/components/ui/icon-button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -11,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { categoryFillClass } from '@/lib/category-colors';
+import { fieldErrorProps } from '@/lib/field-error';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/categories';
 
@@ -37,7 +41,7 @@ function ColorSelect({ id, colors, value, onValueChange, testPrefix, error }: { 
         <div className="grid w-full gap-2 sm:w-44">
             <Label htmlFor={id}>Color</Label>
             <Select value={value === '' ? undefined : value} onValueChange={onValueChange}>
-                <SelectTrigger id={id} className="w-full" data-test={`${testPrefix}-color`}>
+                <SelectTrigger id={id} className="w-full" data-test={`${testPrefix}-color`} {...fieldErrorProps(`${id}-error`, error)}>
                     <SelectValue placeholder="Color" />
                 </SelectTrigger>
                 <SelectContent>
@@ -52,7 +56,7 @@ function ColorSelect({ id, colors, value, onValueChange, testPrefix, error }: { 
                 </SelectContent>
             </Select>
             <input type="hidden" name="color" value={value} required data-test={`${testPrefix}-color-value`} />
-            <InputError message={error} />
+            <InputError id={`${id}-error`} message={error} />
         </div>
     );
 }
@@ -78,8 +82,8 @@ function NewCategoryFields({ colors, color, onColorChange, errors, processing, w
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor="category-name">New category</Label>
-                <Input id="category-name" name="name" required placeholder="New category" data-test="category-name" />
-                <InputError message={errors.name} />
+                <Input id="category-name" name="name" required placeholder="New category" data-test="category-name" {...fieldErrorProps('category-name-error', errors.name)} />
+                <InputError id="category-name-error" message={errors.name} />
             </div>
             <ColorSelect id="category-color" colors={colors} value={color} onValueChange={onColorChange} testPrefix="category" error={errors.color} />
             <PendingButton type="submit" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test="create-category-button">
@@ -94,14 +98,32 @@ function SubcategoryNameForm({ subcategoryId, categoryId, name, color, colors, o
 
     return (
         <Form {...SubcategoryController.update.form({ category: categoryId, subcategory: subcategoryId })} errorBag={`updateSubcategory-${subcategoryId}`} disableWhileProcessing className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start">
-            {({ errors, processing, wasSuccessful }) => (
-                <SubcategoryNameFields subcategoryId={subcategoryId} name={name} colors={colors} color={selectedColor} onColorChange={setSelectedColor} errors={errors} processing={processing} wasSuccessful={wasSuccessful} onSaved={onSaved} />
-            )}
+            {({ errors, processing, wasSuccessful }) => <SubcategoryNameFields subcategoryId={subcategoryId} name={name} colors={colors} color={selectedColor} onColorChange={setSelectedColor} errors={errors} processing={processing} wasSuccessful={wasSuccessful} onSaved={onSaved} />}
         </Form>
     );
 }
 
-function SubcategoryNameFields({ subcategoryId, name, colors, color, onColorChange, errors, processing, wasSuccessful, onSaved }: { subcategoryId: number; name: string; colors: ColorOption[]; color: string; onColorChange: (value: string) => void; errors: Record<string, string>; processing: boolean; wasSuccessful: boolean; onSaved: () => void }) {
+function SubcategoryNameFields({
+    subcategoryId,
+    name,
+    colors,
+    color,
+    onColorChange,
+    errors,
+    processing,
+    wasSuccessful,
+    onSaved,
+}: {
+    subcategoryId: number;
+    name: string;
+    colors: ColorOption[];
+    color: string;
+    onColorChange: (value: string) => void;
+    errors: Record<string, string>;
+    processing: boolean;
+    wasSuccessful: boolean;
+    onSaved: () => void;
+}) {
     useEffect(() => {
         if (wasSuccessful) {
             onSaved();
@@ -112,8 +134,8 @@ function SubcategoryNameFields({ subcategoryId, name, colors, color, onColorChan
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor={`update-subcategory-name-${subcategoryId}`}>Subcategory</Label>
-                <Input id={`update-subcategory-name-${subcategoryId}`} name="name" required defaultValue={name} data-test={`update-subcategory-name-${subcategoryId}`} />
-                <InputError message={errors.name} />
+                <Input id={`update-subcategory-name-${subcategoryId}`} name="name" required defaultValue={name} data-test={`update-subcategory-name-${subcategoryId}`} {...fieldErrorProps(`update-subcategory-name-${subcategoryId}-error`, errors.name)} />
+                <InputError id={`update-subcategory-name-${subcategoryId}-error`} message={errors.name} />
             </div>
             <ColorSelect id={`update-subcategory-color-${subcategoryId}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`update-subcategory-${subcategoryId}`} error={errors.color} />
             <IconButton icon={Check} tooltip="Save" type="submit" variant="default" size="icon-sm" pending={processing} className="sm:mt-6" aria-label={`Save ${name}`} data-test={`update-subcategory-button-${subcategoryId}`} />
@@ -131,7 +153,25 @@ function NewSubcategoryForm({ categoryId, categoryName, colors }: { categoryId: 
     );
 }
 
-function NewSubcategoryFields({ categoryId, categoryName, colors, color, onColorChange, errors, processing, wasSuccessful }: { categoryId: number; categoryName: string; colors: ColorOption[]; color: string; onColorChange: (value: string) => void; errors: Record<string, string>; processing: boolean; wasSuccessful: boolean }) {
+function NewSubcategoryFields({
+    categoryId,
+    categoryName,
+    colors,
+    color,
+    onColorChange,
+    errors,
+    processing,
+    wasSuccessful,
+}: {
+    categoryId: number;
+    categoryName: string;
+    colors: ColorOption[];
+    color: string;
+    onColorChange: (value: string) => void;
+    errors: Record<string, string>;
+    processing: boolean;
+    wasSuccessful: boolean;
+}) {
     useEffect(() => {
         if (wasSuccessful) {
             onColorChange('');
@@ -142,8 +182,8 @@ function NewSubcategoryFields({ categoryId, categoryName, colors, color, onColor
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor={`subcategory-name-${categoryId}`}>Subcategory</Label>
-                <Input id={`subcategory-name-${categoryId}`} name="name" required placeholder={`Add a subcategory to ${categoryName}`} data-test={`subcategory-name-${categoryId}`} />
-                <InputError message={errors.name} />
+                <Input id={`subcategory-name-${categoryId}`} name="name" required placeholder={`Add a subcategory to ${categoryName}`} data-test={`subcategory-name-${categoryId}`} {...fieldErrorProps(`subcategory-name-${categoryId}-error`, errors.name)} />
+                <InputError id={`subcategory-name-${categoryId}-error`} message={errors.name} />
             </div>
             <ColorSelect id={`subcategory-color-${categoryId}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`subcategory-${categoryId}`} error={errors.color} />
             <PendingButton type="submit" variant="outline" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test={`create-subcategory-button-${categoryId}`}>
@@ -163,7 +203,25 @@ function UpdateCategoryForm({ category, colors, onSaved }: { category: CategoryI
     );
 }
 
-function UpdateCategoryFields({ category, colors, color, onColorChange, errors, processing, wasSuccessful, onSaved }: { category: CategoryItem; colors: ColorOption[]; color: string; onColorChange: (value: string) => void; errors: Record<string, string>; processing: boolean; wasSuccessful: boolean; onSaved: () => void }) {
+function UpdateCategoryFields({
+    category,
+    colors,
+    color,
+    onColorChange,
+    errors,
+    processing,
+    wasSuccessful,
+    onSaved,
+}: {
+    category: CategoryItem;
+    colors: ColorOption[];
+    color: string;
+    onColorChange: (value: string) => void;
+    errors: Record<string, string>;
+    processing: boolean;
+    wasSuccessful: boolean;
+    onSaved: () => void;
+}) {
     useEffect(() => {
         if (wasSuccessful) {
             onSaved();
@@ -174,8 +232,8 @@ function UpdateCategoryFields({ category, colors, color, onColorChange, errors, 
         <>
             <div className="grid min-w-0 flex-1 gap-2">
                 <Label htmlFor={`update-category-name-${category.id}`}>Category name</Label>
-                <Input id={`update-category-name-${category.id}`} name="name" required defaultValue={category.name} data-test={`update-category-name-${category.id}`} />
-                <InputError message={errors.name} />
+                <Input id={`update-category-name-${category.id}`} name="name" required defaultValue={category.name} data-test={`update-category-name-${category.id}`} {...fieldErrorProps(`update-category-name-${category.id}-error`, errors.name)} />
+                <InputError id={`update-category-name-${category.id}-error`} message={errors.name} />
             </div>
             <ColorSelect id={`update-category-color-${category.id}`} colors={colors} value={color} onValueChange={onColorChange} testPrefix={`update-category-${category.id}`} error={errors.color} />
             <PendingButton type="submit" pending={processing} pendingLabel="Saving…" className="sm:mt-6" data-test={`update-category-button-${category.id}`}>
@@ -188,16 +246,16 @@ function UpdateCategoryFields({ category, colors, color, onColorChange, errors, 
 function SubcategoryActions({ subcategory, categoryId, categoryName, editing, onEdit }: { subcategory: SubcategoryItem; categoryId: number; categoryName: string; editing: boolean; onEdit: () => void }) {
     return (
         <>
-            {editing ? null : (
-                <EditIconButton type="button" size="icon-sm" aria-label={`Edit ${subcategory.name}`} onClick={onEdit} data-test={`edit-subcategory-${subcategory.id}`} />
-            )}
+            {editing ? null : <EditIconButton type="button" size="icon-sm" aria-label={`Edit ${subcategory.name}`} onClick={onEdit} data-test={`edit-subcategory-${subcategory.id}`} />}
             <Dialog>
                 <DialogTrigger asChild>
                     <IconButton icon={Trash2} tooltip="Delete" type="button" variant="destructive-soft" size="icon-sm" aria-label={`Delete ${subcategory.name}`} data-test={`delete-subcategory-${subcategory.id}`} />
                 </DialogTrigger>
                 <DialogContent>
                     <DialogTitle>Delete {subcategory.name}?</DialogTitle>
-                    <DialogDescription>This removes {subcategory.name} from {categoryName}. You cannot undo this.</DialogDescription>
+                    <DialogDescription>
+                        This removes {subcategory.name} from {categoryName}. You cannot undo this.
+                    </DialogDescription>
                     <Form
                         {...SubcategoryController.destroy.form({
                             category: categoryId,
@@ -260,7 +318,7 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
                 <div className="space-y-0.5">
                     <h2 className="text-xl font-semibold tracking-tight">Categories</h2>
-                    <p className="text-sm text-muted-foreground">Add a category, or open one in the card to change its name, color, or subcategories.</p>
+                    <p className="text-sm text-muted-foreground">Add a category, or open one in the card to change its name, color, or subcategories. The arrows set the order in the general report.</p>
                 </div>
 
                 <NewCategoryForm colors={colors} />
@@ -270,7 +328,13 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                         <div className="flex items-end gap-2 border-b border-border p-4">
                             <div className="grid min-w-0 flex-1 gap-2 sm:max-w-64">
                                 <Label htmlFor="category">Category</Label>
-                                <Select value={String(selectedCategory.id)} onValueChange={(value) => { setSelectedId(Number(value)); setEditingSubcategoryId(null); }}>
+                                <Select
+                                    value={String(selectedCategory.id)}
+                                    onValueChange={(value) => {
+                                        setSelectedId(Number(value));
+                                        setEditingSubcategoryId(null);
+                                    }}
+                                >
                                     <SelectTrigger id="category" className="w-full">
                                         <SelectValue placeholder="Choose a category" />
                                     </SelectTrigger>
@@ -286,6 +350,7 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                                     </SelectContent>
                                 </Select>
                             </div>
+                            <MoveButtons form={CategoryPositionController.update.form(selectedCategory.id)} name={selectedCategory.name} isFirst={categories[0]?.id === selectedCategory.id} isLast={categories.at(-1)?.id === selectedCategory.id} size="icon" testId={`category-${selectedCategory.id}`} />
                             <EditIconButton aria-pressed={editingCategoryId === selectedCategory.id} aria-label={`Edit ${selectedCategory.name}`} onClick={() => setEditingCategoryId((current) => (current === selectedCategory.id ? null : selectedCategory.id))} data-test={`edit-category-${selectedCategory.id}`} />
                             <Dialog>
                                 <DialogTrigger asChild>
@@ -317,7 +382,7 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                             <thead className="border-b border-border bg-muted/40 text-left">
                                 <tr>
                                     <th className="px-4 py-3 font-medium">Subcategory</th>
-                                    <th className="w-24 px-4 py-3">
+                                    <th className="w-44 px-4 py-3">
                                         <span className="sr-only">Actions</span>
                                     </th>
                                 </tr>
@@ -330,7 +395,7 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                                         </td>
                                     </tr>
                                 ) : (
-                                    selectedCategory.subcategories.map((subcategory) => (
+                                    selectedCategory.subcategories.map((subcategory, position) => (
                                         <tr key={subcategory.id} className="border-b border-border/70 last:border-b-0">
                                             {editingSubcategoryId === subcategory.id ? (
                                                 <td colSpan={2} className="px-4 py-3">
@@ -351,6 +416,13 @@ export default function CategoriesIndex({ categories, selectedCategoryId, colors
                                                     </td>
                                                     <td className="px-2 py-1 text-right whitespace-nowrap">
                                                         <div className="flex justify-end gap-1.5">
+                                                            <MoveButtons
+                                                                form={SubcategoryPositionController.update.form({ category: selectedCategory.id, subcategory: subcategory.id })}
+                                                                name={subcategory.name}
+                                                                isFirst={position === 0}
+                                                                isLast={position === selectedCategory.subcategories.length - 1}
+                                                                testId={`subcategory-${subcategory.id}`}
+                                                            />
                                                             <SubcategoryActions subcategory={subcategory} categoryId={selectedCategory.id} categoryName={selectedCategory.name} editing={false} onEdit={() => setEditingSubcategoryId((current) => (current === subcategory.id ? null : subcategory.id))} />
                                                         </div>
                                                     </td>

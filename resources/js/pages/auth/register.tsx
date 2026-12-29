@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { fieldErrorProps } from '@/lib/field-error';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
@@ -23,26 +24,26 @@ export default function Register({ passwordRules }: Props) {
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>
-                                <Input id="name" type="text" required autoFocus tabIndex={1} autoComplete="name" name="name" placeholder="Full name" />
-                                <InputError message={errors.name} className="mt-2" />
+                                <Input id="name" type="text" required autoFocus tabIndex={1} autoComplete="name" name="name" placeholder="Full name" {...fieldErrorProps('name-error', errors.name)} />
+                                <InputError id="name-error" message={errors.name} className="mt-2" />
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
-                                <Input id="email" type="email" required tabIndex={2} autoComplete="email" name="email" placeholder="email@example.com" />
-                                <InputError message={errors.email} />
+                                <Input id="email" type="email" required tabIndex={2} autoComplete="email" name="email" placeholder="email@example.com" {...fieldErrorProps('email-error', errors.email)} />
+                                <InputError id="email-error" message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password">Password</Label>
-                                <PasswordInput id="password" required tabIndex={3} autoComplete="new-password" name="password" placeholder="Password" passwordrules={passwordRules} />
-                                <InputError message={errors.password} />
+                                <PasswordInput id="password" required tabIndex={3} autoComplete="new-password" name="password" placeholder="Password" passwordrules={passwordRules} {...fieldErrorProps('password-error', errors.password)} />
+                                <InputError id="password-error" message={errors.password} />
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">Confirm password</Label>
-                                <PasswordInput id="password_confirmation" required tabIndex={4} autoComplete="new-password" name="password_confirmation" placeholder="Confirm password" passwordrules={passwordRules} />
-                                <InputError message={errors.password_confirmation} />
+                                <PasswordInput id="password_confirmation" required tabIndex={4} autoComplete="new-password" name="password_confirmation" placeholder="Confirm password" passwordrules={passwordRules} {...fieldErrorProps('password_confirmation-error', errors.password_confirmation)} />
+                                <InputError id="password_confirmation-error" message={errors.password_confirmation} />
                             </div>
 
                             <Button type="submit" className="mt-2 w-full" tabIndex={5} data-test="register-user-button">

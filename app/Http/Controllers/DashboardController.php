@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\HasYearRange;
 use App\Enums\Currency;
 use App\Enums\Month;
 use App\Models\Category;
@@ -15,12 +16,14 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    use HasYearRange;
+
     /**
      * Show fixed expenses and variable expenses totaled for each month of a year.
      */
     public function index(Request $request): Response
     {
-        $year = $this->year($request->integer('year'));
+        $year = $this->yearOrCurrent($request->integer('year'));
 
         $recordedYears = $request->user()
             ->expenses()
@@ -35,14 +38,7 @@ class DashboardController extends Controller
             ->pluck('year')
             ->map(fn (mixed $paidYear): int => (int) $paidYear);
 
-        $years = collect([(int) now()->year, $year - 1, $year, $year + 1])
-            ->merge($recordedYears)
-            ->merge($paidYears)
-            ->filter(fn (int $option): bool => $option >= 2000 && $option <= 2100)
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
+        $years = $this->yearOptions($year, $recordedYears->merge($paidYears));
 
         $totals = $request->user()
             ->expenses()
@@ -58,7 +54,7 @@ class DashboardController extends Controller
             'fixedMonths' => $this->fixedMonths(
                 $request->user()
                     ->fixedExpenses()
-                    ->with(['payments' => fn ($query) => $query->where('year', $year)])
+                    ->with(['amounts', 'payments' => fn ($query) => $query->where('year', $year)])
                     ->get(),
                 $year,
             ),
@@ -130,7 +126,7 @@ class DashboardController extends Controller
      */
     private function month(int $year, string $month): Month
     {
-        if ($year < 2000 || $year > 2100) {
+        if (! $this->isYearInRange($year)) {
             abort(404);
         }
 
@@ -144,22 +140,10 @@ class DashboardController extends Controller
     }
 
     /**
-     * Keep a requested year inside the range the form allows.
-     */
-    private function year(int $year): int
-    {
-        if ($year < 2000 || $year > 2100) {
-            return (int) now()->year;
-        }
-
-        return $year;
-    }
-
-    /**
      * Twelve months, with a total for each currency.
      *
      * @param  Collection<int, Expense>  $totals
-     * @return list<array{month: int, label: string, soles: string, dollars: string}>
+     * @return list<array{month: int, label: string, soles: numeric-string, dollars: numeric-string}>
      */
     private function months(Collection $totals): array
     {
@@ -192,7 +176,7 @@ class DashboardController extends Controller
      * Twelve months of fixed expenses. A payment replaces the usual amount.
      *
      * @param  Collection<int, FixedExpense>  $expenses
-     * @return list<array{month: int, label: string, soles: string, dollars: string}>
+     * @return list<array{month: int, label: string, soles: numeric-string, dollars: numeric-string}>
      */
     private function fixedMonths(Collection $expenses, int $year): array
     {
@@ -229,7 +213,7 @@ class DashboardController extends Controller
     /**
      * Fixed expenses for one month and currency, summed by category.
      *
-     * @return list<array{id: int|null, category: string, color: string|null, amount: string}>
+     * @return list<array{id: int|null, category: string, color: string|null, amount: numeric-string}>
      */
     private function fixedCategories(Request $request, int $year, Month $month, Currency $currency): array
     {
@@ -237,6 +221,7 @@ class DashboardController extends Controller
             ->fixedExpenses()
             ->where('currency', $currency)
             ->with([
+                'amounts',
                 'subcategory.category',
                 'payments' => fn ($query) => $query->where('year', $year)->where('month', $month),
             ])
@@ -262,7 +247,7 @@ class DashboardController extends Controller
     /**
      * Variable expenses for one month and currency, summed by category.
      *
-     * @return list<array{id: int|null, category: string|null, color: string|null, amount: string}>
+     * @return list<array{id: int|null, category: string|null, color: string|null, amount: numeric-string}>
      */
     private function variableCategories(Request $request, int $year, Month $month, Currency $currency): array
     {
@@ -279,7 +264,7 @@ class DashboardController extends Controller
         foreach ($expenses as $expense) {
             $category = $expense->category ?? $expense->subcategory?->category;
             $key = $category === null ? 'none' : (string) $category->id;
-            $this->addSlice($totals, $key, $category?->name, $category?->color?->value, (string) $expense->amount, $category?->id);
+            $this->addSlice($totals, $key, $category?->name, $category?->color?->value, $expense->amount, $category?->id);
         }
 
         return $this->sortedSlices($totals);
@@ -288,7 +273,7 @@ class DashboardController extends Controller
     /**
      * Fixed expenses in one category, summed by subcategory.
      *
-     * @return list<array{id: int|null, category: string|null, color: string|null, amount: string}>
+     * @return list<array{id: int|null, category: string|null, color: string|null, amount: numeric-string}>
      */
     private function fixedSubcategories(Request $request, int $year, Month $month, Currency $currency, Category $category): array
     {
@@ -297,6 +282,7 @@ class DashboardController extends Controller
             ->where('currency', $currency)
             ->whereHas('subcategory', fn ($query) => $query->where('category_id', $category->id))
             ->with([
+                'amounts',
                 'subcategory',
                 'payments' => fn ($query) => $query->where('year', $year)->where('month', $month),
             ])
@@ -322,7 +308,7 @@ class DashboardController extends Controller
     /**
      * Variable expenses in one category, summed by subcategory.
      *
-     * @return list<array{id: int|null, category: string|null, color: string|null, amount: string}>
+     * @return list<array{id: int|null, category: string|null, color: string|null, amount: numeric-string}>
      */
     private function variableSubcategories(Request $request, int $year, Month $month, Currency $currency, Category $category): array
     {
@@ -345,14 +331,15 @@ class DashboardController extends Controller
 
             $subcategory = $expense->subcategory;
             $key = $subcategory === null ? 'none' : (string) $subcategory->id;
-            $this->addSlice($totals, $key, $subcategory?->name, $subcategory?->color?->value, (string) $expense->amount);
+            $this->addSlice($totals, $key, $subcategory?->name, $subcategory?->color?->value, $expense->amount);
         }
 
         return $this->sortedSlices($totals);
     }
 
     /**
-     * @param  array<string, array{id: int|null, category: string|null, color: string|null, amount: string}>  $totals
+     * @param  array<string, array{id: int|null, category: string|null, color: string|null, amount: numeric-string}>  $totals
+     * @param  numeric-string  $amount
      */
     private function addSlice(array &$totals, string $key, ?string $category, ?string $color, string $amount, ?int $id = null): void
     {
@@ -369,8 +356,8 @@ class DashboardController extends Controller
     }
 
     /**
-     * @param  array<string, array{id: int|null, category: string|null, color: string|null, amount: string}>  $totals
-     * @return list<array{id: int|null, category: string|null, color: string|null, amount: string}>
+     * @param  array<string, array{id: int|null, category: string|null, color: string|null, amount: numeric-string}>  $totals
+     * @return list<array{id: int|null, category: string|null, color: string|null, amount: numeric-string}>
      */
     private function sortedSlices(array $totals): array
     {

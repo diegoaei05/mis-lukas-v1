@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Charts — mis-lukas Design System</title>
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link href="design-system.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="shell">
+            <aside aria-label="Design system pages">
+                <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+                <div class="side-label">Design system</div>
+                <a class="side-item" href="index.html">Overview</a>
+                <a class="side-item" href="foundations.html">Foundations</a>
+                <a class="side-item" href="buttons.html">Buttons</a>
+                <a class="side-item" href="forms.html">Forms</a>
+                <a class="side-item" href="navigation.html">Navigation</a>
+                <a class="side-item" href="data-display.html">Data display</a>
+                <a class="side-item active" href="charts.html" aria-current="page">Charts</a>
+                <a class="side-item" href="feedback.html">Feedback</a>
+                <a class="side-item" href="overlays.html">Overlays</a>
+                <a class="side-item" href="patterns.html">Patterns</a>
+            </aside>
+
+            <main>
+                <header class="topline">
+                    <div>
+                        <p class="crumb"><a href="index.html">Design system</a> / Charts</p>
+                        <h1>Charts</h1>
+                        <p class="lede">Two chart types: stacked bars to compare the months of a year, and rings to split one month by category. The examples use sample amounts.</p>
+                    </div>
+                    <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+                </header>
+                <nav class="contents" aria-label="Page contents"><a href="#bars">Stacked bars</a><a href="#rings">Category rings</a><a href="#colors">Colors</a><a href="#empty">Empty charts</a><a href="#rules">Rules</a></nav>
+
+                <section id="bars">
+                    <div class="section-head">
+                        <div>
+                            <h2>Stacked bars</h2>
+                            <p>One bar per month. Fijos sit at the bottom and Variables on top. Clicking a bar opens that month.</p>
+                        </div>
+                    </div>
+                    <div class="card pad">
+                        <h3>Soles</h3>
+                        <p class="legend">
+                            <span><i style="background: var(--chart-fixed)" aria-hidden="true"></i>Fijos</span><span><i style="background: var(--chart-variable)" aria-hidden="true"></i>Variables</span>
+                        </p>
+                        <div class="chart-scroll" tabindex="0" role="region" aria-label="Soles chart">
+                            <svg class="chart chart-wide" viewBox="0 0 760 280" role="img" aria-label="Soles for 2026, stacked by fixed and variable expenses. June is the highest month.">
+                                <line class="grid" x1="48" x2="760" y1="250.0" y2="250.0" />
+                                <text x="40" y="254.0" text-anchor="end">0</text>
+                                <line class="grid" x1="48" x2="760" y1="202.0" y2="202.0" />
+                                <text x="40" y="206.0" text-anchor="end">500</text>
+                                <line class="grid" x1="48" x2="760" y1="154.0" y2="154.0" />
+                                <text x="40" y="158.0" text-anchor="end">1,000</text>
+                                <line class="grid" x1="48" x2="760" y1="106.0" y2="106.0" />
+                                <text x="40" y="110.0" text-anchor="end">1,500</text>
+                                <line class="grid" x1="48" x2="760" y1="58.0" y2="58.0" />
+                                <text x="40" y="62.0" text-anchor="end">2,000</text>
+                                <line class="grid" x1="48" x2="760" y1="10.0" y2="10.0" />
+                                <text x="40" y="14.0" text-anchor="end">2,500</text>
+                                <rect x="56.2" y="152.1" width="42.4" height="97.9" style="fill: var(--chart-fixed)" />
+                                <rect x="56.2" y="121.4" width="42.4" height="30.7" style="fill: var(--chart-variable)" />
+                                <text x="77.4" y="268" text-anchor="middle">Ene</text>
+                                <rect x="115.1" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="115.1" y="114.6" width="42.4" height="39.4" style="fill: var(--chart-variable)" />
+                                <text x="136.2" y="268" text-anchor="middle">Feb</text>
+                                <rect x="173.9" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="173.9" y="127.1" width="42.4" height="26.9" style="fill: var(--chart-variable)" />
+                                <text x="195.1" y="268" text-anchor="middle">Mar</text>
+                                <rect x="232.7" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="232.7" y="100.2" width="42.4" height="53.8" style="fill: var(--chart-variable)" />
+                                <text x="253.9" y="268" text-anchor="middle">Abr</text>
+                                <rect x="291.6" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="291.6" y="116.6" width="42.4" height="37.4" style="fill: var(--chart-variable)" />
+                                <text x="312.8" y="268" text-anchor="middle">May</text>
+                                <rect x="350.4" y="152.1" width="42.4" height="97.9" style="fill: var(--chart-fixed)" />
+                                <rect x="350.4" y="34.0" width="42.4" height="118.1" style="fill: var(--chart-variable)" />
+                                <text x="371.6" y="268" text-anchor="middle">Jun</text>
+                                <rect x="409.2" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="409.2" y="110.8" width="42.4" height="43.2" style="fill: var(--chart-variable)" />
+                                <text x="430.4" y="268" text-anchor="middle">Jul</text>
+                                <rect x="468.1" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="468.1" y="125.2" width="42.4" height="28.8" style="fill: var(--chart-variable)" />
+                                <text x="489.3" y="268" text-anchor="middle">Ago</text>
+                                <rect x="526.9" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="526.9" y="119.4" width="42.4" height="34.6" style="fill: var(--chart-variable)" />
+                                <text x="548.1" y="268" text-anchor="middle">Sep</text>
+                                <rect x="585.7" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="585.7" y="104.1" width="42.4" height="49.9" style="fill: var(--chart-variable)" />
+                                <text x="606.9" y="268" text-anchor="middle">Oct</text>
+                                <rect x="644.6" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="644.6" y="95.4" width="42.4" height="58.6" style="fill: var(--chart-variable)" />
+                                <text x="665.8" y="268" text-anchor="middle">Nov</text>
+                                <rect x="703.4" y="154.0" width="42.4" height="96.0" style="fill: var(--chart-fixed)" />
+                                <rect x="703.4" y="69.5" width="42.4" height="84.5" style="fill: var(--chart-variable)" />
+                                <text x="724.6" y="268" text-anchor="middle">Dic</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="callout"><strong>One currency per chart:</strong> Soles and Dólares never share an axis. The scale always starts at zero.</p>
+                </section>
+
+                <section id="rings">
+                    <div class="section-head">
+                        <div>
+                            <h2>Category rings</h2>
+                            <p>Each slice shows its share of the month. Clicking a category opens its subcategories.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <article class="card pad">
+                            <h3>With category colors</h3>
+                            <p class="note">A slice uses the same color as the category dot.</p>
+                            <svg class="chart" viewBox="0 0 400 250" role="img" aria-label="Fijos by category: Otros 39.22%, Vivienda 29.41%, Salud 21.57%, Financieros 9.80%">
+                                <path class="slice" style="fill: var(--category-purple)" d="M200.0 37.0A88 88 0 0 1 255.2 193.6L232.0 164.7A51 51 0 0 0 200.0 74.0Z" />
+                                <path class="leader" d="M283.0 95.8L294.3 91.8h14" />
+                                <text class="share" x="312.3" y="95.8" text-anchor="start">39.22%</text>
+                                <path class="slice" style="fill: var(--category-blue)" d="M255.2 193.6A88 88 0 0 1 119.0 159.3L153.0 144.9A51 51 0 0 0 232.0 164.7Z" />
+                                <path class="leader" d="M178.5 210.3L175.6 222.0h-14" />
+                                <text class="share" x="157.6" y="226.0" text-anchor="end">29.41%</text>
+                                <path class="slice" style="fill: var(--category-teal)" d="M119.0 159.3A88 88 0 0 1 149.2 53.2L170.5 83.4A51 51 0 0 0 153.0 144.9Z" />
+                                <path class="leader" d="M115.4 100.9L103.8 97.6h-14" />
+                                <text class="share" x="85.8" y="101.6" text-anchor="end">21.57%</text>
+                                <path class="slice" style="fill: var(--category-gold)" d="M149.2 53.2A88 88 0 0 1 200.0 37.0L200.0 74.0A51 51 0 0 0 170.5 83.4Z" />
+                                <path class="leader" d="M173.3 41.1L169.7 29.7h-14" />
+                                <text class="share" x="151.7" y="33.7" text-anchor="end">9.80%</text>
+                            </svg>
+                            <p class="legend">
+                                <span><i style="background: var(--category-purple)" aria-hidden="true"></i>Otros</span><span><i style="background: var(--category-blue)" aria-hidden="true"></i>Vivienda</span><span><i style="background: var(--category-teal)" aria-hidden="true"></i>Salud</span
+                                ><span><i style="background: var(--category-gold)" aria-hidden="true"></i>Financieros</span>
+                            </p>
+                        </article>
+                        <article class="card pad">
+                            <h3>Without a chosen color</h3>
+                            <p class="note">Fallback colors are used in order, then repeat.</p>
+                            <svg class="chart" viewBox="0 0 400 250" role="img" aria-label="Fijos by subcategory: Celular 30.00%, Internet 25.00%, Renta 45.00%">
+                                <path class="slice" style="fill: var(--category-fallback-1)" d="M200.0 37.0A88 88 0 0 1 283.7 152.2L248.5 140.8A51 51 0 0 0 200.0 74.0Z" />
+                                <path class="leader" d="M271.2 73.3L280.9 66.2h14" />
+                                <text class="share" x="298.9" y="70.2" text-anchor="start">30.00%</text>
+                                <path class="slice" style="fill: var(--category-fallback-2)" d="M283.7 152.2A88 88 0 0 1 172.8 208.7L184.2 173.5A51 51 0 0 0 248.5 140.8Z" />
+                                <path class="leader" d="M240.0 203.4L245.4 214.1h14" />
+                                <text class="share" x="263.4" y="218.1" text-anchor="start">25.00%</text>
+                                <path class="slice" style="fill: var(--category-fallback-3)" d="M172.8 208.7A88 88 0 0 1 200.0 37.0L200.0 74.0A51 51 0 0 0 184.2 173.5Z" />
+                                <path class="leader" d="M113.1 111.2L101.2 109.4h-14" />
+                                <text class="share" x="83.2" y="113.4" text-anchor="end">45.00%</text>
+                            </svg>
+                            <p class="legend">
+                                <span><i style="background: var(--category-fallback-1)" aria-hidden="true"></i>Celular</span><span><i style="background: var(--category-fallback-2)" aria-hidden="true"></i>Internet</span><span><i style="background: var(--category-fallback-3)" aria-hidden="true"></i>Renta</span>
+                            </p>
+                        </article>
+                    </div>
+                    <p class="callout"><strong>Sin categoría:</strong> expenses with no category form their own slice. It uses a fallback color and does not open anything.</p>
+                </section>
+
+                <section id="colors">
+                    <div class="section-head">
+                        <div>
+                            <h2>Colors</h2>
+                            <p>Contrast against the card is shown as light / dark. Bars need 3:1 and text needs 4.5:1.</p>
+                        </div>
+                    </div>
+                    <div class="card table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Color</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Use it for</th>
+                                    <th scope="col">Contrast</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="swatch" style="background: var(--chart-fixed)" aria-hidden="true"></span></td>
+                                    <td><code>--chart-fixed</code></td>
+                                    <td>Fijos bars</td>
+                                    <td>4.61:1 / 4.30:1</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="swatch" style="background: var(--chart-variable)" aria-hidden="true"></span></td>
+                                    <td><code>--chart-variable</code></td>
+                                    <td>Variables bars</td>
+                                    <td>3.16:1 / 6.26:1</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="swatch" style="background: var(--chart-text)" aria-hidden="true"></span></td>
+                                    <td><code>--chart-text</code></td>
+                                    <td>Legend and axis labels</td>
+                                    <td>10.44:1 / 15.60:1</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="swatch" style="background: var(--chart-grid)" aria-hidden="true"></span></td>
+                                    <td><code>--chart-grid</code></td>
+                                    <td>Grid lines</td>
+                                    <td>Quiet on purpose</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="swatch" style="background: var(--foreground)" aria-hidden="true"></span></td>
+                                    <td><code>--foreground</code></td>
+                                    <td>Share labels on rings</td>
+                                    <td>19.80:1 / 18.97:1</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="swatch" style="background: var(--muted-foreground)" aria-hidden="true"></span></td>
+                                    <td><code>--muted-foreground</code></td>
+                                    <td>Lines from a slice to its share</td>
+                                    <td>4.74:1 / 7.66:1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <article class="card pad mt">
+                        <h3>Fallback colors</h3>
+                        <p class="note"><code>--category-fallback-1</code> to <code>--category-fallback-6</code>, identical in both themes.</p>
+                        <div class="row" style="gap: 10px 16px">
+                            <span class="category"><span class="dot" style="background: var(--category-fallback-1)" aria-hidden="true"></span>1</span> <span class="category"><span class="dot" style="background: var(--category-fallback-2)" aria-hidden="true"></span>2</span>
+                            <span class="category"><span class="dot" style="background: var(--category-fallback-3)" aria-hidden="true"></span>3</span> <span class="category"><span class="dot" style="background: var(--category-fallback-4)" aria-hidden="true"></span>4</span>
+                            <span class="category"><span class="dot" style="background: var(--category-fallback-5)" aria-hidden="true"></span>5</span> <span class="category"><span class="dot" style="background: var(--category-fallback-6)" aria-hidden="true"></span>6</span>
+                        </div>
+                    </article>
+                    <p class="callout"><strong>In code:</strong> charts are drawn on a canvas, which cannot use CSS classes. Read the colors by name with <code>useThemeColors</code>, so they follow the theme.</p>
+                </section>
+
+                <section id="empty">
+                    <div class="section-head">
+                        <div>
+                            <h2>Empty charts</h2>
+                            <p>Say what is missing in one short sentence.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <article class="card pad">
+                            <h3>Bars</h3>
+                            <p class="note">No soles for this year.</p>
+                            <p>The empty axes stay below the message, so the page keeps its shape.</p>
+                        </article>
+                        <article class="card pad">
+                            <h3>Rings</h3>
+                            <p class="note">The message replaces the ring.</p>
+                            <p>An empty circle would look like a value.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="rules">
+                    <div class="section-head">
+                        <div>
+                            <h2>Rules</h2>
+                            <p>These keep charts readable next to the tables.</p>
+                        </div>
+                    </div>
+                    <div class="card table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Rule</th>
+                                    <th scope="col">In practice</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="row-name">Never color alone</td>
+                                    <td>Always show the legend. Rings also print each share beside its slice, because several category colors are pale on white.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Exact amounts</td>
+                                    <td>Hovering shows the amount with two decimals.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Accessible name</td>
+                                    <td>Describe the chart in its label, such as “Soles for 2026, stacked by fixed and variable expenses”.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">Card</td>
+                                    <td>Charts sit in a 12px card with 16px padding and a title. Bars are 320px tall and rings 480px.</td>
+                                </tr>
+                                <tr>
+                                    <td class="row-name">No status colors</td>
+                                    <td>Teal, red, and amber keep their meaning elsewhere. The green for Variables does not mean paid.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
+            </main>
+        </div>
+        <script src="design-system.js"></script>
+    </body>
+</html>

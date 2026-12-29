@@ -74,7 +74,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
                             <AlertError errors={errors} />
                         ) : (
                             <>
-                                <div ref={codesSectionRef} className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm" role="list" aria-label="Recovery codes">
+                                <div ref={codesSectionRef} className="grid gap-1 rounded-(--radius-surface) bg-muted p-4 font-mono text-sm" role="list" aria-label="Recovery codes">
                                     {recoveryCodesList.length ? (
                                         recoveryCodesList.map((code, index) => (
                                             <div key={index} role="listitem" className="select-text">

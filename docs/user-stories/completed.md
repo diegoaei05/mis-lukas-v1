@@ -135,11 +135,13 @@ A recurring expense, described once, and marked paid for the month being viewed.
 **Acceptance:**
 
 - A signed-in, verified user can open Fixed expenses from the main navigation.
-- They can create an expense with a name, one of their expense types, one of their categories, a subcategory of that category, a currency, and a usual amount. The expense appears in every month.
+- They can create an expense with a name, one of their expense types, one of their categories, a subcategory of that category, a currency, a usual amount, and the first month it applies. The expense appears in every month.
 - For a chosen month and year, the table shows their expenses. The usual amount shows under Soles or under Dólares.
 - They can mark one of those expenses paid for that month, with the usual amount or a different amount, and a Paid badge confirms it, and they can clear the payment.
-- They can edit an expense's name, expense type, category, subcategory, currency, and usual amount. A month already marked paid keeps that month's amount.
-- The table shows Active, or Ended · [month] [year] after they record the last month the expense applies. Later months show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A later month already marked paid keeps that payment. They can resume the expense.
+- They can edit an expense's name, expense type, category, subcategory, currency, and amounts. A month already marked paid keeps that month's amount, and the currency cannot change once a month is paid.
+- When a price changes, they can add a new amount and the month it starts. Earlier months keep the earlier amount. They can pause an expense from a month on, and add a later amount to resume it.
+- They can set the last month of the latest amount to end the expense, or set it back to Present. The table shows Active, Paused, Starts · [month] [year], or Ended · [month] [year]. Months outside the period, or paused, show a dash under Soles or Dólares and under Paid, and a grey check that does nothing. A month already marked paid keeps that payment.
+- They can move an expense up or down inside its category, here and in the general report.
 - They can delete an expense from the edit form after confirming. The months already marked paid are removed with it.
 - A guest who opens Fixed expenses is redirected to login.
 - An empty name, a name that user already has, a missing amount, a subcategory that does not belong to the chosen category, another user's subcategory, or another user's expense type is shown as an error and is not saved.
@@ -163,7 +165,7 @@ The year view of fixed expenses, with variable expenses underneath. Recording an
 - Expenses sit under their category, with a subtotal for that category and a total for all fixed expenses.
 - Every month shows the usual amount. A paid month shows a white check in a green circle. A month marked paid for a different amount shows that amount and is highlighted.
 - An expense in soles leaves Dólares empty, and an expense in dólares leaves Soles empty.
-- Below the fixed expenses, each category lists its subcategories. Purchases in a subcategory are added together for each month, under Soles or under Dólares. A subcategory with nothing in a month stays empty. A purchase with a category and no subcategory is a Sin subcategoría row under that category. Purchases with no category are a Sin categoría band at the end of Variables.
+- Below the fixed expenses, each category lists its subcategories. Purchases in a subcategory are added together for each month, under Soles or under Dólares. A subcategory with nothing in a month stays empty. A subcategory used by a fixed expense is listed only in a year with a purchase in it. A purchase with a category and no subcategory is a Sin subcategoría row under that category. Purchases with no category are a Sin categoría band at the end of Variables.
 - Each of those categories has a subtotal, and the section has a total for all variable expenses.
 - The last row is Total. Each month adds the fixed section and the variable section, with Soles and Dólares kept separate.
 - An expense from another year is left out.

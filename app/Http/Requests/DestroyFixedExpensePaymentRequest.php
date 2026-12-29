@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\HasYearRange;
 use App\Enums\Month;
 use App\Models\FixedExpense;
 use Illuminate\Auth\Access\Response;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 class DestroyFixedExpensePaymentRequest extends FormRequest
 {
+    use HasYearRange;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -45,7 +48,7 @@ class DestroyFixedExpensePaymentRequest extends FormRequest
     {
         return [
             'month' => ['required', Rule::enum(Month::class)],
-            'year' => ['required', 'integer', 'between:2000,2100'],
+            'year' => $this->yearRules(),
         ];
     }
 }

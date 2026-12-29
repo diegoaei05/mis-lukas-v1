@@ -11,6 +11,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import { fieldErrorProps } from '@/lib/field-error';
 import { confirm } from '@/routes/two-factor';
 
 function GridScanIcon() {
@@ -45,11 +46,11 @@ function TwoFactorSetupStep({ qrCodeSvg, manualSetupKey, buttonText, onNextStep,
             ) : (
                 <>
                     <div className="mx-auto flex max-w-md overflow-hidden">
-                        <div className="mx-auto aspect-square w-64 rounded-lg border border-border">
+                        <div className="mx-auto aspect-square w-64 rounded-(--radius-surface) border border-border">
                             <div className="z-10 flex h-full w-full items-center justify-center p-5">
                                 {qrCodeSvg ? (
                                     <div
-                                        className="aspect-square w-full rounded-lg bg-white p-2 [&_svg]:size-full"
+                                        className="aspect-square w-full rounded-(--radius-control) bg-qr-background p-2 [&_svg]:size-full"
                                         dangerouslySetInnerHTML={{
                                             __html: qrCodeSvg,
                                         }}
@@ -76,7 +77,7 @@ function TwoFactorSetupStep({ qrCodeSvg, manualSetupKey, buttonText, onNextStep,
                     </div>
 
                     <div className="flex w-full space-x-2">
-                        <div className="flex w-full items-stretch overflow-hidden rounded-xl border border-border">
+                        <div className="flex w-full items-stretch overflow-hidden rounded-(--radius-control) border border-border">
                             {!manualSetupKey ? (
                                 <div className="flex h-full w-full items-center justify-center bg-muted p-3">
                                     <Spinner />
@@ -113,14 +114,14 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
                 <>
                     <div ref={pinInputContainerRef} className="relative w-full space-y-3">
                         <div className="flex w-full flex-col items-center space-y-3 py-2">
-                            <InputOTP id="otp" name="code" maxLength={OTP_MAX_LENGTH} onChange={setCode} disabled={processing} pattern={REGEXP_ONLY_DIGITS} autoFocus>
+                            <InputOTP id="otp" name="code" maxLength={OTP_MAX_LENGTH} onChange={setCode} disabled={processing} pattern={REGEXP_ONLY_DIGITS} autoFocus {...fieldErrorProps('otp-error', errors?.confirmTwoFactorAuthentication?.code)}>
                                 <InputOTPGroup>
                                     {Array.from({ length: OTP_MAX_LENGTH }, (_, index) => (
                                         <InputOTPSlot key={index} index={index} />
                                     ))}
                                 </InputOTPGroup>
                             </InputOTP>
-                            <InputError message={errors?.confirmTwoFactorAuthentication?.code} />
+                            <InputError id="otp-error" message={errors?.confirmTwoFactorAuthentication?.code} />
                         </div>
 
                         <div className="flex w-full space-x-5">

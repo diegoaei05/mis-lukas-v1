@@ -13,7 +13,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover active:bg-primary-hover focus-visible:outline-primary-ring",
         destructive:
-          "bg-destructive text-white shadow-xs hover:bg-destructive-hover active:bg-destructive-hover focus-visible:outline-destructive-ring",
+          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive-hover active:bg-destructive-hover focus-visible:outline-destructive-ring",
         "destructive-soft":
           "bg-destructive-soft text-destructive-soft-foreground hover:bg-destructive-soft-hover active:bg-destructive-soft-active focus-visible:outline-destructive-ring",
         success:

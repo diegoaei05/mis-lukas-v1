@@ -4,12 +4,12 @@ namespace App\Models;
 
 use App\Enums\Currency;
 use App\Enums\Month;
+use Carbon\CarbonImmutable;
 use Database\Factories\ExpenseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -21,9 +21,9 @@ use Illuminate\Support\Carbon;
  * @property int $year
  * @property string $concept
  * @property Currency $currency
- * @property string $amount
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property numeric-string $amount
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['month', 'year', 'concept', 'currency', 'amount'])]
 class Expense extends Model
@@ -48,6 +48,8 @@ class Expense extends Model
 
     /**
      * Get the user who recorded the expense.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -56,6 +58,8 @@ class Expense extends Model
 
     /**
      * Get the expense type used as Tipo.
+     *
+     * @return BelongsTo<ExpenseType, $this>
      */
     public function expenseType(): BelongsTo
     {
@@ -64,6 +68,8 @@ class Expense extends Model
 
     /**
      * Get the category chosen when no subcategory was filed.
+     *
+     * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
     {
@@ -72,6 +78,8 @@ class Expense extends Model
 
     /**
      * Get the subcategory the expense is filed under.
+     *
+     * @return BelongsTo<Subcategory, $this>
      */
     public function subcategory(): BelongsTo
     {

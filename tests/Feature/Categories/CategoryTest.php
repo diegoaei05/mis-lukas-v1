@@ -914,3 +914,16 @@ test('a user cannot delete someone else\'s category', function () {
 
     $this->assertModelExists($category);
 });
+
+test('a category created twice at the same moment shows the duplicate message', function () {
+    $user = User::factory()->create();
+    Category::creating(function (Category $category) use ($user): void {
+        DB::table('categories')->insert(['user_id' => $user->id, 'name' => $category->name]);
+    });
+
+    $this->actingAs($user)
+        ->from(route('categories.index'))
+        ->post(route('categories.store'), ['name' => 'Comida', 'color' => 'green'])
+        ->assertRedirect(route('categories.index'))
+        ->assertInvalid(['name' => 'You already have a category with this name.'], 'createCategory');
+});

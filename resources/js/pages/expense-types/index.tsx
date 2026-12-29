@@ -4,6 +4,7 @@ import InputError from '@/components/input-error';
 import { PendingButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { fieldErrorProps } from '@/lib/field-error';
 import { index } from '@/routes/expense-types';
 
 type ExpenseTypeItem = {
@@ -28,13 +29,13 @@ export default function ExpenseTypesIndex({ expenseTypes }: { expenseTypes: Expe
                         <>
                             <div className="grid gap-2 sm:w-40">
                                 <Label htmlFor="expense-type-acronym">Acronym</Label>
-                                <Input id="expense-type-acronym" name="acronym" required maxLength={20} placeholder="IO" data-test="expense-type-acronym" />
-                                <InputError message={errors.acronym} />
+                                <Input id="expense-type-acronym" name="acronym" required maxLength={20} placeholder="IO" data-test="expense-type-acronym" {...fieldErrorProps('expense-type-acronym-error', errors.acronym)} />
+                                <InputError id="expense-type-acronym-error" message={errors.acronym} />
                             </div>
                             <div className="grid min-w-0 flex-1 gap-2">
                                 <Label htmlFor="expense-type-description">Description</Label>
-                                <Input id="expense-type-description" name="description" required maxLength={255} placeholder="IO credit card" data-test="expense-type-description" />
-                                <InputError message={errors.description} />
+                                <Input id="expense-type-description" name="description" required maxLength={255} placeholder="IO credit card" data-test="expense-type-description" {...fieldErrorProps('expense-type-description-error', errors.description)} />
+                                <InputError id="expense-type-description-error" message={errors.description} />
                             </div>
                             <PendingButton type="submit" pending={processing} pendingLabel="Adding…" className="sm:mt-6" data-test="create-expense-type-button">
                                 Add type

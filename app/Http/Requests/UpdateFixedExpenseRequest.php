@@ -2,32 +2,24 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\Currency;
-use App\Models\ExpenseType;
+use App\Enums\Month;
 use App\Models\FixedExpense;
-use App\Models\Subcategory;
 use Closure;
 use Illuminate\Auth\Access\Response;
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-class UpdateFixedExpenseRequest extends FormRequest
+class UpdateFixedExpenseRequest extends StoreFixedExpenseRequest
 {
-    private ?ExpenseType $resolvedExpenseType = null;
-
-    private ?Subcategory $resolvedSubcategory = null;
-
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): Response
     {
-        $fixedExpense = $this->route('fixedExpense');
+        $fixedExpense = $this->fixedExpense();
 
-        if (! $fixedExpense instanceof FixedExpense) {
+        if ($fixedExpense === null) {
             return Response::denyAsNotFound();
         }
 
@@ -35,138 +27,153 @@ class UpdateFixedExpenseRequest extends FormRequest
     }
 
     /**
+     * The error bag the form reads its messages from.
+     */
+    protected function errorBagName(): string
+    {
+        return 'updateFixedExpense-'.($this->fixedExpense()->id ?? 'unknown');
+    }
+
+    /**
+     * The expense being edited, which may keep its own name.
+     */
+    protected function fixedExpense(): ?FixedExpense
+    {
+        $fixedExpense = $this->route('fixedExpense');
+
+        return $fixedExpense instanceof FixedExpense ? $fixedExpense : null;
+    }
+
+    /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
     {
-        $fixedExpense = $this->route('fixedExpense');
+        parent::prepareForValidation();
 
-        $this->errorBag = 'updateFixedExpense-'.($fixedExpense instanceof FixedExpense ? $fixedExpense->id : 'unknown');
+        $amounts = $this->input('amounts');
 
-        $fields = [];
-
-        $name = $this->input('name');
-
-        if (is_string($name)) {
-            $fields['name'] = trim($name);
+        if (! is_array($amounts)) {
+            return;
         }
 
-        $amount = $this->input('amount');
-
-        if (is_string($amount) && str_contains($amount, ',') && ! str_contains($amount, '.')) {
-            $fields['amount'] = str_replace(',', '.', trim($amount));
-        }
-
-        if ($fields !== []) {
-            $this->merge($fields);
-        }
+        $this->merge(['amounts' => array_map(fn (mixed $row): mixed => is_array($row) ? [
+            ...$row,
+            'amount' => $this->withDecimalPoint($row['amount'] ?? null),
+            'paused' => filter_var($row['paused'] ?? false, FILTER_VALIDATE_BOOL),
+        ] : $row, $amounts)]);
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Each amount applies from its first month until the next one starts. An empty first month means always.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * The end fields must be sent, so that a form without them cannot resume an ended expense.
+     *
+     * @return array<string, array<mixed>>
      */
-    public function rules(): array
+    protected function amountFieldRules(): array
     {
+        $year = ['integer', 'between:'.self::MIN_YEAR.','.self::MAX_YEAR];
+
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! is_string($value) || $value === '') {
-                        return;
-                    }
-
-                    $fixedExpense = $this->route('fixedExpense');
-
-                    $taken = FixedExpense::query()
-                        ->where('user_id', $this->user()->id)
-                        ->when(
-                            $fixedExpense instanceof FixedExpense,
-                            fn ($query) => $query->whereKeyNot($fixedExpense->id),
-                        )
-                        ->whereRaw('LOWER(name) = ?', [mb_strtolower($value)])
-                        ->exists();
-
-                    if ($taken) {
-                        $fail('You already have a fixed expense with this name.');
-                    }
-                },
-            ],
-            'expense_type_id' => ['required', 'integer'],
-            'category_id' => ['required', 'integer'],
-            'subcategory_id' => ['required', 'integer'],
-            'currency' => ['required', 'string', Rule::enum(Currency::class)],
-            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
-            'view_month' => ['nullable', 'integer'],
-            'view_year' => ['nullable', 'integer'],
+            'amounts' => ['required', 'list'],
+            'amounts.*' => ['array'],
+            'amounts.*.paused' => ['boolean'],
+            'amounts.*.amount' => ['exclude_if:amounts.*.paused,true', ...$this->amountRules()],
+            'amounts.*.started_month' => ['nullable', 'required_with:amounts.*.started_year', Rule::enum(Month::class)],
+            'amounts.*.started_year' => ['nullable', 'required_with:amounts.*.started_month', ...$year],
+            'ended_month' => ['present', 'nullable', 'required_with:ended_year', Rule::enum(Month::class)],
+            'ended_year' => ['present', 'nullable', 'required_with:ended_month', ...$year],
         ];
     }
 
     /**
-     * The signed-in user's expense type chosen for this expense.
+     * Name the fields inside the list the way the form labels them.
+     *
+     * @return array<string, string>
      */
-    public function expenseType(): ExpenseType
+    public function attributes(): array
     {
-        if ($this->resolvedExpenseType === null) {
-            abort(404);
-        }
-
-        return $this->resolvedExpenseType;
+        return [
+            'amounts.*.amount' => 'amount',
+            'amounts.*.started_month' => 'month',
+            'amounts.*.started_year' => 'year',
+        ];
     }
 
     /**
-     * The signed-in user's subcategory chosen for this expense.
+     * The amounts to save. A paused row has no amount.
+     *
+     * @return list<array{amount: string|null, started_year: int|null, started_month: int|null}>
      */
-    public function subcategory(): Subcategory
+    public function amounts(): array
     {
-        if ($this->resolvedSubcategory === null) {
-            abort(404);
+        $rows = [];
+
+        foreach ($this->validated('amounts') as $row) {
+            $rows[] = [
+                'amount' => isset($row['amount']) ? (string) $row['amount'] : null,
+                'started_year' => isset($row['started_year']) ? (int) $row['started_year'] : null,
+                'started_month' => isset($row['started_month']) ? (int) $row['started_month'] : null,
+            ];
         }
 
-        return $this->resolvedSubcategory;
+        return $rows;
     }
 
     /**
-     * Reject a type, category, or subcategory the user does not own.
+     * Check the same choices as a new expense, then the months and the currency.
      *
      * @return array<int, Closure>
      */
     public function after(): array
     {
         return [
-            function (Validator $validator): void {
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
-
-                $user = $this->user();
-
-                $expenseType = $user?->expenseTypes()->find($this->integer('expense_type_id'));
-                $category = $user?->categories()->find($this->integer('category_id'));
-                $subcategory = Subcategory::query()
-                    ->whereKey($this->integer('subcategory_id'))
-                    ->whereHas('category', fn ($query) => $query->where('user_id', $user?->id))
-                    ->first();
-
-                if (! $expenseType instanceof ExpenseType || $category === null || $subcategory === null) {
-                    abort(404);
-                }
-
-                if ($subcategory->category_id !== $category->id) {
-                    $validator->errors()->add(
-                        'subcategory_id',
-                        'The subcategory does not belong to the selected category.',
-                    );
-
-                    return;
-                }
-
-                $this->resolvedExpenseType = $expenseType;
-                $this->resolvedSubcategory = $subcategory;
-            },
+            ...parent::after(),
+            $this->rejectConflictingMonths(...),
+            $this->rejectCurrencyChangeOnPaidExpense(...),
         ];
+    }
+
+    /**
+     * Two amounts cannot start in the same month, and the expense cannot end before its last amount starts.
+     */
+    private function rejectConflictingMonths(Validator $validator): void
+    {
+        if ($validator->errors()->isNotEmpty()) {
+            return;
+        }
+
+        $starts = [];
+
+        foreach ($this->input('amounts') as $index => $row) {
+            $start = [(int) ($row['started_year'] ?? 0), (int) ($row['started_month'] ?? 0)];
+
+            if (in_array($start, $starts, true)) {
+                $validator->errors()->add("amounts.{$index}.started_month", 'Another amount already starts in this month.');
+            }
+
+            $starts[] = $start;
+        }
+
+        if ($starts !== [] && $this->filled('ended_year') && [$this->integer('ended_year'), $this->integer('ended_month')] < max($starts)) {
+            $validator->errors()->add('ended_month', 'The expense cannot end before its last amount starts.');
+        }
+    }
+
+    /**
+     * A payment has no currency of its own, so a new currency would change what was paid.
+     */
+    private function rejectCurrencyChangeOnPaidExpense(Validator $validator): void
+    {
+        $fixedExpense = $this->fixedExpense();
+
+        if ($fixedExpense === null || $validator->errors()->isNotEmpty()) {
+            return;
+        }
+
+        if ($this->input('currency') !== $fixedExpense->currency->value && $fixedExpense->payments()->exists()) {
+            $validator->errors()->add('currency', 'The currency cannot change after a month has been marked paid.');
+        }
     }
 }

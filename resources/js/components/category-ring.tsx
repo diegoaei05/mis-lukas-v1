@@ -1,7 +1,7 @@
 import { ArcElement, Chart as ChartJS, type Chart, Legend, type Plugin, Tooltip } from 'chart.js';
 import { useMemo } from 'react';
 import { Doughnut } from 'react-chartjs-2';
-import { useAppearance } from '@/hooks/use-appearance';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -12,22 +12,11 @@ export type RingSlice = {
     amount: string;
 };
 
-const categoryHex: Record<string, string> = {
-    green: '#a7df60',
-    purple: '#be8de5',
-    blue: '#7dc6fd',
-    gold: '#efcb60',
-    red: '#ff4343',
-    orange: '#ffb066',
-    teal: '#6dcec4',
-    pink: '#f4a4cc',
-    indigo: '#a8b0f5',
-    coral: '#ff9a8a',
-    cyan: '#7ad7ef',
-    magenta: '#e7a0dc',
-};
+const categoryNames = ['green', 'purple', 'blue', 'gold', 'red', 'orange', 'teal', 'pink', 'indigo', 'coral', 'cyan', 'magenta'] as const;
 
-const fallbackHex = ['#8f7628', '#737373', '#4C78A8', '#d4d4d4', '#a1a1a1', '#6f5b1e'];
+const fallbackNames = ['category-fallback-1', 'category-fallback-2', 'category-fallback-3', 'category-fallback-4', 'category-fallback-5', 'category-fallback-6'] as const;
+
+const ringColorNames = [...categoryNames.map((name) => `category-${name}` as const), ...fallbackNames, 'card', 'chart-text', 'foreground', 'muted-foreground'] as const;
 
 function formatAmount(amount: number): string {
     return amount.toLocaleString('en-US', {
@@ -146,15 +135,17 @@ function drawSliceShares(chart: Chart<'doughnut'>, color: string, line: string):
     context.restore();
 }
 
-function sliceColors(slices: RingSlice[]): string[] {
+function sliceColors(slices: RingSlice[], colors: Record<string, string>): string[] {
     let fallback = 0;
 
     return slices.map((slice) => {
-        if (slice.color !== null && categoryHex[slice.color] !== undefined) {
-            return categoryHex[slice.color];
+        const categoryColor = slice.color === null ? undefined : colors[`category-${slice.color}`];
+
+        if (categoryColor !== undefined) {
+            return categoryColor;
         }
 
-        const color = fallbackHex[fallback % fallbackHex.length];
+        const color = colors[fallbackNames[fallback % fallbackNames.length]];
         fallback += 1;
 
         return color;
@@ -162,11 +153,9 @@ function sliceColors(slices: RingSlice[]): string[] {
 }
 
 export default function CategoryRing({ title, slices, emptyLabel = 'Sin categor√≠a', emptyMessage, onSlice }: { title: string; slices: RingSlice[]; emptyLabel?: string; emptyMessage: string; onSlice?: (slice: RingSlice) => void }) {
-    const { resolvedAppearance } = useAppearance();
-    const isDark = resolvedAppearance === 'dark';
-    const legendText = isDark ? '#e4e4e7' : '#3f3f46';
-    const shareText = isDark ? '#e4e4e7' : '#1f1f1f';
-    const line = isDark ? '#a1a1a1' : '#737373';
+    const colors = useThemeColors(ringColorNames);
+    const shareText = colors.foreground;
+    const line = colors['muted-foreground'];
     const sliceShares = useMemo<Plugin<'doughnut'>>(
         () => ({
             id: 'sliceShares',
@@ -178,7 +167,7 @@ export default function CategoryRing({ title, slices, emptyLabel = 'Sin categor√
     );
 
     return (
-        <section className="rounded-xl border border-border bg-card p-4">
+        <section className="rounded-(--radius-surface) border border-border bg-card p-4">
             <h3 className="mb-4 text-base font-semibold">{title}</h3>
 
             {slices.length === 0 ? (
@@ -191,8 +180,8 @@ export default function CategoryRing({ title, slices, emptyLabel = 'Sin categor√
                             datasets: [
                                 {
                                     data: slices.map((slice) => Number(slice.amount)),
-                                    backgroundColor: sliceColors(slices),
-                                    borderColor: isDark ? '#0a0a0a' : '#ffffff',
+                                    backgroundColor: sliceColors(slices, colors),
+                                    borderColor: colors.card,
                                     borderWidth: 2,
                                 },
                             ],
@@ -225,7 +214,7 @@ export default function CategoryRing({ title, slices, emptyLabel = 'Sin categor√
                             plugins: {
                                 legend: {
                                     position: 'bottom',
-                                    labels: { color: legendText },
+                                    labels: { color: colors['chart-text'] },
                                 },
                                 tooltip: {
                                     callbacks: {

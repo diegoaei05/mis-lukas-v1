@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Navigation — mis-lukas Design System</title>
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link href="design-system.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="shell">
+            <aside aria-label="Design system pages">
+                <div class="brand"><span class="brand-mark">L</span> Lukas</div>
+                <div class="side-label">Design system</div>
+                <a class="side-item" href="index.html">Overview</a>
+                <a class="side-item" href="foundations.html">Foundations</a>
+                <a class="side-item" href="buttons.html">Buttons</a>
+                <a class="side-item" href="forms.html">Forms</a>
+                <a class="side-item active" href="navigation.html" aria-current="page">Navigation</a>
+                <a class="side-item" href="data-display.html">Data display</a>
+                <a class="side-item" href="charts.html">Charts</a>
+                <a class="side-item" href="feedback.html">Feedback</a>
+                <a class="side-item" href="overlays.html">Overlays</a>
+                <a class="side-item" href="patterns.html">Patterns</a>
+            </aside>
+
+            <main>
+                <header class="topline">
+                    <div>
+                        <p class="crumb"><a href="index.html">Design system</a> / Navigation</p>
+                        <h1>Navigation</h1>
+                        <p class="lede">Use links to go somewhere and buttons to change what is on the screen. Always mark the current location or selection.</p>
+                    </div>
+                    <button class="theme" id="theme" type="button" aria-pressed="false">Dark theme</button>
+                </header>
+                <nav class="contents" aria-label="Page contents"><a href="#sidebar">Sidebar</a><a href="#switching">Switching views</a><a href="#filters">Filter chips</a><a href="#pagination">Pagination</a><a href="#choosing">Choosing a control</a></nav>
+
+                <section id="sidebar">
+                    <div class="section-head">
+                        <div>
+                            <h2>Sidebar</h2>
+                            <p>The main screens. The current one has a gray fill and stronger text.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <nav class="card pad nav-demo" aria-label="Sidebar example">
+                            <a class="side-item" href="#sidebar"
+                                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="7" height="7" x="3" y="3" rx="1" />
+                                    <rect width="7" height="7" x="14" y="3" rx="1" />
+                                    <rect width="7" height="7" x="14" y="14" rx="1" />
+                                    <rect width="7" height="7" x="3" y="14" rx="1" /></svg
+                                >Dashboard</a
+                            >
+                            <a class="side-item" href="#sidebar"
+                                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19" />
+                                    <path d="M9.586 5.586A2 2 0 0 0 8.172 5H3a1 1 0 0 0-1 1v5.172a2 2 0 0 0 .586 1.414L8.29 18.29a2.426 2.426 0 0 0 3.42 0l3.58-3.58a2.426 2.426 0 0 0 0-3.42z" />
+                                    <circle cx="6.5" cy="9.5" r=".5" fill="currentColor" /></svg
+                                >Categories</a
+                            >
+                            <a class="side-item" href="#sidebar"
+                                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                                    <line x1="2" x2="22" y1="10" y2="10" /></svg
+                                >Expense Types</a
+                            >
+                            <a class="side-item active" href="#sidebar" aria-current="page"
+                                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                                    <path d="M12 17.5v-11" /></svg
+                                >Expenses</a
+                            >
+                            <a class="side-item" href="#sidebar"
+                                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M8 2v4" />
+                                    <path d="M16 2v4" />
+                                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                                    <path d="M3 10h18" />
+                                    <path d="m9 16 2 2 4-4" /></svg
+                                >Fixed expenses</a
+                            >
+                            <a class="side-item" href="#sidebar"
+                                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" /></svg>General Report</a
+                            >
+                        </nav>
+                        <article class="card pad">
+                            <h3>Breadcrumbs</h3>
+                            <p class="note">The last item is the current page, so it is not a link.</p>
+                            <nav aria-label="Breadcrumb example">
+                                <ol class="breadcrumb">
+                                    <li><a href="#sidebar">Dashboard</a></li>
+                                    <li>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                                    </li>
+                                    <li><span aria-current="page">June 2026</span></li>
+                                </ol>
+                            </nav>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="switching">
+                    <div class="section-head">
+                        <div>
+                            <h2>Switching views</h2>
+                            <p>They look alike but behave differently. Choose by what changes.</p>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <article class="card pad">
+                            <h3>Segmented links</h3>
+                            <p class="note">Each option has its own URL, such as the report year. Mark the current link with <code>aria-current="page"</code>.</p>
+                            <nav class="segmented" aria-label="Report year"><a class="segment" href="#switching">2024</a><a class="segment" href="#switching">2025</a><a class="segment selected" href="#switching" aria-current="page">2026</a></nav>
+                        </article>
+                        <article class="card pad">
+                            <h3>Tabs</h3>
+                            <p class="note">Swap panels on the same screen. The arrow keys move between tabs.</p>
+                            <div class="segmented" role="tablist" aria-label="Expense details">
+                                <button class="segment selected" id="tab-soles" role="tab" type="button" aria-selected="true" aria-controls="panel-soles">Soles</button><button class="segment" id="tab-dollars" role="tab" type="button" aria-selected="false" aria-controls="panel-dollars" tabindex="-1">Dólares</button>
+                            </div>
+                            <div class="mt" id="panel-soles" role="tabpanel" aria-labelledby="tab-soles">Expenses paid in soles.</div>
+                            <div class="mt" id="panel-dollars" role="tabpanel" aria-labelledby="tab-dollars" hidden>Expenses paid in dollars.</div>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="filters">
+                    <div class="section-head">
+                        <div>
+                            <h2>Filter chips</h2>
+                            <p>Pills mean a filter. Several months can be selected at once.</p>
+                        </div>
+                    </div>
+                    <div class="card pad">
+                        <div class="row" role="group" aria-label="Months" data-chips>
+                            <button class="filter-chip" type="button" aria-pressed="false">All</button><button class="filter-chip" type="button" aria-pressed="false">Jan</button><button class="filter-chip" type="button" aria-pressed="false">Feb</button
+                            ><button class="filter-chip" type="button" aria-pressed="false">Mar</button><button class="filter-chip" type="button" aria-pressed="false">Apr</button><button class="filter-chip selected" type="button" aria-pressed="true">May</button
+                            ><button class="filter-chip selected" type="button" aria-pressed="true">Jun</button>
+                        </div>
+                    </div>
+                    <p class="callout"><strong>Selected state:</strong> use the teal fill together with <code>aria-pressed="true"</code>. “All” clears the other months.</p>
+                </section>
+
+                <section id="pagination">
+                    <div class="section-head">
+                        <div>
+                            <h2>Pagination</h2>
+                            <p>Small Outline buttons, because the whole footer is compact.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-footer" style="border-top: 0">
+                            <span class="note">26–50 of 84</span>
+                            <div class="row">
+                                <label class="note" for="rows">Rows per page</label
+                                ><select class="input input-sm" id="rows" style="width: 72px">
+                                    <option>25</option>
+                                    <option>50</option></select
+                                ><button class="btn btn-outline btn-sm" type="button">Previous</button><button class="btn btn-outline btn-sm" type="button">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="callout">Disable Previous on the first page and Next on the last page. Keep both visible so the controls do not move.</p>
+                </section>
+
+                <section id="choosing">
+                    <div class="section-head">
+                        <div>
+                            <h2>Choosing a control</h2>
+                            <p>Start from what happens after the click.</p>
+                        </div>
+                    </div>
+                    <div class="card table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">What happens</th>
+                                    <th scope="col">Use</th>
+                                    <th scope="col">Marks the current item with</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Opens another screen</td>
+                                    <td>Link or sidebar item</td>
+                                    <td><code>aria-current="page"</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Loads another year</td>
+                                    <td>Segmented links</td>
+                                    <td><code>aria-current="page"</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Shows another panel</td>
+                                    <td>Tabs</td>
+                                    <td><code>aria-selected="true"</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Narrows a list</td>
+                                    <td>Filter chips</td>
+                                    <td><code>aria-pressed="true"</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Performs an action</td>
+                                    <td><a href="buttons.html">Button</a></td>
+                                    <td>Nothing; buttons have no current state</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <footer>mis-lukas Design System · <a href="index.html">Overview</a> · <a href="buttons.html">Button reference</a> · <a href="buttons.md">Button guide</a></footer>
+            </main>
+        </div>
+        <script src="design-system.js"></script>
+    </body>
+</html>

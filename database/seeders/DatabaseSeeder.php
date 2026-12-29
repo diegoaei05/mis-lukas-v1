@@ -17,10 +17,12 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
+        $user = User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        $user->expenseTypes()->create(['acronym' => 'IB', 'description' => 'Interbank']);
 
         $this->call(CategorySeeder::class);
         $this->call(FixedExpenseSeeder::class);

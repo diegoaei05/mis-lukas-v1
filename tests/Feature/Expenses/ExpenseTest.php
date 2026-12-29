@@ -940,3 +940,12 @@ test('another user cannot delete an expense', function () {
     expect(Expense::query()->whereKey($expense->id)->exists())->toBeTrue()
         ->and(Gate::forUser($someoneElse)->inspect('delete', $expense)->denied())->toBeTrue();
 });
+
+test('a concept search that is not text is ignored', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('expenses.index', ['concept' => ['coffee']]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('filters.concept', ''));
+});

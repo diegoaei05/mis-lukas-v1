@@ -3,7 +3,7 @@ import { BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Toolt
 import { Bar } from 'react-chartjs-2';
 import { show } from '@/actions/App/Http/Controllers/DashboardController';
 import { YearSwitcher } from '@/components/year-switcher';
-import { useAppearance } from '@/hooks/use-appearance';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { dashboard } from '@/routes';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
@@ -22,17 +22,16 @@ function formatAmount(amount: number): string {
     });
 }
 
+const chartColorNames = ['chart-fixed', 'chart-variable', 'chart-text', 'chart-grid'] as const;
+
 function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMonths }: { title: string; year: number; currency: 'soles' | 'dollars'; fixedMonths: MonthTotal[]; variableMonths: MonthTotal[] }) {
-    const { resolvedAppearance } = useAppearance();
-    const isDark = resolvedAppearance === 'dark';
-    const text = isDark ? '#e4e4e7' : '#3f3f46';
-    const grid = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
+    const colors = useThemeColors(chartColorNames);
     const fixed = fixedMonths.map((month) => Number(month[currency]));
     const variables = variableMonths.map((month) => Number(month[currency]));
     const hasExpenses = [...fixed, ...variables].some((amount) => amount > 0);
 
     return (
-        <section className="rounded-xl border border-border bg-card p-4">
+        <section className="rounded-(--radius-surface) border border-border bg-card p-4">
             <h3 className="mb-4 text-base font-semibold">{title}</h3>
 
             {!hasExpenses && <p className="mb-4 text-sm text-muted-foreground">No {title.toLowerCase()} for this year.</p>}
@@ -45,12 +44,12 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
                             {
                                 label: 'Fijos',
                                 data: fixed,
-                                backgroundColor: '#4C78A8',
+                                backgroundColor: colors['chart-fixed'],
                             },
                             {
                                 label: 'Variables',
                                 data: variables,
-                                backgroundColor: '#59A14F',
+                                backgroundColor: colors['chart-variable'],
                             },
                         ],
                     }}
@@ -63,7 +62,7 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
                         },
                         plugins: {
                             legend: {
-                                labels: { color: text },
+                                labels: { color: colors['chart-text'] },
                             },
                             tooltip: {
                                 callbacks: {
@@ -97,14 +96,14 @@ function StackedCurrencyChart({ title, year, currency, fixedMonths, variableMont
                         scales: {
                             x: {
                                 stacked: true,
-                                ticks: { color: text },
-                                grid: { color: grid },
+                                ticks: { color: colors['chart-text'] },
+                                grid: { color: colors['chart-grid'] },
                             },
                             y: {
                                 stacked: true,
                                 beginAtZero: true,
-                                ticks: { color: text },
-                                grid: { color: grid },
+                                ticks: { color: colors['chart-text'] },
+                                grid: { color: colors['chart-grid'] },
                             },
                         },
                     }}

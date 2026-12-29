@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { fieldErrorProps } from '@/lib/field-error';
 import { edit } from '@/routes/security';
 import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
 import ManagePasskeys from '@/components/manage-passkeys';
@@ -54,25 +55,25 @@ export default function Security(props: Props) {
                             <div className="grid gap-2">
                                 <Label htmlFor="current_password">Current password</Label>
 
-                                <PasswordInput id="current_password" ref={currentPasswordInput} name="current_password" className="mt-1 block w-full" autoComplete="current-password" placeholder="Current password" />
+                                <PasswordInput id="current_password" ref={currentPasswordInput} name="current_password" className="mt-1 block w-full" autoComplete="current-password" placeholder="Current password" {...fieldErrorProps('current_password-error', errors.current_password)} />
 
-                                <InputError message={errors.current_password} />
+                                <InputError id="current_password-error" message={errors.current_password} />
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password">New password</Label>
 
-                                <PasswordInput id="password" ref={passwordInput} name="password" className="mt-1 block w-full" autoComplete="new-password" placeholder="New password" passwordrules={props.passwordRules} />
+                                <PasswordInput id="password" ref={passwordInput} name="password" className="mt-1 block w-full" autoComplete="new-password" placeholder="New password" passwordrules={props.passwordRules} {...fieldErrorProps('password-error', errors.password)} />
 
-                                <InputError message={errors.password} />
+                                <InputError id="password-error" message={errors.password} />
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">Confirm password</Label>
 
-                                <PasswordInput id="password_confirmation" name="password_confirmation" className="mt-1 block w-full" autoComplete="new-password" placeholder="Confirm password" passwordrules={props.passwordRules} />
+                                <PasswordInput id="password_confirmation" name="password_confirmation" className="mt-1 block w-full" autoComplete="new-password" placeholder="Confirm password" passwordrules={props.passwordRules} {...fieldErrorProps('password_confirmation-error', errors.password_confirmation)} />
 
-                                <InputError message={errors.password_confirmation} />
+                                <InputError id="password_confirmation-error" message={errors.password_confirmation} />
                             </div>
 
                             <div className="flex items-center gap-4">

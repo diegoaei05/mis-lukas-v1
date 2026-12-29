@@ -37,9 +37,9 @@ class ExpenseTypeController extends Controller
      */
     public function store(StoreExpenseTypeRequest $request): RedirectResponse
     {
-        $request->user()->expenseTypes()->create(
+        $request->saveUnique(fn (): ExpenseType => $request->user()->expenseTypes()->create(
             $request->safe()->only(['acronym', 'description']),
-        );
+        ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Expense type created.')]);
 

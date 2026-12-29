@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Concerns\AmountValidationRules;
+use App\Concerns\HasYearRange;
 use App\Enums\Currency;
 use App\Enums\Month;
 use App\Models\Category;
 use App\Models\ExpenseType;
 use App\Models\Subcategory;
 use Closure;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,6 +18,8 @@ use Illuminate\Validation\Validator;
 
 class StoreExpenseRequest extends FormRequest
 {
+    use AmountValidationRules, HasYearRange;
+
     private ?ExpenseType $resolvedExpenseType = null;
 
     private ?Category $resolvedCategory = null;
@@ -24,9 +29,17 @@ class StoreExpenseRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
         return true;
+    }
+
+    /**
+     * The error bag the form reads its messages from.
+     */
+    protected function errorBagName(): string
+    {
+        return 'createExpense';
     }
 
     /**
@@ -34,7 +47,8 @@ class StoreExpenseRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $this->errorBag = 'createExpense';
+        $this->errorBag = $this->errorBagName();
+        $this->normalizeAmount();
 
         $fields = [];
 
@@ -42,12 +56,6 @@ class StoreExpenseRequest extends FormRequest
 
         if (is_string($concept)) {
             $fields['concept'] = trim($concept);
-        }
-
-        $amount = $this->input('amount');
-
-        if (is_string($amount) && str_contains($amount, ',') && ! str_contains($amount, '.')) {
-            $fields['amount'] = str_replace(',', '.', trim($amount));
         }
 
         foreach (['category_id', 'subcategory_id'] as $field) {
@@ -70,13 +78,13 @@ class StoreExpenseRequest extends FormRequest
     {
         return [
             'month' => ['required', Rule::enum(Month::class)],
-            'year' => ['required', 'integer', 'between:2000,2100'],
+            'year' => $this->yearRules(),
             'expense_type_id' => ['required', 'integer'],
             'category_id' => ['nullable', 'integer'],
             'subcategory_id' => ['nullable', 'integer'],
             'concept' => ['required', 'string', 'max:255'],
             'currency' => ['required', 'string', Rule::enum(Currency::class)],
-            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
+            'amount' => $this->amountRules(),
         ];
     }
 
@@ -123,7 +131,7 @@ class StoreExpenseRequest extends FormRequest
 
                 $user = $this->user();
 
-                $expenseType = $user?->expenseTypes()->find($this->integer('expense_type_id'));
+                $expenseType = $user->expenseTypes()->find($this->integer('expense_type_id'));
 
                 if (! $expenseType instanceof ExpenseType) {
                     abort(404);
@@ -132,7 +140,7 @@ class StoreExpenseRequest extends FormRequest
                 $category = null;
 
                 if ($this->filled('category_id')) {
-                    $category = $user?->categories()->find($this->integer('category_id'));
+                    $category = $user->categories()->find($this->integer('category_id'));
 
                     if (! $category instanceof Category) {
                         abort(404);
@@ -144,7 +152,7 @@ class StoreExpenseRequest extends FormRequest
                 if ($this->filled('subcategory_id')) {
                     $subcategory = Subcategory::query()
                         ->whereKey($this->integer('subcategory_id'))
-                        ->whereHas('category', fn ($query) => $query->where('user_id', $user?->id))
+                        ->whereHas('category', fn ($query) => $query->where('user_id', $user->id))
                         ->first();
 
                     if (! $subcategory instanceof Subcategory) {

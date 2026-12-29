@@ -63,15 +63,15 @@ function formatAmount(amount: string | null): string {
 
 const monthEdge = 'border-r border-border';
 
-const headerFill = 'bg-[color-mix(in_srgb,var(--muted)_40%,var(--card))]';
+const headerFill = 'bg-table-header';
 
-const stripeFill = 'bg-[color-mix(in_srgb,var(--muted)_26%,var(--card))]';
+const stripeFill = 'bg-table-stripe';
 
-const categoryFill = 'bg-[#20252e] text-[#fafafa]';
+const categoryFill = 'bg-report-category text-report-heading-foreground';
 
-const sectionFill = 'bg-[#242f41] text-[#fafafa]';
+const sectionFill = 'bg-report-section text-report-heading-foreground';
 
-const subtotalText = 'text-[#9dbdff]';
+const subtotalText = 'text-subtotal-foreground';
 
 const headerMonth = cn('border-b border-border px-2 py-2 text-center font-semibold text-foreground', headerFill);
 
@@ -101,19 +101,12 @@ function syncScroll(source: HTMLDivElement, target: HTMLDivElement | null): void
 
 const rowRule = 'border-b border-border';
 
-const stickyName = 'sticky left-0 z-10 w-64 border-r border-border px-3 py-2 text-left whitespace-nowrap';
+const stickyName = 'sticky left-0 z-10 w-64 border-r border-border px-3 py-2 text-left break-words';
 
-const headingName = 'sticky left-0 z-10 px-3 py-2 text-left font-semibold whitespace-nowrap';
+const headingName = 'sticky left-0 z-10 px-3 py-2 text-left font-semibold break-words';
 
 function amountClass(tone: 'expense' | 'grand' | 'total', monthEnd = false, striped = false): string {
-    return cn(
-        rowRule,
-        'px-2 py-2 text-right whitespace-nowrap tabular-nums',
-        striped && stripeFill,
-        tone === 'grand' && 'bg-grand-total font-normal text-foreground',
-        tone === 'total' && 'bg-combined-total font-normal text-combined-total-foreground',
-        monthEnd && monthEdge,
-    );
+    return cn(rowRule, 'px-2 py-2 text-right whitespace-nowrap tabular-nums', striped && stripeFill, tone === 'grand' && 'bg-grand-total font-normal text-foreground', tone === 'total' && 'bg-combined-total font-normal text-combined-total-foreground', monthEnd && monthEdge);
 }
 
 function Amount({ amount, paid = false, amountDiffers = false, dash = false }: { amount: string | null; paid?: boolean; amountDiffers?: boolean; dash?: boolean }) {
@@ -129,11 +122,29 @@ function Amount({ amount, paid = false, amountDiffers = false, dash = false }: {
     );
 }
 
-export default function GeneralReportIndex({ groups, totals, variableGroups, variableTotals, combinedTotals, year, years, months }: { groups: FixedExpenseGroup[]; totals: MonthAmount[]; variableGroups: VariableExpenseGroup[]; variableTotals: MonthAmount[]; combinedTotals: MonthAmount[]; year: number; years: number[]; months: MonthOption[] }) {
+export default function GeneralReportIndex({
+    groups,
+    totals,
+    variableGroups,
+    variableTotals,
+    combinedTotals,
+    year,
+    years,
+    months,
+}: {
+    groups: FixedExpenseGroup[];
+    totals: MonthAmount[];
+    variableGroups: VariableExpenseGroup[];
+    variableTotals: MonthAmount[];
+    combinedTotals: MonthAmount[];
+    year: number;
+    years: number[];
+    months: MonthOption[];
+}) {
     const columnCount = 1 + months.length * 2;
     const headerScroll = useRef<HTMLDivElement>(null);
     const bodyScroll = useRef<HTMLDivElement>(null);
-    const tableClass = 'w-max min-w-full table-fixed border-separate border-spacing-0 text-sm';
+    const tableClass = 'w-[208rem] min-w-full table-fixed border-separate border-spacing-0 text-sm';
 
     return (
         <>
@@ -150,185 +161,181 @@ export default function GeneralReportIndex({ groups, totals, variableGroups, var
                 </div>
 
                 <div>
-                <div className="sticky top-0 z-30">
-                    <div
-                        ref={headerScroll}
-                        onScroll={(event) => syncScroll(event.currentTarget, bodyScroll.current)}
-                        className="overflow-x-auto rounded-t-xl border border-b-0 border-border bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                    >
-                        <table className={tableClass}>
-                            <ReportColumns months={months} />
-                            <thead>
-                                <tr>
-                                    <th rowSpan={2} className={cn('sticky left-0 z-40 w-64 border-r border-b border-border px-3 py-2', headerFill)}>
-                                        <span className="sr-only">Name</span>
-                                    </th>
-                                    {months.map((option) => (
-                                        <th key={option.value} colSpan={2} className={cn(headerMonth, option.value !== 12 && monthEdge)}>
-                                            {option.label}
+                    <div className="sticky top-0 z-30">
+                        <div ref={headerScroll} onScroll={(event) => syncScroll(event.currentTarget, bodyScroll.current)} className="[scrollbar-width:none] overflow-x-auto rounded-t-(--radius-surface) border border-b-0 border-border bg-card [&::-webkit-scrollbar]:hidden">
+                            <table className={tableClass}>
+                                <ReportColumns months={months} />
+                                <thead>
+                                    <tr>
+                                        <th rowSpan={2} className={cn('sticky left-0 z-40 w-64 border-r border-b border-border px-3 py-2', headerFill)}>
+                                            <span className="sr-only">Name</span>
                                         </th>
-                                    ))}
-                                </tr>
+                                        {months.map((option) => (
+                                            <th key={option.value} colSpan={2} className={cn(headerMonth, option.value !== 12 && monthEdge)}>
+                                                {option.label}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                    <tr>
+                                        {months.map((option) => (
+                                            <Fragment key={option.value}>
+                                                <th className={headerCurrency}>Soles</th>
+                                                <th className={cn(headerCurrency, option.value !== 12 && monthEdge)}>Dólares</th>
+                                            </Fragment>
+                                        ))}
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div ref={bodyScroll} onScroll={(event) => syncScroll(event.currentTarget, headerScroll.current)} className="overflow-x-auto rounded-b-(--radius-surface) border border-border bg-card">
+                        <table className={tableClass}>
+                            <caption className="sr-only">Fixed and variable expenses for {year}</caption>
+                            <ReportColumns months={months} />
+                            <tbody>
                                 <tr>
-                                    {months.map((option) => (
-                                        <Fragment key={option.value}>
-                                            <th className={headerCurrency}>Soles</th>
-                                            <th className={cn(headerCurrency, option.value !== 12 && monthEdge)}>Dólares</th>
+                                    <th className={cn(headingName, sectionFill)}>Fijos</th>
+                                    <td colSpan={columnCount - 1} className={sectionFill} />
+                                </tr>
+                                {groups.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={columnCount} className={cn(rowRule, 'px-4 py-6 text-muted-foreground')}>
+                                            No fixed expenses for this year.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    groups.map((group) => (
+                                        <Fragment key={group.category}>
+                                            <tr>
+                                                <th className={cn(headingName, categoryFill)}>
+                                                    <CategoryPill label={group.category} color={group.color} />
+                                                </th>
+                                                <td colSpan={columnCount - 1} className={categoryFill} />
+                                            </tr>
+                                            {group.expenses.map((expense, index) => {
+                                                const striped = index % 2 === 1;
+
+                                                return (
+                                                    <tr key={expense.id}>
+                                                        <th className={cn(stickyName, rowRule, striped ? stripeFill : 'bg-card', 'font-medium')}>{expense.name}</th>
+                                                        {expense.months.map((cell) => (
+                                                            <Fragment key={cell.month}>
+                                                                <td className={amountClass('expense', false, striped)}>
+                                                                    <Amount amount={cell.soles} paid={cell.paid} amountDiffers={cell.changed} dash={cell.dashSoles} />
+                                                                </td>
+                                                                <td className={amountClass('expense', cell.month !== 12, striped)}>
+                                                                    <Amount amount={cell.dollars} paid={cell.paid} amountDiffers={cell.changed} dash={cell.dashDollars} />
+                                                                </td>
+                                                            </Fragment>
+                                                        ))}
+                                                    </tr>
+                                                );
+                                            })}
+                                            <tr>
+                                                <th className={cn(stickyName, rowRule, group.expenses.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
+                                                {group.totals.map((cell) => (
+                                                    <Fragment key={cell.month}>
+                                                        <td className={cn(amountClass('expense', false, group.expenses.length % 2 === 1), subtotalText)}>
+                                                            <Amount amount={cell.soles} />
+                                                        </td>
+                                                        <td className={cn(amountClass('expense', cell.month !== 12, group.expenses.length % 2 === 1), subtotalText)}>
+                                                            <Amount amount={cell.dollars} />
+                                                        </td>
+                                                    </Fragment>
+                                                ))}
+                                            </tr>
+                                        </Fragment>
+                                    ))
+                                )}
+                                {groups.length > 0 && (
+                                    <tr>
+                                        <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Fijos</th>
+                                        {totals.map((cell) => (
+                                            <Fragment key={cell.month}>
+                                                <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
+                                                <td className={amountClass('grand', cell.month !== 12)}>{formatAmount(cell.dollars)}</td>
+                                            </Fragment>
+                                        ))}
+                                    </tr>
+                                )}
+                                <tr>
+                                    <th className={cn(headingName, sectionFill)}>Variables</th>
+                                    <td colSpan={columnCount - 1} className={sectionFill} />
+                                </tr>
+                                {variableGroups.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={columnCount} className={cn(rowRule, 'px-4 py-6 text-muted-foreground')}>
+                                            No variable expenses for this year.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    variableGroups.map((group) => (
+                                        <Fragment key={`variable-${group.category}`}>
+                                            <tr>
+                                                <th className={cn(headingName, categoryFill)}>
+                                                    <CategoryPill label={group.category} color={group.color} />
+                                                </th>
+                                                <td colSpan={columnCount - 1} className={categoryFill} />
+                                            </tr>
+                                            {group.subcategories.map((subcategory, index) => {
+                                                const striped = index % 2 === 1;
+
+                                                return (
+                                                    <tr key={subcategory.id}>
+                                                        <th className={cn(stickyName, rowRule, striped ? stripeFill : 'bg-card', 'font-medium')}>{subcategory.name}</th>
+                                                        {subcategory.months.map((cell) => (
+                                                            <Fragment key={cell.month}>
+                                                                <td className={amountClass('expense', false, striped)}>
+                                                                    <Amount amount={cell.soles} />
+                                                                </td>
+                                                                <td className={amountClass('expense', cell.month !== 12, striped)}>
+                                                                    <Amount amount={cell.dollars} />
+                                                                </td>
+                                                            </Fragment>
+                                                        ))}
+                                                    </tr>
+                                                );
+                                            })}
+                                            <tr>
+                                                <th className={cn(stickyName, rowRule, group.subcategories.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
+                                                {group.totals.map((cell) => (
+                                                    <Fragment key={cell.month}>
+                                                        <td className={cn(amountClass('expense', false, group.subcategories.length % 2 === 1), subtotalText)}>
+                                                            <Amount amount={cell.soles} />
+                                                        </td>
+                                                        <td className={cn(amountClass('expense', cell.month !== 12, group.subcategories.length % 2 === 1), subtotalText)}>
+                                                            <Amount amount={cell.dollars} />
+                                                        </td>
+                                                    </Fragment>
+                                                ))}
+                                            </tr>
+                                        </Fragment>
+                                    ))
+                                )}
+                                {variableGroups.length > 0 && (
+                                    <tr>
+                                        <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Variables</th>
+                                        {variableTotals.map((cell) => (
+                                            <Fragment key={cell.month}>
+                                                <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
+                                                <td className={amountClass('grand', cell.month !== 12)}>{formatAmount(cell.dollars)}</td>
+                                            </Fragment>
+                                        ))}
+                                    </tr>
+                                )}
+                                <tr>
+                                    <th className={cn(stickyName, rowRule, 'bg-combined-total font-bold text-combined-total-foreground')}>Total</th>
+                                    {combinedTotals.map((cell) => (
+                                        <Fragment key={cell.month}>
+                                            <td className={amountClass('total')}>{formatAmount(cell.soles)}</td>
+                                            <td className={amountClass('total', cell.month !== 12)}>{formatAmount(cell.dollars)}</td>
                                         </Fragment>
                                     ))}
                                 </tr>
-                            </thead>
+                            </tbody>
                         </table>
                     </div>
-                </div>
-
-                <div ref={bodyScroll} onScroll={(event) => syncScroll(event.currentTarget, headerScroll.current)} className="overflow-x-auto rounded-b-xl border border-border bg-card">
-                    <table className={tableClass}>
-                        <caption className="sr-only">Fixed and variable expenses for {year}</caption>
-                        <ReportColumns months={months} />
-                        <tbody>
-                            <tr>
-                                <th className={cn(headingName, sectionFill)}>Fijos</th>
-                                <td colSpan={columnCount - 1} className={sectionFill} />
-                            </tr>
-                            {groups.length === 0 ? (
-                                <tr>
-                                    <td colSpan={columnCount} className={cn(rowRule, 'px-4 py-6 text-muted-foreground')}>
-                                        No fixed expenses for this year.
-                                    </td>
-                                </tr>
-                            ) : (
-                                groups.map((group) => (
-                                    <Fragment key={group.category}>
-                                        <tr>
-                                            <th className={cn(headingName, categoryFill)}>
-                                                <CategoryPill label={group.category} color={group.color} />
-                                            </th>
-                                            <td colSpan={columnCount - 1} className={categoryFill} />
-                                        </tr>
-                                        {group.expenses.map((expense, index) => {
-                                            const striped = index % 2 === 1;
-
-                                            return (
-                                                <tr key={expense.id}>
-                                                    <th className={cn(stickyName, rowRule, striped ? stripeFill : 'bg-card', 'font-medium')}>{expense.name}</th>
-                                                    {expense.months.map((cell) => (
-                                                        <Fragment key={cell.month}>
-                                                            <td className={amountClass('expense', false, striped)}>
-                                                                <Amount amount={cell.soles} paid={cell.paid} amountDiffers={cell.changed} dash={cell.dashSoles} />
-                                                            </td>
-                                                            <td className={amountClass('expense', cell.month !== 12, striped)}>
-                                                                <Amount amount={cell.dollars} paid={cell.paid} amountDiffers={cell.changed} dash={cell.dashDollars} />
-                                                            </td>
-                                                        </Fragment>
-                                                    ))}
-                                                </tr>
-                                            );
-                                        })}
-                                        <tr>
-                                            <th className={cn(stickyName, rowRule, group.expenses.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
-                                            {group.totals.map((cell) => (
-                                                <Fragment key={cell.month}>
-                                                    <td className={cn(amountClass('expense', false, group.expenses.length % 2 === 1), subtotalText)}>
-                                                        <Amount amount={cell.soles} />
-                                                    </td>
-                                                    <td className={cn(amountClass('expense', cell.month !== 12, group.expenses.length % 2 === 1), subtotalText)}>
-                                                        <Amount amount={cell.dollars} />
-                                                    </td>
-                                                </Fragment>
-                                            ))}
-                                        </tr>
-                                    </Fragment>
-                                ))
-                            )}
-                            {groups.length > 0 && (
-                                <tr>
-                                    <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Fijos</th>
-                                    {totals.map((cell) => (
-                                        <Fragment key={cell.month}>
-                                            <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
-                                            <td className={amountClass('grand', cell.month !== 12)}>{formatAmount(cell.dollars)}</td>
-                                        </Fragment>
-                                    ))}
-                                </tr>
-                            )}
-                            <tr>
-                                <th className={cn(headingName, sectionFill)}>Variables</th>
-                                <td colSpan={columnCount - 1} className={sectionFill} />
-                            </tr>
-                            {variableGroups.length === 0 ? (
-                                <tr>
-                                    <td colSpan={columnCount} className={cn(rowRule, 'px-4 py-6 text-muted-foreground')}>
-                                        No variable expenses for this year.
-                                    </td>
-                                </tr>
-                            ) : (
-                                variableGroups.map((group) => (
-                                    <Fragment key={`variable-${group.category}`}>
-                                        <tr>
-                                            <th className={cn(headingName, categoryFill)}>
-                                                <CategoryPill label={group.category} color={group.color} />
-                                            </th>
-                                            <td colSpan={columnCount - 1} className={categoryFill} />
-                                        </tr>
-                                        {group.subcategories.map((subcategory, index) => {
-                                            const striped = index % 2 === 1;
-
-                                            return (
-                                                <tr key={subcategory.id}>
-                                                    <th className={cn(stickyName, rowRule, striped ? stripeFill : 'bg-card', 'font-medium')}>{subcategory.name}</th>
-                                                    {subcategory.months.map((cell) => (
-                                                        <Fragment key={cell.month}>
-                                                            <td className={amountClass('expense', false, striped)}>
-                                                                <Amount amount={cell.soles} />
-                                                            </td>
-                                                            <td className={amountClass('expense', cell.month !== 12, striped)}>
-                                                                <Amount amount={cell.dollars} />
-                                                            </td>
-                                                        </Fragment>
-                                                    ))}
-                                                </tr>
-                                            );
-                                        })}
-                                        <tr>
-                                            <th className={cn(stickyName, rowRule, group.subcategories.length % 2 === 1 ? stripeFill : 'bg-card', 'font-bold', subtotalText)}>Subtotal · {group.category}</th>
-                                            {group.totals.map((cell) => (
-                                                <Fragment key={cell.month}>
-                                                    <td className={cn(amountClass('expense', false, group.subcategories.length % 2 === 1), subtotalText)}>
-                                                        <Amount amount={cell.soles} />
-                                                    </td>
-                                                    <td className={cn(amountClass('expense', cell.month !== 12, group.subcategories.length % 2 === 1), subtotalText)}>
-                                                        <Amount amount={cell.dollars} />
-                                                    </td>
-                                                </Fragment>
-                                            ))}
-                                        </tr>
-                                    </Fragment>
-                                ))
-                            )}
-                            {variableGroups.length > 0 && (
-                                <tr>
-                                    <th className={cn(stickyName, rowRule, 'bg-grand-total font-bold text-foreground')}>Subtotal · Variables</th>
-                                    {variableTotals.map((cell) => (
-                                        <Fragment key={cell.month}>
-                                            <td className={amountClass('grand')}>{formatAmount(cell.soles)}</td>
-                                            <td className={amountClass('grand', cell.month !== 12)}>{formatAmount(cell.dollars)}</td>
-                                        </Fragment>
-                                    ))}
-                                </tr>
-                            )}
-                            <tr>
-                                <th className={cn(stickyName, rowRule, 'bg-combined-total font-bold text-combined-total-foreground')}>Total</th>
-                                {combinedTotals.map((cell) => (
-                                    <Fragment key={cell.month}>
-                                        <td className={amountClass('total')}>{formatAmount(cell.soles)}</td>
-                                        <td className={amountClass('total', cell.month !== 12)}>{formatAmount(cell.dollars)}</td>
-                                    </Fragment>
-                                ))}
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
                 </div>
             </div>
         </>
