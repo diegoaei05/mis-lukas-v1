@@ -18,9 +18,6 @@ return new class extends Migration
             $table->foreignId('subcategory_id')->constrained()->restrictOnDelete();
             $table->string('name');
             $table->string('currency', 3);
-            $table->decimal('amount', 12, 2);
-            $table->unsignedSmallInteger('started_year')->nullable();
-            $table->unsignedTinyInteger('started_month')->nullable();
             $table->unsignedSmallInteger('ended_year')->nullable();
             $table->unsignedTinyInteger('ended_month')->nullable();
             $table->unsignedInteger('position')->nullable();
