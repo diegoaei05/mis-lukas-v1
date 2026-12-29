@@ -4,6 +4,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryPositionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\ExpenseImportController;
+use App\Http\Controllers\ExpenseImportPreviewController;
 use App\Http\Controllers\ExpenseTypeController;
 use App\Http\Controllers\FixedExpenseController;
 use App\Http\Controllers\FixedExpensePaymentController;
@@ -30,6 +32,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('expense-types', ExpenseTypeController::class)->only(['index', 'store']);
+    Route::post('expenses/import', [ExpenseImportController::class, 'store'])->name('expenses.import.store');
+    Route::post('expenses/import/preview', [ExpenseImportPreviewController::class, 'store'])->name('expenses.import.preview.store');
     Route::resource('expenses', ExpenseController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('fixed-expenses', FixedExpenseController::class)
         ->only(['index', 'store', 'update', 'destroy'])

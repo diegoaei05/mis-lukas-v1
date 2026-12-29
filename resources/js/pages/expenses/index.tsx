@@ -2,6 +2,7 @@ import { Form, Head, Link, router, useForm } from '@inertiajs/react';
 import { Check, Plus, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ExpenseController, { update } from '@/actions/App/Http/Controllers/ExpenseController';
+import { ImportExpensesDialog } from '@/components/import-expenses-dialog';
 import InputError from '@/components/input-error';
 import { MonthChip } from '@/components/month-chip';
 import { Button, PendingButton } from '@/components/ui/button';
@@ -296,7 +297,10 @@ export default function ExpensesIndex({
                         <p className="text-sm text-muted-foreground">Record a purchase, then review and filter the year below.</p>
                     </div>
 
-                    <YearSwitcher year={year} years={years} hrefForYear={(option) => index({ query: listQuery({ year: option }) })} />
+                    <div className="flex flex-col gap-3 sm:w-1/2 sm:flex-row sm:items-start sm:justify-end">
+                        <ImportExpensesDialog year={year} />
+                        <YearSwitcher year={year} years={years} hrefForYear={(option) => index({ query: listQuery({ year: option }) })} className="sm:max-w-full" />
+                    </div>
                 </div>
 
                 <section className="rounded-(--radius-surface) border border-border bg-card" aria-labelledby="new-expense-heading">
